@@ -767,6 +767,27 @@ def read_regioned_cluster(cluster_path, region_path):
     return cluster2f, region2cluster
 
 
+@timed('mesh.read')
+def read_triangle_mesh(mesh_path):
+    """Read a triangle mesh without libigl's per-line OBJ warnings."""
+    mesh_path = Path(mesh_path)
+    loaded = trimesh.load_mesh(str(mesh_path), process=False, maintain_order=True)
+    if isinstance(loaded, trimesh.Scene):
+        geometries = list(loaded.geometry.values())
+        if len(geometries) != 1:
+            raise ValueError(f'Expected one mesh in {mesh_path}, found {len(geometries)}')
+        loaded = geometries[0]
+    vertices = np.asarray(loaded.vertices, dtype=float)
+    faces = np.asarray(loaded.faces, dtype=int)
+    if vertices.ndim != 2 or vertices.shape[1] != 3 or not np.isfinite(vertices).all():
+        raise ValueError(f'Expected finite (N, 3) vertices in {mesh_path}')
+    if faces.ndim != 2 or faces.shape[1] != 3:
+        raise ValueError(f'Expected triangular (M, 3) faces in {mesh_path}')
+    if faces.size and (faces.min() < 0 or faces.max() >= len(vertices)):
+        raise ValueError(f'Face vertex index out of range in {mesh_path}')
+    return vertices, faces
+
+
 def write_ply_file(v, f, f_color, ply_path):
     mesh = trimesh.Trimesh(v, f)
     mesh.visual.face_colors = (f_color * 255).astype(np.uint8)
