@@ -1,0 +1,189 @@
+"""Boundary quality against a known G1 seam, with geometry/topology guards."""
+import numpy as np
+import pytest
+
+pytest.importorskip('openmesh')
+from patch_graph.patch_mesh import PatchMesh, BorderType
+from patch_graph.region_topology import signature
+from patch_segment.boundary_optimization import optimize_boundaries
+
+
+def transition(scale=1.):
+    x, y = np.meshgrid(np.linspace(-.8, .8, 33), np.linspace(-1, 1, 21), indexing='ij')
+    z = np.where(x <= 0, 0., 2-np.sqrt(4-x*x))
+    v = np.c_[x.ravel(), y.ravel(), z.ravel()]*scale
+    f = []
+    for i in range(32):
+        for j in range(20):
+            a = i*21+j
+            f.extend([[a,a+21,a+1], [a+1,a+21,a+22]])
+    f = np.asarray(f)
+    center = v[f].mean(1)/scale
+    gt = np.where(center[:,0] <= 0, 10, 20)
+    row = np.minimum(19, np.floor((center[:,1]+1)*10).astype(int))
+    labels = np.where(center[:,0] <= np.where(row % 2, .075, -.075), 10, 20)
+    pm = PatchMesh(v, f, {p: np.flatnonzero(labels==p).tolist() for p in (10,20)})
+    pm.graph.nodes[10].update(type='Plane',params=np.array([0.,0.,1.,0.]),fit_rate=1.)
+    pm.graph.nodes[20].update(type='Cylinder',params=np.array([0.,0.,2*scale,0.,1.,0.,2*scale]),fit_rate=1.)
+    for _,node in pm.graph.nodes(data=True):
+        node['fitted_version']=node['version']
+    bt=BorderType(pm,visualize=False,verbose=False)
+    return bt,gt
+
+
+@pytest.mark.parametrize('scale',[1.,1e-3])
+def test_g1_boundary_improves_gt_without_moving_mesh(scale):
+    bt,gt=transition(scale)
+    pm=bt.patch_mesh
+    v,f=pm.v.copy(),pm.f.copy()
+    initial=pm.f2patch.copy()
+    topo={p:signature(f,ids) for p,ids in pm.patch2f.items()}
+    graph=pm.graph
+    stats=optimize_boundaries(bt,range(len(f)))
+    assert stats['accepted']>0 and stats['energy_gain']>0
+    # The endpoint triangles must now be correct too; a low global error can
+    # hide an incorrect triangle at each extremity of the open seam.
+    np.testing.assert_array_equal(pm.f2patch,gt)
+    boundary_faces={ids[0] for ids in pm._edge_faces.values() if len(ids)==1}
+    assert any(initial[fid]!=gt[fid] for fid in boundary_faces)
+    assert stats['boundary_length_after']<stats['boundary_length_before']
+    np.testing.assert_array_equal(pm.v,v)
+    np.testing.assert_array_equal(pm.f,f)
+    assert pm.graph is graph and set(pm.patch2f)=={10,20}
+    for p,ids in pm.patch2f.items():
+        assert signature(f,ids)==topo[p]
+        assert pm.graph.nodes[p]['f']==ids
+        np.testing.assert_array_equal(pm.f2patch[ids],p)
+
+
+def test_frozen_non_vsa_region_and_empty_allowed_set():
+    bt,_=transition()
+    pm=bt.patch_mesh
+    initial=pm.f2patch.copy()
+    assert optimize_boundaries(bt,[])['accepted']==0
+    optimize_boundaries(bt,np.flatnonzero(initial==20))
+    np.testing.assert_array_equal(pm.f2patch[initial==10],initial[initial==10])
+    assert set(pm.patch2f)=={10,20} and all(pm.patch2f.values())
+
+
+def test_existing_planar_circle_is_recovered_without_curvature_leaking_into_plane():
+    radii = np.linspace(.2, 1.8, 25)
+    angles = np.arange(48)*2*np.pi/48
+    radius, angle = np.meshgrid(radii, angles, indexing='ij')
+    z = np.where(radius <= 1., 0., np.sqrt(9-radius**2)-np.sqrt(8))
+    v = np.c_[(radius*np.cos(angle)).ravel(), (radius*np.sin(angle)).ravel(), z.ravel()]
+    faces, truth, initial = [], [], []
+    for i in range(24):
+        for j in range(48):
+            a, b = i*48+j, i*48+(j+1) % 48
+            c, d = (i+1)*48+j, (i+1)*48+(j+1) % 48
+            faces.extend([[a, c, b], [b, c, d]])
+            truth.extend([10 if i < 12 else 20]*2)
+            jagged = 12+(1 if j % 2 else -1)
+            initial.extend([10 if i < jagged else 20]*2)
+    f, truth, initial = np.asarray(faces), np.asarray(truth), np.asarray(initial)
+    pm = PatchMesh(v, f, {p: np.flatnonzero(initial == p).tolist() for p in (10, 20)})
+    # Initial VSA support is slightly tilted/offset by curved contamination.
+    pm.graph.nodes[10].update(type='Plane', params=np.array([3e-5, 3e-6, -1., -.0026]), fit_rate=1.)
+    pm.graph.nodes[20].update(type='Sphere', params=np.array([0., 0., -np.sqrt(8), 3.]), fit_rate=1.)
+    for _, node in pm.graph.nodes(data=True):
+        node['fitted_version'] = node['version']
+    bt = BorderType(pm, visualize=False, verbose=False)
+    topology = {p: signature(f, ids) for p, ids in pm.patch2f.items()}
+    stats = optimize_boundaries(bt, range(len(f)))
+    assert stats['accepted'] > 0
+    np.testing.assert_array_equal(pm.f2patch, truth)
+    border = [edge for edge, owners in pm._edge_faces.items()
+              if len(owners) == 2 and pm.f2patch[owners[0]] != pm.f2patch[owners[1]]]
+    points = pm.v[np.unique(border)]
+    assert len(points) == 48
+    np.testing.assert_allclose(points[:, 2], 0., atol=1e-14)
+    np.testing.assert_allclose(np.linalg.norm(points[:, :2], axis=1), 1., atol=1e-14)
+    np.testing.assert_array_equal(pm.v, v)
+    np.testing.assert_array_equal(pm.f, f)
+    assert {p: signature(pm.f, ids) for p, ids in pm.patch2f.items()} == topology
+
+
+def test_sharp_edge_faces_stay_fixed_and_open_boundary_geometry_is_preserved():
+    bt,_=transition()
+    pm=bt.patch_mesh
+    initial=pm.f2patch.copy()
+    frozen=set()
+    # Use an actual folded mesh, retaining the same initial jagged partition.
+    v=pm.v.copy()
+    v[:,2]=np.maximum(v[:,0],0.)
+    bt=BorderType(PatchMesh(v,pm.f.copy(),pm.patch2f),visualize=False,verbose=False)
+    bt.get_patch_type()
+    pm=bt.patch_mesh
+    for edge,owners in pm._edge_faces.items():
+        if len(owners)==2 and pm.f_normal[owners[0]]@pm.f_normal[owners[1]]<np.cos(np.deg2rad(35)):
+            frozen.update(owners)
+    before_v,before_f=pm.v.copy(),pm.f.copy()
+    optimize_boundaries(bt,range(len(pm.f)))
+    ids=sorted(frozen)
+    np.testing.assert_array_equal(pm.f2patch[ids],initial[ids])
+    np.testing.assert_array_equal(pm.v,before_v)
+    np.testing.assert_array_equal(pm.f,before_f)
+
+
+def test_three_region_junction_and_adjacency_stay_fixed():
+    bt,_=transition()
+    pm=bt.patch_mesh
+    labels=pm.f2patch.copy()
+    labels[(labels==20)&(pm.f_center[:,1]>0)]=30
+    models={p:dict(node) for p,node in pm.graph.nodes(data=True)}
+    pm.set_partition({p:np.flatnonzero(labels==p).tolist() for p in (10,20,30)})
+    pm.construct_graph()
+    for p,node in pm.graph.nodes(data=True):
+        source=models[20 if p==30 else p]
+        node.update(type=source['type'],params=source['params'])
+    frozen=set()
+    for vertex,ids in pm._vertex_faces.items():
+        if len(set(labels[ids]))>2: frozen.update(ids)
+    assert frozen
+    adjacency=set(pm.graph.edges)
+    optimize_boundaries(bt,range(len(pm.f)))
+    np.testing.assert_array_equal(pm.f2patch[sorted(frozen)],labels[sorted(frozen)])
+    assert set(pm.graph.edges)==adjacency
+
+
+@pytest.mark.parametrize('scale',[1.,1e-3])
+def test_seam_reaches_fixed_sharp_caps_without_endpoint_creep(scale):
+    bt,truth=transition(scale)
+    top=bt.patch_mesh
+    count=len(top.v)
+    bottom=top.v.copy()
+    bottom[:,2]=-scale
+    vertices=np.vstack([top.v,bottom])
+    faces=top.f.tolist()+(top.f[:,::-1]+count).tolist()
+    patches={p:list(ids) for p,ids in top.patch2f.items()}
+    patches[70]=list(range(len(top.f),2*len(top.f)))
+    for edge,owners in top._edge_faces.items():
+        if len(owners)!=1:
+            continue
+        tri=top.f[owners[0]]
+        a,b=next((int(a),int(b)) for a,b in zip(tri,np.roll(tri,-1))
+                 if tuple(sorted((int(a),int(b))))==edge)
+        center=(top.v[a]+top.v[b])/(2*scale)
+        p=30 if np.isclose(center[1],-1) else 40 if np.isclose(center[1],1) else 50 if center[0]<0 else 60
+        patches.setdefault(p,[]).extend([len(faces),len(faces)+1])
+        faces.extend([[b,a,a+count],[b,a+count,b+count]])
+    pm=PatchMesh(vertices,np.asarray(faces),patches)
+    for p in (10,20):
+        node=top.graph.nodes[p]
+        pm.graph.nodes[p].update(type=node['type'],params=node['params'])
+    for p in set(patches)-{10,20}:
+        fid=patches[p][0]; normal=pm.f_normal[fid]
+        pm.graph.nodes[p].update(type='Plane',params=np.r_[normal,-normal@pm.f_center[fid]])
+    bt=BorderType(pm,visualize=False,verbose=False)
+    before=pm.f2patch.copy()
+    assert all(len(owners)==2 for owners in pm._edge_faces.values())
+    # The formerly frozen vertices each meet two VSA labels and a fixed cap.
+    assert any(len(set(before[ids]))==3 for ids in pm._vertex_faces.values())
+    stats=optimize_boundaries(bt,range(len(top.f)))
+    assert stats['accepted']>0
+    np.testing.assert_array_equal(pm.f2patch[:len(top.f)],truth)
+    np.testing.assert_array_equal(pm.f2patch[len(top.f):],before[len(top.f):])
+    for a,b in (owners for owners in pm._edge_faces.values() if len(owners)==2):
+        if pm.f_normal[a]@pm.f_normal[b]<np.cos(np.deg2rad(35)):
+            assert pm.f2patch[a]!=pm.f2patch[b]

@@ -9,6 +9,11 @@ import scipy.spatial
 import trimesh
 
 
+from primitive_fitting.spline_extrusion import (
+    _mesh_boundary_loops, _fit_periodic_bspline, _spline_profile_loop,
+    extrusion_parameters,
+)
+
 EPSILON = 1e-9
 
 
@@ -64,6 +69,20 @@ def _seed_fit(result, primitive_type):
             parameters = np.asarray(
                 result.get("parameter", result.get("params", [])), dtype=float
             ).reshape(-1)
+    if primitive_type.upper() == "PLANE" and 0.5 <= rate < 0.8 and parameters.size >= 4:
+        # A vertex-exact plane can receive a poor normal-based seed score
+        # on thin triangulated side faces. Verify its geometry directly.
+        verified = result.get("_csg_verified_plane")
+        if verified is None:
+            vertices = np.asarray(result["mesh"].vertices, dtype=float)
+            length = np.linalg.norm(parameters[:3])
+            scale = max(float(np.linalg.norm(np.ptp(vertices, axis=0))), EPSILON)
+            verified = bool(length > EPSILON and np.max(
+                np.abs(vertices @ parameters[:3] + parameters[3]) / length
+            ) <= 1e-5 * scale)
+            result["_csg_verified_plane"] = verified
+        if verified:
+            rate = 1.0
     return rate, parameters
 
 
@@ -1215,15 +1234,34 @@ def fit_cone(points, normals=None):
             negative_penalty = np.minimum(current_axial, 0.0)
             return geometric + negative_penalty
 
+        def jacobian(parameters):
+            raw_axis = parameters[3:6]
+            length = np.linalg.norm(raw_axis)
+            current_axis = raw_axis / length
+            q = points - parameters[:3]
+            t = q @ current_axis
+            v = q - t[:, None] * current_axis
+            r = np.linalg.norm(v, axis=1)
+            unit_radial = v / np.maximum(r[:, None], EPSILON)
+            tangent = np.tan(parameters[6])
+            negative = (t < 0).astype(float)
+            return np.column_stack([
+                -unit_radial + (tangent - negative)[:, None] * current_axis,
+                (-t[:, None] * unit_radial + (-tangent + negative)[:, None] * v) / length,
+                -t * (1.0 + tangent**2),
+            ])
+
         initial = np.concatenate([apex, axis, [angle]])
         lower = np.concatenate([np.full(6, -np.inf), [np.deg2rad(0.5)]])
         upper = np.concatenate([np.full(6, np.inf), [np.deg2rad(85.0)]])
         optimized = scipy.optimize.least_squares(
-            residual, initial, bounds=(lower, upper), max_nfev=500
+            residual, initial, jac=jacobian, bounds=(lower, upper), max_nfev=500
         )
         error = float(np.sqrt(np.mean(residual(optimized.x) ** 2)) / scale)
         if best is None or error < best[0]:
             best = (error, optimized.x)
+        if error <= 2e-7:
+            break  # Below the normalized input-coordinate noise floor.
     if best is None:
         raise ValueError("cone fitting failed")
     error, parameters = best
@@ -1378,7 +1416,9 @@ def _curved_patch_groups(results, graph, primitive_type, min_seed_rate, model_sc
         eligible = {
             patch_id
             for patch_id, result in result_lookup.items()
-            if str(result.get("type", "")).upper() == "SPHERE"
+            if (str(result.get("type", "")).upper() == "SPHERE"
+                or (str(result.get("type", "")).upper() in {"CYLINDER", "CONE"}
+                    and float(result.get("fit_rate", 0.0)) < 0.82))
             and _seed_fit(result, "PLANE")[0] < 0.95
             and len(result["mesh"].vertices) >= 16
         }
@@ -1473,7 +1513,8 @@ def _curved_patch_groups(results, graph, primitive_type, min_seed_rate, model_sc
                 )
             remaining.difference_update(component)
             components.append(sorted(component))
-        return edge_groups + components
+        groups = edge_groups + components + [[patch_id] for patch_id in sorted(eligible)]
+        return [list(group) for group in dict.fromkeys(tuple(group) for group in groups)]
 
     groups = []
     remaining = set(eligible)
@@ -1615,6 +1656,24 @@ def _attach_planar_caps(candidate, results, plane_ids, neighbors, min_plane_fit_
     return caps
 
 
+def _torus_observed_bounds(points, parameters, model_scale):
+    """Keep axial trims while completing a nearly full ring through occlusions."""
+    padding = 1e-4 * model_scale
+    bounds = np.stack([points.min(axis=0) - padding, points.max(axis=0) + padding])
+    axis = np.asarray(parameters["axis"])
+    dominant = int(np.argmax(np.abs(axis)))
+    radial_axes = [i for i in range(3) if i != dominant]
+    if abs(axis[dominant]) > 1 - 1e-6:
+        relative = points - np.asarray(parameters["center"])
+        angles = np.sort(np.mod(np.arctan2(relative[:, radial_axes[1]], relative[:, radial_axes[0]]), 2 * np.pi))
+        largest_gap = np.max(np.diff(np.r_[angles, angles[0] + 2 * np.pi]))
+        if largest_gap < np.pi / 2:
+            radius = parameters["major_radius"] + parameters["minor_radius"] + padding
+            for index in radial_axes:
+                bounds[:, index] = np.array([-radius, radius]) + parameters["center"][index]
+    return bounds
+
+
 def generate_curved_candidates(
     results,
     graph,
@@ -1650,6 +1709,10 @@ def generate_curved_candidates(
             except (ValueError, np.linalg.LinAlgError, RuntimeError):
                 continue
             if not np.isfinite(error) or error > maximum_error:
+                continue
+            if primitive_type == "CYLINDER" and float(parameters["radius"]) > model_scale:
+                # A nearly planar fillet strip can yield an enormous remote
+                # cylinder with a modest residual, adding unobserved volume.
                 continue
             if primitive_type == "SPHERE" and not _valid_sphere_fit(
                 parameters, model_bounds, model_scale
@@ -1692,8 +1755,12 @@ def generate_curved_candidates(
                     not np.isfinite(major_radius)
                     or not np.isfinite(minor_radius)
                     or major_radius <= 1.05 * minor_radius
+                    or major_radius > model_scale
+                    or (len(patch_ids) > 1 and error > 1e-4)
                 ):
                     continue
+                parameters = dict(parameters)
+                parameters["clip_bounds"] = _torus_observed_bounds(points, parameters, model_scale)
             transition_patch_ids = [
                 index
                 for index in patch_ids
@@ -1703,8 +1770,9 @@ def generate_curved_candidates(
             metadata = {}
             if transition_patch_ids and primitive_type in {"TORUS", "CONE"}:
                 parameters = dict(parameters)
-                parameters["clip_bounds"] = _patch_clip_bounds(
-                    results, transition_patch_ids, model_scale
+                parameters["clip_bounds"] = (
+                    _torus_observed_bounds(points, parameters, model_scale)
+                    if primitive_type == "TORUS" else _patch_clip_bounds(results, transition_patch_ids, model_scale)
                 )
                 neighbors = _aggregated_graph(graph)
                 support_patch_ids = sorted(
@@ -1780,7 +1848,58 @@ def generate_curved_candidates(
         if accepted:
             candidate.patch_ids = sorted(set(candidate.patch_ids) | set(accepted))
             candidate.metadata["cap_patch_ids"] = accepted
+    for candidate in candidates:
+        _attach_cylinder_side_planes(candidate, results, plane_ids, neighbors, model_scale)
     return candidates
+
+
+def _attach_cylinder_side_planes(candidate, results, plane_ids, neighbors, model_scale):
+    """Recover a circular body trimmed by full-height axis-aligned side faces."""
+    if candidate.primitive_type != "CYLINDER":
+        return
+    lookup = _result_lookup(results)
+    p = candidate.parameters
+    axis = _normalize(p["axis"])
+    origin = np.asarray(p["axis_point"])
+    extent = np.asarray(p["extent"])
+    side_ids = set(candidate.patch_ids) - set(candidate.metadata.get("cap_patch_ids", []))
+    points = np.vstack([np.asarray(lookup[i]["mesh"].vertices) for i in side_ids])
+    adjacent = set().union(*(set(neighbors.get(i, {})) for i in side_ids)) - set(candidate.patch_ids)
+    bounds = primitive_bounds(candidate).copy()
+    tolerance = max(1e-5 * model_scale, 1e-8)
+    accepted = []
+    for patch_id in plane_ids:
+        if patch_id not in adjacent:
+            continue
+        _, plane = _seed_fit(lookup[patch_id], "PLANE")
+        if plane.size < 4:
+            continue
+        normal = _normalize(plane[:3])
+        dominant = int(np.argmax(np.abs(normal)))
+        if abs(normal[dominant]) < 1 - 1e-8 or abs(np.dot(normal, axis)) > 1e-4:
+            continue
+        vertices = np.asarray(lookup[patch_id]["mesh"].vertices)
+        station = vertices.mean(axis=0)
+        if np.dot(normal, station - origin) < 0:
+            normal = -normal
+        axial = (vertices - origin) @ axis
+        if (abs(axial.min() - extent[0]) > tolerance
+                or abs(axial.max() - extent[1]) > tolerance):
+            continue
+        if np.max((points - station) @ normal) > tolerance:
+            continue
+        relative = vertices - origin
+        radial = np.linalg.norm(relative - ((relative @ axis)[:, None] * axis), axis=1)
+        if radial.max() > p["radius"] + tolerance:
+            continue
+        side = 1 if normal[dominant] > 0 else 0
+        coordinate = float(station[dominant])
+        bounds[side, dominant] = coordinate
+        accepted.append(patch_id)
+    if accepted:
+        p["clip_bounds"] = bounds
+        candidate.patch_ids = sorted(set(candidate.patch_ids) | set(accepted))
+        candidate.metadata["side_plane_patch_ids"] = accepted
 
 
 def generate_inner_torus_candidates(results, graph, maximum_error=0.01):
@@ -2133,140 +2252,6 @@ def generate_transition_curved_candidates(results, graph, maximum_error=0.04):
     return candidates
 
 
-def _mesh_boundary_loops(mesh):
-    """Return ordered vertex loops from a patch mesh boundary."""
-    sorted_edges = np.asarray(mesh.edges_sorted, dtype=np.int64)
-    if len(sorted_edges) == 0:
-        return []
-    unique_edges, counts = np.unique(sorted_edges, axis=0, return_counts=True)
-    edges = unique_edges[counts == 1]
-    if len(edges) == 0:
-        return []
-    adjacency = {}
-    unused = set()
-    for first, second in edges:
-        edge = tuple(sorted((int(first), int(second))))
-        unused.add(edge)
-        adjacency.setdefault(int(first), []).append(int(second))
-        adjacency.setdefault(int(second), []).append(int(first))
-    loops = []
-    while unused:
-        first_edge = next(iter(unused))
-        start, current = first_edge
-        loop = [start, current]
-        unused.remove(first_edge)
-        previous = start
-        while current != start:
-            choices = [
-                vertex
-                for vertex in adjacency.get(current, [])
-                if tuple(sorted((current, vertex))) in unused
-                and vertex != previous
-            ]
-            if not choices:
-                closing = tuple(sorted((current, start)))
-                if closing in unused:
-                    unused.remove(closing)
-                break
-            following = choices[0]
-            unused.remove(tuple(sorted((current, following))))
-            previous, current = current, following
-            if current != start:
-                loop.append(current)
-        if len(loop) >= 4:
-            loops.append(np.asarray(mesh.vertices[loop], dtype=float))
-    return loops
-
-
-def _fit_periodic_bspline(profile, sample_count=160):
-    """Fit a compact periodic cubic B-spline to one ordered 2-D profile."""
-    profile = np.asarray(profile, dtype=float).reshape(-1, 2)
-    if len(profile) < 4:
-        raise ValueError("a periodic spline profile needs at least four points")
-    keep = np.ones(len(profile), dtype=bool)
-    keep[1:] = np.linalg.norm(np.diff(profile, axis=0), axis=1) > 1e-10
-    profile = profile[keep]
-    if len(profile) >= 2 and np.linalg.norm(profile[0] - profile[-1]) <= 1e-10:
-        profile = profile[:-1]
-    if len(profile) < 4:
-        raise ValueError("degenerate spline profile")
-    scale = max(float(np.linalg.norm(np.ptp(profile, axis=0))), EPSILON)
-    degree = min(3, len(profile) - 1)
-    smoothing = len(profile) * (2e-3 * scale) ** 2
-    knots_and_controls, parameters = scipy.interpolate.splprep(
-        [profile[:, 0], profile[:, 1]],
-        k=degree,
-        s=smoothing,
-        per=True,
-    )
-    knots, controls, degree = knots_and_controls
-    controls = np.column_stack(controls)
-    sample_parameters = np.linspace(0.0, 1.0, sample_count, endpoint=False)
-    sampled = np.column_stack(
-        scipy.interpolate.splev(sample_parameters, knots_and_controls)
-    )
-    fitted = np.column_stack(scipy.interpolate.splev(parameters, knots_and_controls))
-    error = float(np.sqrt(np.mean(np.sum((fitted - profile) ** 2, axis=1))) / scale)
-    signed_area = 0.5 * np.sum(
-        sampled[:, 0] * np.roll(sampled[:, 1], -1)
-        - sampled[:, 1] * np.roll(sampled[:, 0], -1)
-    )
-    if signed_area < 0.0:
-        sampled = sampled[::-1]
-    return {
-        "spline_degree": int(degree),
-        "spline_knots": np.asarray(knots, dtype=float),
-        "spline_control_points": controls,
-        "spline_periodic": True,
-        "sampled_profile": sampled,
-        "spline_fit_error": error,
-    }
-
-
-def _spline_profile_loop(result_lookup, side_ids, cap_ids, origin, axis, basis, extent):
-    """Extract the best ordered end profile from caps or side boundaries."""
-    height = max(float(np.ptp(extent)), EPSILON)
-    axial_tolerance = max(0.03 * height, 1e-8)
-    side_points = np.vstack(
-        [
-            np.asarray(result_lookup[patch_id]["mesh"].vertices, dtype=float)
-            for patch_id in side_ids
-        ]
-    )
-    side_span = np.ptp((side_points - origin) @ basis, axis=0)
-    options = []
-    for patch_id in list(cap_ids) + list(side_ids):
-        mesh = result_lookup[patch_id]["mesh"]
-        for loop in _mesh_boundary_loops(mesh):
-            axial = (loop - origin) @ axis
-            nearest_end = min(
-                abs(float(np.mean(axial)) - extent[0]),
-                abs(float(np.mean(axial)) - extent[1]),
-            )
-            if np.ptp(axial) > axial_tolerance or nearest_end > axial_tolerance:
-                continue
-            local = (loop - origin) @ basis
-            perimeter = float(
-                np.sum(np.linalg.norm(local - np.roll(local, 1, axis=0), axis=1))
-            )
-            if perimeter <= EPSILON:
-                continue
-            # The profile loop belongs to the extruded feature, so it cannot
-            # be much larger than the side surface itself.  This rejects the
-            # boundary loop of a large supporting face (for example the cube
-            # face a free-form boss sits on).
-            loop_span = np.ptp(local, axis=0)
-            consistent = bool(
-                np.all(loop_span <= 1.3 * side_span + 0.02 * max(side_span))
-            )
-            options.append((perimeter, local, consistent))
-    if not options:
-        return None
-    consistent_options = [option for option in options if option[2]]
-    pool = consistent_options or options
-    return max(pool, key=lambda item: item[0])[1]
-
-
 def _grow_planar_spline_sides(
     result_lookup, neighbors, side_ids, side_axes, axis, min_surface_fit_rate
 ):
@@ -2447,37 +2432,13 @@ def generate_spline_extrusion_candidates(
             if np.count_nonzero(inside | near) >= 0.9 * len(cap_local):
                 kept_caps.append(cap_id)
         cap_ids = kept_caps
-        control_points = spline["spline_control_points"]
-        control_profile_world = origin + control_points @ basis.T
-        surface_control_net = np.stack(
-            [
-                control_profile_world + extent[0] * axis,
-                control_profile_world + extent[1] * axis,
-            ],
-            axis=1,
-        )
-        side_error = float(
-            np.mean(
-                [1.0 - _seed_fit(result_lookup[index], "SPLINE_EXTRUSION")[0] for index in side_ids]
-            )
-        )
+        side_error = float(np.mean([
+            1.0 - _seed_fit(result_lookup[index], "SPLINE_EXTRUSION")[0]
+            for index in side_ids
+        ]))
         fitting_error = float(side_error + spline["spline_fit_error"])
-        parameters = {
-            "axis_point": origin,
-            "axis": axis,
-            "extent": extent,
-            "basis": basis,
-            "polygon": sampled_profile,
-            "profile_kind": "PERIODIC_BSPLINE",
-            **spline,
-            "surface_degrees": np.array([spline["spline_degree"], 1], dtype=int),
-            "surface_knots_u": spline["spline_knots"].copy(),
-            "surface_knots_v": np.array([0.0, 0.0, 1.0, 1.0]),
-            "surface_control_net": surface_control_net,
-            "surface_parameterization": "S(u,v)=C(u)+v*axis",
-            "side_patch_ids": side_ids,
-            "cap_patch_ids": sorted(set(cap_ids)),
-        }
+        parameters = extrusion_parameters(spline, origin, axis, basis, extent)
+        parameters.update(side_patch_ids=side_ids, cap_patch_ids=sorted(set(cap_ids)))
         patch_ids = sorted(set(side_ids) | set(cap_ids))
         candidates.append(
             PrimitiveCandidate(
@@ -2938,7 +2899,9 @@ def generate_planar_notch_cutters(results, graph, cylinder_candidates, min_plane
             )
             if np.any(size <= EPSILON):
                 continue
-            center = closest + rotation @ center_local
+            # z_min/z_max are measured from axis_point, so adding the axial
+            # projection of the face centroid here would shift the notch.
+            center = origin + rotation @ center_local
             local_bounds = np.stack(
                 [center_local - size / 2.0, center_local + size / 2.0]
             )

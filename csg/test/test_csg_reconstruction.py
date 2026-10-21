@@ -324,15 +324,14 @@ def test_00025611_groups_disconnected_sphere_and_preserves_torus_csg():
         for candidate in candidates
         if candidate.primitive_type == "SPHERE"
     )
-    torus = next(
-        candidate
-        for candidate in candidates
-        if candidate.primitive_type == "TORUS"
-    )
+    tori = [candidate for candidate in candidates if candidate.primitive_type == "TORUS"]
 
     assert sphere.patch_ids == [0, 12]
-    assert torus.patch_ids == [3, 9]
-    assert torus.operation == "SUBTRACT"
+    # The adjacent fillets have distinct centers/radii; a joint torus fit
+    # obscures that difference and overcuts one observed surface.
+    assert {tuple(torus.patch_ids) for torus in tori} == {(3,), (9,)}
+    assert all(torus.operation == "SUBTRACT" for torus in tori)
+    assert all("clip_bounds" in torus.parameters for torus in tori)
 
     # Flat end caps attached to the cylinders must not change their Boolean
     # operations: the (2, 11) hole stays SUBTRACT, the post on 10 stays ADD.
@@ -417,7 +416,7 @@ def test_00023582_selects_polygonal_extrusion_candidate():
     assert "linear_extrude" in csg_to_openscad(csg_ir)
 
 
-def test_00024792_screw_threads_and_cross_recess():
+def test_00024792_screw_threads_and_cross_recess(tmp_path):
     ply_path = Path(
         "example_data/final/ply/"
         "00024792_34a17822747a4b20a8c2954b_trimesh_009/gt.ply"
@@ -479,6 +478,15 @@ def test_00024792_screw_threads_and_cross_recess():
     # otherwise a thin ring of material survives between the two cutters.
     seam_probes = np.array([[0.0, 0.02, 0.35], [0.02, 0.0, 0.35]])
     assert not np.any(csg_contains(csg_ir, seam_probes))
+    from csg.test.verify_step_success import screw_recess_samples, read_step, shape_contains
+    probes, expected, roof_count = screw_recess_samples(results)
+    assert roof_count == 360
+    np.testing.assert_array_equal(csg_contains(csg_ir, probes), expected)
+    import importlib.util
+    if importlib.util.find_spec("OCP") is not None:
+        from csg.csg_reconstruction import export_csg
+        saved = export_csg(csg_ir, tmp_path / "screw.step")
+        np.testing.assert_array_equal(shape_contains(read_step(saved), probes), expected)
     assert validate_csg(csg_ir, selected, results, target_mesh=mesh)["voxel_iou"] > 0.99
 
 
@@ -765,11 +773,12 @@ def test_00025728_cylinder_with_chord_notch():
     points = np.array(
         [
             [0.0, 0.030, 0.20],
+            [0.0, 0.030, 0.14],
             [0.0, 0.030, 0.05],
             [0.0, 0.010, 0.20],
         ]
     )
-    assert list(csg_contains(csg_ir, points)) == [False, True, True]
+    assert list(csg_contains(csg_ir, points)) == [False, False, True, True]
 
 
 def test_00025183_cube_with_bosses_and_through_slot():
@@ -777,7 +786,7 @@ def test_00025183_cube_with_bosses_and_through_slot():
         "example_data/final/ply/"
         "00025183_021c990acfc648618a49bd47_trimesh_000/gt.ply"
     )
-    _, _, results, graph = _prepare_example_graph(ply_path)
+    mesh, _, results, graph = _prepare_example_graph(ply_path)
     candidates = generate_primitive_candidates(results, graph)
     classify_boolean_operations(candidates, results)
 
@@ -789,7 +798,10 @@ def test_00025183_cube_with_bosses_and_through_slot():
     assert ("EXTRUSION", "ADD") in selected_kinds
     assert ("EXTRUSION", "SUBTRACT") in selected_kinds
     assert ("SPLINE_EXTRUSION", "ADD") in selected_kinds
-    assert report["patch_coverage"] > 0.99
+    # One composite patch is not owned by a single primitive; association
+    # coverage must not replace the geometric reconstruction measurement.
+    assert report["patch_coverage"] > 0.98
+    assert validate_csg(csg_ir, selected, results, target_mesh=mesh)["voxel_iou"] > 0.995
 
     openscad = csg_to_openscad(csg_ir)
     assert "difference()" in openscad

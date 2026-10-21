@@ -6,6 +6,7 @@ object is easier to configure than a sequence of standalone function calls.
 """
 
 from . import boolean, candidates, openscad, validation
+from .step import STEPExporter
 
 
 BooleanCSGReconstructor = boolean.BooleanCSGReconstructor
@@ -18,6 +19,7 @@ __all__ = [
     "BooleanCSGReconstructor",
     "CSGValidator",
     "OpenSCADExporter",
+    "STEPExporter",
     "PrimitiveCandidateGenerator",
     "PrimitiveFitter",
 ]

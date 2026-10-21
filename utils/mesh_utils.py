@@ -1,3 +1,4 @@
+from utils.seg_timing import timed
 import numpy as np
 # import matplotlib.pyplot as plt
 # import matplotlib.colors as mcolors
@@ -241,18 +242,9 @@ def connect_v_pair_to_line(edges):
 #   - new openmesh mesh
 def get_submesh(raw_mesh_v, raw_mesh_f, raw_f_id):
     original_f = raw_mesh_f[raw_f_id]
-    original_v_id = np.unique(original_f.flatten())
-    v_id_map = {}
-    for i in range(len(original_v_id)):
-        v_id_map[original_v_id[i]] = i
-    
-    cur_v = raw_mesh_v[original_v_id]
-    cur_f = np.zeros_like(original_f)
-    for i in range(cur_f.shape[0]):
-        for j in range(cur_f.shape[1]):
-            cur_f[i][j] = v_id_map[original_f[i][j]]        
+    vertex_ids, inverse = np.unique(original_f, return_inverse=True)
+    return raw_mesh_v[vertex_ids], inverse.reshape(original_f.shape)
 
-    return cur_v, cur_f
 
 
 def project_point_to_2d(point, origin, u, v):
@@ -591,14 +583,17 @@ def get_single_edge_convexity(mesh, f_center, f_normal, e_h):
     threshold_convexity_dot = np.cos(82.5 * np.pi / 180)
 
     f0, f1 = e_h2f(mesh, e_h)
+    if f0 < 0 or f1 < 0:
+        return 3
 
     c0, c1 = f_center[f0], f_center[f1]
     n0, n1 = f_normal[f0], f_normal[f1]
 
-    angle0 = np.arccos(np.dot(n0, c1 - c0) / np.linalg.norm(c1 - c0))
-    angle1 = np.arccos(np.dot(n1, c0 - c1) / np.linalg.norm(c0 - c1))
-
-    metric1 = 0.5 * (np.cos(angle0) + np.cos(angle1))
+    length = np.linalg.norm(c1 - c0)
+    if length == 0:
+        return 3
+    direction = (c1 - c0) / length
+    metric1 = 0.5 * np.dot(n0 - n1, direction)
     metric2 = np.dot(n0, n1)
 
     if metric1 >= threshold_convexity:
@@ -614,63 +609,38 @@ def get_single_edge_convexity(mesh, f_center, f_normal, e_h):
 
     
 
-def get_border_edge(mesh, f_center, f_normal, threshold_convexity, get_boundary=False):
-    convex_edge = []
-    concave_edge = []
-    boundary_edge = []
-    
-    for e_h in mesh.edges():
-        
-        if get_boundary & mesh.is_boundary(e_h):
-            he_h = mesh.halfedge_handle(e_h, 0)
-            v0 = mesh.from_vertex_handle(he_h).idx()
-            v1 = mesh.to_vertex_handle(he_h).idx()
-            boundary_edge.append([e_h.idx(), v0, v1])
-            continue
-        
-        # if mesh.is_boundary(e_h):
-        #     continue
-        
-        he_h0 = mesh.halfedge_handle(e_h, 0)
-        he_h1 = mesh.halfedge_handle(e_h, 1)
-        f0 = mesh.face_handle(he_h0).idx()
-        f1 = mesh.face_handle(he_h1).idx()
-        
-        # normal-center angle
-        c0, c1, n0, n1 = f_center[f0], f_center[f1], f_normal[f0], f_normal[f1]
-        angle0 = np.arccos(np.dot(n0, c1 - c0) / np.linalg.norm(c1 - c0))
-        angle1 = np.arccos(np.dot(n1, c0 - c1) / np.linalg.norm(c0 - c1))
-        
-        metric = 0.5 * (np.cos(angle0) + np.cos(angle1))
+def get_border_edge(mesh, f_center, f_normal, threshold_convexity, get_boundary=False, *, visualize=True):
+    """Classify internal mesh edges in bulk; open edges never index face -1."""
+    edge_faces = np.asarray(mesh.ef_indices(), dtype=int)
+    vertices = np.sort(np.asarray(mesh.ev_indices(), dtype=int), axis=1)
+    edge_ids = np.arange(len(edge_faces))
+    internal = np.all(edge_faces >= 0, axis=1)
+    boundary_edge = (np.c_[edge_ids[~internal], vertices[~internal]] if get_boundary
+                     else np.empty((0, 3), dtype=int))
+    ids = edge_ids[internal]
+    f0, f1 = edge_faces[internal].T
+    delta = f_center[f1] - f_center[f0]
+    length = np.linalg.norm(delta, axis=1)
+    valid = length > np.finfo(float).tiny
+    ids, f0, f1, delta, length = ids[valid], f0[valid], f1[valid], delta[valid], length[valid]
+    metric = .5 * np.einsum('ij,ij->i', f_normal[f0] - f_normal[f1], delta/length[:, None])
+    dihedral = np.einsum('ij,ij->i', f_normal[f0], f_normal[f1])
+    concave, convex = metric >= threshold_convexity, metric <= -threshold_convexity
+    sharp = ~(concave | convex) & (np.abs(dihedral) < np.cos(np.deg2rad(22.5)))
+    concave |= sharp & (metric > 0)
+    convex |= sharp & (metric < 0)
+    concave_edge = np.c_[ids[concave], vertices[ids[concave]]]
+    convex_edge = np.c_[ids[convex], vertices[ids[convex]]]
+    if visualize:
+        _show_border_edges(mesh, convex_edge, concave_edge, boundary_edge)
+    return ((convex_edge, concave_edge, boundary_edge) if get_boundary
+            else (convex_edge, concave_edge))
 
-        # dihedral angle
-        metric2 = np.dot(n0, n1)
 
-        vi = mesh.from_vertex_handle(he_h0).idx()
-        vj = mesh.to_vertex_handle(he_h0).idx()
-        vi, vj = min(vi, vj), max(vi, vj)
-        
-        if metric >= threshold_convexity:
-            concave_edge.append([e_h.idx(), vi, vj])
-        elif metric <= -threshold_convexity:
-            convex_edge.append([e_h.idx(), vi, vj])
-        # elif abs(metric2) < np.cos(7.5 * np.pi / 180):
-        # elif abs(metric2) < np.cos(12.5 * np.pi / 180):
-        elif abs(metric2) < np.cos(22.5 * np.pi / 180):
-        # elif abs(metric2) < threshold_convexity:
-            if metric > 0:
-                concave_edge.append([e_h.idx(), vi, vj])
-            elif metric < 0:
-                convex_edge.append([e_h.idx(), vi, vj])
-                
-    
-    convex_edge = np.array(convex_edge)
-    concave_edge = np.array(concave_edge)
-    boundary_edge = np.array(boundary_edge)
-
-    # show edges
+def _show_border_edges(mesh, convex_edge, concave_edge, boundary_edge):
+    """Display diagnostics without taking part in edge classification."""
     v, f = get_om_vf(mesh)
-    plot = mp.plot(v, f, np.ones((f.shape[0], 3)), shading={
+    plot = mp.plot(v, f, np.ones(3), shading={
         'wireframe': True,
         # 'edge_color': 'black',
         # 'edge_width': 1
@@ -704,37 +674,15 @@ def get_border_edge(mesh, f_center, f_normal, threshold_convexity, get_boundary=
         )
     
 
-    if get_boundary:
-        return convex_edge, concave_edge, boundary_edge
-    else:
-        return convex_edge, concave_edge
-        
-        
 def split(mesh, cut_edge):
-        graph = nx.Graph()
-        
-        
-        # construct graph
-        f_num = mesh.n_faces()
-        for i in range(f_num):
-            graph.add_node(i)
-        for e_h in mesh.edges():
-            if e_h.idx() in cut_edge:
-                continue
-            f0 = mesh.face_handle(mesh.halfedge_handle(e_h, 0)).idx()
-            f1 = mesh.face_handle(mesh.halfedge_handle(e_h, 1)).idx()
-            graph.add_edge(f0, f1)
-        
-        graph_components = nx.connected_components(graph)
-        splited_f_id = []
-        for c in graph_components:
-            # print(len(c), c)
-            splited_f_id.append(list(c))
-            # splited_f_id.append(list(graph.subgraph(c).nodes))
-        
-        return splited_f_id
-    
-    
+    graph = nx.Graph()
+    graph.add_nodes_from(range(mesh.n_faces()))
+    adjacent = np.asarray(mesh.ef_indices(), dtype=int)
+    keep = np.all(adjacent >= 0, axis=1) & ~np.isin(np.arange(len(adjacent)), list(cut_edge))
+    graph.add_edges_from(adjacent[keep])
+    return [sorted(component) for component in nx.connected_components(graph)]
+
+
 def save_points2ply(filename, points, colors=None):
     assert points.shape[1] == 3, "点云必须是Nx3的数组"
     
@@ -823,6 +771,132 @@ def write_ply_file(v, f, f_color, ply_path):
     mesh = trimesh.Trimesh(v, f)
     mesh.visual.face_colors = (f_color * 255).astype(np.uint8)
     mesh.export(ply_path)
+
+
+
+@timed('export.merge')
+def merge_segmented_objects(objects):
+    """Merge ordered objects and assign one zero-based global patch ID per face.
+
+    Patch IDs are global across objects, assigned in object/patch iteration
+    order. Empty patches are skipped. Vertices are concatenated without welding;
+    faces retain their order, so seg.seg lines match the PLY face records.
+    """
+    vertices, faces, labels = [], [], []
+    vertex_offset = 0
+    next_seg_id = 0
+    for object_id, obj in enumerate(objects):
+        v = np.asarray(obj['v'])
+        f = np.asarray(obj['f'])
+        if v.ndim != 2 or v.shape[1] != 3 or not np.isfinite(v).all():
+            raise ValueError(f'Object {object_id}: expected finite (N, 3) vertices')
+        if f.ndim != 2 or f.shape[1] != 3 or not np.issubdtype(f.dtype, np.integer):
+            raise ValueError(f'Object {object_id}: expected integer (M, 3) faces')
+        if f.size and (f.min() < 0 or f.max() >= len(v)):
+            raise ValueError(f'Object {object_id}: vertex index out of range')
+        face_seg = np.full(len(f), -1, dtype=np.int64)
+        patches = obj['patch']
+        patches = patches.values() if hasattr(patches, 'values') else patches
+        for patch in patches:
+            indices = np.asarray(patch)
+            if indices.size == 0:
+                continue
+            if indices.ndim != 1 or not np.issubdtype(indices.dtype, np.integer):
+                raise ValueError(f'Object {object_id}: patch face IDs must be integers')
+            if indices.min() < 0 or indices.max() >= len(f):
+                raise ValueError(f'Object {object_id}: patch face index out of range')
+            if len(np.unique(indices)) != len(indices) or np.any(face_seg[indices] != -1):
+                raise ValueError(f'Object {object_id}: a face belongs to multiple patches')
+            face_seg[indices] = next_seg_id
+            next_seg_id += 1
+        if np.any(face_seg == -1):
+            raise ValueError(f'Object {object_id}: some faces have no patch')
+        vertices.append(v)
+        faces.append(f + vertex_offset)
+        labels.append(face_seg)
+        vertex_offset += len(v)
+    if not labels or not any(len(label) for label in labels):
+        raise ValueError('No segmented faces to export')
+    return (np.concatenate(vertices, axis=0),
+            np.concatenate(faces, axis=0), np.concatenate(labels))
+
+
+def show_segmentation_results(objects, show_each = False):
+    """Display patch geometry statistics and consistently colored object meshes.
+
+    Return the merged arrays for optional export. Display does not fit primitives
+    or write files; global patch IDs use the same order as merge/export.
+    """
+    import meshplot as mp
+
+    objects = list(objects)
+    v, f, seg_ids = merge_segmented_objects(objects)
+    patch_count = int(seg_ids.max()) + 1
+    if patch_count > len(colors):
+        raise ValueError(f'{patch_count} patches exceed the {len(colors)} palette colors')
+    triangles = v[f]
+    areas = np.linalg.norm(np.cross(triangles[:, 1] - triangles[:, 0],
+                                    triangles[:, 2] - triangles[:, 0]), axis=1) / 2
+    if show_each:
+        face_offset = 0
+        for object_id, obj in enumerate(objects):
+            obj_v, obj_f = np.asarray(obj['v']), np.asarray(obj['f'])
+            face_end = face_offset + len(obj_f)
+            obj_ids, obj_areas = seg_ids[face_offset:face_end], areas[face_offset:face_end]
+            patches = obj['patch']
+            entries = patches.items() if hasattr(patches, 'items') else enumerate(patches)
+            print(f'Object {object_id}: vertices={len(obj_v)}, faces={len(obj_f)}, '
+                f'patches={len(np.unique(obj_ids))}, area={obj_areas.sum():.6g}')
+            print('  patch_id | seg_id | vertices | faces | area')
+            for patch_id, indices in entries:
+                indices = np.asarray(indices, dtype=int)
+                seg_id = int(obj_ids[indices[0]]) if len(indices) else '-'
+                vertex_count = len(np.unique(obj_f[indices]))
+                print(f'  {patch_id} | {seg_id} | {vertex_count} | {len(indices)} | '
+                    f'{obj_areas[indices].sum():.6g}')
+            if len(obj_f):
+                obj_colors = colors[obj_ids]
+                # meshplot treats three color values as a single RGB vector.
+                mp.plot(obj_v, obj_f, obj_colors[0] if len(obj_f) == 1 else obj_colors,
+                        shading={'wireframe': False})
+            face_offset = face_end
+    print(f'Overall: objects={len(objects)}, patches={patch_count}, '
+          f'vertices={len(v)}, faces={len(f)}, area={areas.sum():.6g}')
+    counts = np.bincount(seg_ids, minlength=patch_count)
+    print('Patch face counts (seg_id:faces): ' +
+          ', '.join(f'{seg_id}:{count}' for seg_id, count in enumerate(counts)))
+    merged_colors = colors[seg_ids]
+    mp.plot(v, f, merged_colors[0] if len(f) == 1 else merged_colors,
+            shading={'wireframe': False})
+    return v, f, seg_ids
+
+
+@timed('export.ply')
+def write_seg_ply(v, f, face_seg_ids, ply_path):
+    """Write a face-colored PLY, preserving vertex/face order and duplicates."""
+    face_seg_ids = np.asarray(face_seg_ids)
+    if (face_seg_ids.ndim != 1 or len(face_seg_ids) != len(f)
+            or not np.issubdtype(face_seg_ids.dtype, np.integer)):
+        raise ValueError('Expected one integer seg ID per face')
+    if face_seg_ids.size and (face_seg_ids.min() < 0 or face_seg_ids.max() >= len(colors)):
+        raise ValueError(f'Seg IDs must index the {len(colors)} palette colors')
+    mesh = trimesh.Trimesh(v, f, process=False)
+    mesh.visual.face_colors = (colors[face_seg_ids] * 255).astype(np.uint8)
+    ply_path = Path(ply_path)
+    ply_path.parent.mkdir(parents=True, exist_ok=True)
+    mesh.export(str(ply_path))
+
+
+@timed('export.seg')
+def write_seg_file(face_seg_ids, seg_path):
+    """Write one non-negative integer seg ID per line, in face order."""
+    face_seg_ids = np.asarray(face_seg_ids)
+    if (face_seg_ids.ndim != 1 or not np.issubdtype(face_seg_ids.dtype, np.integer)
+            or np.any(face_seg_ids < 0)):
+        raise ValueError('Expected a vector of non-negative integer seg IDs')
+    seg_path = Path(seg_path)
+    seg_path.parent.mkdir(parents=True, exist_ok=True)
+    np.savetxt(seg_path, face_seg_ids, fmt='%d')
 
 
 def write_obj_file(v, f, obj_path):

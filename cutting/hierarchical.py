@@ -5,103 +5,201 @@ import numpy as np
 
 from hole_filling.hole_filling import HoleFilling
 from patch_graph.patch_mesh import BorderType, InitPatchMesh, PatchMesh
+from patch_graph.hole_features import annotate_holes
+from cutting.surface import SurfaceCutError
+from cutting.components import split_objects
+from utils.seg_timing import timed, timed_pipeline, read_answer, compute_time
+from patch_segment.surface_fitting import ANALYTIC_METHODS, TERMINAL_FIT_THRESHOLD
 
-def mesh_segment(v, f, iteration_time, patch2f=None, init_patch_file=None, init_region_file=None):
-    print("iteration time: ", iteration_time)
-    Objects = []
+@timed_pipeline
+def mesh_segment(v, f, patch2f=None, init_patch_file=None, init_region_file=None,
+                 *, visualize=True, verbose=True, visualize_selection=True, input_fn=None,
+                 visualize_vsa=None, vsa_max_proxies=50, vsa_max_iters=50,
+                 cut_mode='auto', timing_stats=None):
+    """Cut each part while concave patch borders remain and the user agrees.
+
+    Candidate selection is separate from automatic plots. ``input_fn`` may
+    replay recorded answers; by default the same prompts use builtins.input.
+    A blank continuation answer means yes. There is no fixed cut/depth budget.
+    VSA/analytic merge and spline fallback only refine terminal parts after
+    coarse fitting/cutting can no longer progress; they do not restart cuts.
+    The default open-guide entry tries special cases before manual tracing.
+    """
+    log = print if verbose else lambda *args, **kwargs: None
+    if vsa_max_proxies < 1 or vsa_max_iters < 1:
+        raise ValueError('VSA limits must be positive')
+    if cut_mode not in {'auto', 'tracing', 'joint'}:
+        raise ValueError("cut_mode must be 'auto', 'tracing' or 'joint'")
+    visualize_vsa = visualize if visualize_vsa is None else visualize_vsa
+    read_input = input if input_fn is None else input_fn
+    controls = dict(visualize=visualize, verbose=verbose,
+                    visualize_selection=visualize_selection, input_fn=read_input)
+    objects = []
+
+    def finish_part(part, border_type, hole_context):
+        # Flexible fitting belongs to the final recognition phase, after all
+        # available coarse cuts. Never use its partition to restart cutting.
+        if any(node.get('type') == 'Others'
+               or (node.get('type') in ANALYTIC_METHODS
+                   and node.get('fit_rate', 1.) <= TERMINAL_FIT_THRESHOLD)
+               for _, node in border_type.patch_mesh.graph.nodes(data=True)):
+            start = time.perf_counter()
+            changed = border_type.refine_unfitted_patches(
+                visualize=visualize_vsa, max_proxies=vsa_max_proxies,
+                max_iters=vsa_max_iters)
+            border_type.get_all_borders()
+            part['patch'] = border_type.patch_mesh.patch2f
+            log(f'[TIME-VSA-MERGE]: {time.perf_counter()-start:.4f} seconds; '
+                f'refined patches: {changed}')
+        annotate_holes(border_type.patch_mesh, source_context=hole_context)
+        objects.append(part)
+
+    # Explicit depth-first worklist avoids imposing Python's recursion limit.
+    pending = [(v, f, patch2f, init_patch_file, init_region_file, 'original')]
+    while pending:
+        v, f, patch2f, init_patch_file, init_region_file, hole_context = pending.pop()
+
+        part, border_type = _prepare_part(
+            v, f, patch2f, init_patch_file, init_region_file, controls, log
+        )
+        concave_edges = [
+            (first, second)
+            for first, second, edge in border_type.patch_mesh.graph.edges(data=True)
+            if edge["border_type"] == 1
+        ]
+        if not concave_edges:
+            log("No concave edges; finished cutting this part.")
+            finish_part(part, border_type, hole_context)
+            continue
+
+        # Certify on the complete original solid before either cutting method.
+        # Children have no source-face/cap provenance: remain conservative even
+        # if a later caller fills their artificial cuts.
+        annotate_holes(border_type.patch_mesh, source_context=hole_context)
+        log(f"Concave patch borders: {len(concave_edges)}")
+        if not _continue_cutting(read_input):
+            log("Cutting stopped by user for this part.")
+            objects.append(part)
+            continue
+
+        circle_cut, curve_cut, children = False, False, []
+        # A joint family must be cut before graph cuts can scatter its supports
+        # over different children. Ordinary tracing keeps its original order.
+        if cut_mode == 'joint':
+            from cutting.joint import JointSurfaceCut
+            cutter = JointSurfaceCut(border_type.patch_mesh, verbose=verbose)
+            curve_cut, children = cutter.cut()
+            if not curve_cut:
+                log(f"[JOINT-CUT] no valid joint circle; {cutter.stats}")
+        if not curve_cut:
+            time_start = compute_time()
+            circle_cut, children = border_type.cut_by_concave_border()
+            log(f"[TIME]:try concave circle time: {compute_time() - time_start:.4f} seconds")
+        if not circle_cut and not curve_cut and cut_mode in {'auto', 'tracing'}:
+            time_start = compute_time()
+            try:
+                if cut_mode == 'tracing':
+                    curve_cut, children = border_type.cut_by_concave_curve(try_special_cases=False)
+                else:
+                    curve_cut, children = border_type.cut_by_concave_curve()
+            except SurfaceCutError as error:
+                if error.reason not in {'no_return_path', 'nonseparating_circle',
+                                        'path_budget_exhausted'}:
+                    raise
+                log(f"Surface cut could not close/separate this part: {error}")
+                curve_cut, children = False, []
+            log(f"[TIME]:try concave curve time: {compute_time() - time_start:.4f} seconds")
+        if not circle_cut and not curve_cut:
+            log("Cutting failed with concave edges remaining; preserving this part.")
+            finish_part(part, border_type, hole_context)
+            continue
+
+        if not children:
+            raise ValueError("Cutting reported success but produced no parts")
+        children = split_objects(children)
+        ordered = children if circle_cut else reversed(children)
+        # Each cut part starts again from geometric feature regions, rather
+        # than inheriting a previous VSA partition.
+        pending.extend((child["v"], child["f"], None, None, None, 'cut_part')
+                       for child in ordered)
+    return split_objects(objects)
+
+
+def _continue_cutting(read_input):
+    """Keep confirmation distinct from optional diagnostic output."""
+    while True:
+        answer = read_answer(read_input, "Continue cutting? (y/n) [y]: ").strip().lower()
+        if answer in {"", "y"}:
+            return True
+        if answer == "n":
+            return False
+        print("Please enter y or n (default: y).")
+
+
+@timed('prepare')
+def _prepare_part(v, f, patch2f, init_patch_file, init_region_file, controls, log):
+    """Coarse feature regions -> five-surface fitting -> adjacent fitting merge."""
+    visualize, verbose = controls["visualize"], controls["verbose"]
+    read_input = controls["input_fn"]
     
     # hole filling
-    mp.plot(v, f, np.ones((f.shape[0], 3)), shading={"wireframe": False})
-    do_hole_filling = input("Do hole filling? (y/n):")
-    if do_hole_filling == 'y':
-        time_start = time.time()
-        hole_filling = HoleFilling(v, f, visualize=True)
-        new_v, new_f, filled_regions = hole_filling.new_v, hole_filling.new_f, hole_filling.region_triangles
-        if len(filled_regions) != 0:
-            cur_id = f.shape[0]
-            for region in filled_regions:
-                patch2f.append(list(np.arange(cur_id, cur_id + region.shape[0])))
-                cur_id += len(region)
-        v, f = new_v, new_f
-        time_end = time.time()
-        print(f"[TIME-HOLEFILLING] {time_end - time_start:.4f} seconds")
-        mp.plot(v, f, np.ones((f.shape[0], 3)), shading={"wireframe": False})
+    if visualize:
+        mp.plot(v, f, np.ones(3), shading={"wireframe": False})
+    # do_hole_filling = read_input("Do hole filling? (y/n):")
+    # if do_hole_filling == 'y':
+        # time_start = compute_time()
+        # hole_filling = HoleFilling(v, f, visualize=visualize, verbose=verbose)
+        # new_v, new_f, filled_regions = hole_filling.new_v, hole_filling.new_f, hole_filling.region_triangles
+        # if len(filled_regions) != 0:
+            # cur_id = f.shape[0]
+            # for region in filled_regions:
+                # patch2f.append(list(np.arange(cur_id, cur_id + region.shape[0])))
+                # cur_id += len(region)
+        # v, f = new_v, new_f
+        # time_end = compute_time()
+        # log(f"[TIME-HOLEFILLING] {time_end - time_start:.4f} seconds")
+        # if visualize:
+            # mp.plot(v, f, np.ones((f.shape[0], 3)), shading={"wireframe": False})
     
     
     # generate patch or add patch
-    time_start = time.time()
-    if patch2f is None:
+    time_start = compute_time()
+    if patch2f is None and init_patch_file is not None:
         patch_mesh = InitPatchMesh(v, f, init_patch_file, init_region_file)
     else:
+        if patch2f is None:
+            from patch_segment.core import pre_split
+            patch2f, _, _ = pre_split(v, f, use_vsa=False, visualize=False, verbose=verbose)
         patch_mesh = PatchMesh(v, f, patch2f)
-    time_end = time.time()
-    print(f'[TIME-PATCH]: {time_end - time_start:.4f} seconds')
+    time_end = compute_time()
+    log(f'[TIME-PATCH]: {time_end - time_start:.4f} seconds')
     
     # get patch type
-    time_start = time.time()
-    border_type = BorderType(patch_mesh)
-    time_end1 = time.time()
-    # border_type.show_each_patch()
-    border_type.show_patch()
+    time_start = compute_time()
+    border_type = BorderType(patch_mesh, **controls)
+    time_end1 = compute_time()
     border_type.get_patch_type()
-    time_end2 = time.time()
+    time_end2 = compute_time()
     border_type.get_all_borders()
-    time_end = time.time()
-    print(f"[TIME-BORDER]: {time_end - time_start:.4f} seconds \n \
+    time_end = compute_time()
+    log(f"[TIME-BORDER]: {time_end - time_start:.4f} seconds \n \
         init border_type use {time_end1 - time_start:.4f} seconds, \n \
         get patch type use {time_end2 - time_end1:.4f} seconds, \n \
         get all borders use {time_end - time_end2:.4f} seconds")
 
 
     # combine patches
-    time_start = time.time()
-    border_type.combine_patches_by_fitting(visualize=True)
-    time_end1 = time.time()
+    time_start = compute_time()
+    border_type.combine_patches_by_fitting(visualize=False)
+    time_end1 = compute_time()
     border_type.get_all_borders()
-    time_end = time.time()
-    border_type.show_patch()
+    time_end = compute_time()
     patch2f = border_type.patch_mesh.patch2f
-    if iteration_time == 0:
-        if patch2f is None:
-            patch2f = []
-        return [{'v':v, 'f':f, 'patch': patch2f}]
-    time_end = time.time()
-    print(f"[TIME-COMBINE]: {time_end - time_start:.4f} seconds \n\
+    time_end = compute_time()
+    log(f"[TIME-COMBINE]: {time_end - time_start:.4f} seconds \n\
         combine patches use {time_end1 - time_start:.4f} seconds, \n\
         get all borders use {time_end - time_end1:.4f} seconds")
 
-    # border_type.show_each_patch()
-    # border_type.get_all_borders()
-
-    
-    time_start = time.time()
-    concave_circle_cut, concave_circle_cut_list = border_type.cut_by_concave_border()
-    time_end = time.time()
-    print(f"[TIME]:try concave circle time: {time_end - time_start:.4f} seconds")    
-    if concave_circle_cut:
-        print("find concave circle cut")
-        concave_circle_cut_list.reverse()
-        for sub_obj in concave_circle_cut_list:
-            result = mesh_segment(sub_obj['v'], sub_obj['f'], iteration_time-1, sub_obj['patch'])
-            Objects.extend(result)
-    else:
-        # objs = border_type.cut_by_convex_concave_border()
-        # for sub_obj in objs:
-        #     result = mesh_segment(sub_obj['v'], sub_obj['f'], iteration_time-1, sub_obj['patch'])
-        #     Objects.extend(result)
-        # return objs
-
-
-        concave_curve_cut, concave_curve_cut_list = border_type.cut_by_concave_curve()
-        time_end = time.time()
-        print(f"[TIME]:try concave curve time: {time_end - time_start:.4f} seconds")
-        if concave_curve_cut:
-            print("find concave curve cut")
-            for sub_obj in concave_curve_cut_list:
-                result = mesh_segment(sub_obj['v'], sub_obj['f'], iteration_time-1, sub_obj['patch'])
-                Objects.extend(result)
-        else:
-            print("no concave curve")
-            # consider convex cut in object
-            return [{'v':v, 'f':f, 'patch': patch2f}]
-    return Objects
+    if patch2f is None:
+        patch2f = []
+    return {"v": v, "f": f, "patch": patch2f}, border_type

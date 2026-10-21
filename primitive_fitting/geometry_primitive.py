@@ -1,11 +1,3 @@
-'''
-    TODO
-        + input f_id => v_id, do duplicate check
-        + pre compute vertex&face normal, face area, face center
-        + difference of fitting vertex and face
-'''
-
-# import scipy.optimize
 import sklearn.cluster
 import numpy as np
 import matplotlib.pyplot as plt
@@ -17,28 +9,70 @@ import meshplot as mp
 import scipy
 import sklearn
 from scipy.special import comb
-# mp.offline()
-# import open3d as o3d
 
 
 
 _EPS = np.finfo(float).eps
 
 
-def _index_array(ids):
+def _validated_geometry(vertices, faces):
+    vertices = np.asarray(vertices, dtype=float)
+    if vertices.ndim != 2 or vertices.shape[1] != 3 or not np.isfinite(vertices).all():
+        raise ValueError('vertices must be finite with shape (n, 3)')
+    faces = np.empty((0, 3), dtype=int) if faces is None else np.asarray(faces)
+    if faces.size == 0:
+        faces = np.empty((0, 3), dtype=int)
+    if faces.shape == (3,):
+        faces = faces.reshape(1, 3)
+    if faces.ndim != 2 or faces.shape[1] != 3 or not np.issubdtype(faces.dtype, np.integer):
+        raise ValueError('faces must be integer indices with shape (m, 3)')
+    if faces.size and (faces.min() < 0 or faces.max() >= len(vertices)):
+        raise ValueError('face vertex index out of range')
+    return vertices, faces
+
+
+def _face_rows(values, count):
+    values = np.asarray(values, dtype=float)
+    if count == 1 and values.shape == (3,):
+        values = values.reshape(1, 3)
+    if values.shape != (count, 3) or not np.isfinite(values).all():
+        raise ValueError('face attributes must be finite with shape (m, 3)')
+    return values
+
+
+def _index_array(ids, size=None):
     if isinstance(ids, np.ndarray):
         result = ids
     else:
         result = np.asarray(list(ids) if not np.isscalar(ids) else [ids])
-    return np.asarray(result, dtype=int).reshape(-1)
+    result = np.asarray(result)
+    if result.ndim == 0:
+        result = result.reshape(1)
+    if result.ndim != 1:
+        raise ValueError('selection must be a scalar or one-dimensional index array')
+    if result.dtype == bool:
+        if size is None or len(result) != size:
+            raise ValueError('boolean selection length must match the indexed array')
+        result = np.flatnonzero(result)
+    if result.size == 0:
+        return np.empty(0, dtype=int)
+    if not np.issubdtype(result.dtype, np.integer):
+        raise ValueError('selection indices must be integers')
+    if np.any(result < 0) or (size is not None and np.any(result >= size)):
+        raise ValueError('selection index out of range')
+    return np.unique(result.astype(np.int64))
 
 
 def _selected_points(vertices, faces, ids, is_v_id):
-    indices = _index_array(ids)
+    indices = _index_array(ids, len(vertices) if is_v_id else len(faces))
     if indices.size == 0:
         return np.empty((0, 3), dtype=float), indices
     if is_v_id:
         return np.asarray(vertices[indices], dtype=float), indices
+    triangles = vertices[faces[indices]]
+    valid = np.linalg.norm(np.cross(triangles[:, 1] - triangles[:, 0],
+                                    triangles[:, 2] - triangles[:, 0]), axis=1) > 0
+    indices = indices[valid]
     vertex_ids = np.unique(faces[indices].reshape(-1))
     return np.asarray(vertices[vertex_ids], dtype=float), indices
 
@@ -46,7 +80,7 @@ def _selected_points(vertices, faces, ids, is_v_id):
 def _unit(vector):
     vector = np.asarray(vector, dtype=float)
     length = np.linalg.norm(vector)
-    if not np.isfinite(length) or length <= _EPS:
+    if not np.isfinite(length) or length <= np.finfo(float).tiny:
         return None
     return vector / length
 
@@ -55,7 +89,7 @@ def _unit_rows(vectors):
     vectors = np.asarray(vectors, dtype=float)
     lengths = np.linalg.norm(vectors, axis=1)
     result = np.zeros_like(vectors)
-    valid = np.isfinite(lengths) & (lengths > _EPS)
+    valid = np.isfinite(lengths) & (lengths > np.finfo(float).tiny)
     result[valid] = vectors[valid] / lengths[valid, None]
     return result, valid
 
@@ -68,12 +102,36 @@ def _characteristic_scale(points):
 
 def _distance_tolerance(points, relative=1e-2):
     scale = _characteristic_scale(points)
-    coordinate_scale = max(float(np.max(np.abs(points))) if len(points) else 0.0, 1.0)
+    coordinate_scale = max(float(np.max(np.abs(points))) if len(points) else 0.0,
+                           scale, np.finfo(float).tiny)
     return max(relative * scale, 100.0 * _EPS * coordinate_scale)
 
 
 def _failure(size):
     return 0.0, np.full(size, np.nan)
+
+
+def _local_points(points):
+    origin = np.mean(points, axis=0)
+    scale = _characteristic_scale(points)
+    return (points - origin) / scale, origin, scale
+
+
+def _optimization_sample(points, limit=384):
+    if len(points) <= limit:
+        return points
+    ids = np.sort(np.random.default_rng(0).choice(len(points), limit, replace=False))
+    return points[ids]
+
+
+def _normal_rate(predicted, measured, angle=20.0, exclude=None):
+    predicted, valid_p = _unit_rows(predicted)
+    measured, valid_m = _unit_rows(measured)
+    keep = np.ones(len(predicted), dtype=bool) if exclude is None else ~exclude
+    if not np.any(keep):
+        return 0.0
+    alignment = np.abs(np.einsum('ij,ij->i', predicted, measured))
+    return float(np.mean((valid_p & valid_m & (alignment >= np.cos(np.deg2rad(angle))))[keep]))
 
 
 
@@ -121,11 +179,10 @@ def is_cylinder_same(cylinder1, cylinder2):
 
 class Plane:
     def __init__(self, v, f, f_normal, f_area, f_center):
-        self.v = v
-        self.f = f
-        self.f_normal = f_normal
+        self.v, self.f = _validated_geometry(v, f)
+        self.f_normal = _face_rows(f_normal, len(self.f))
         self.f_area = f_area
-        self.f_center = f_center
+        self.f_center = _face_rows(f_center, len(self.f))
         
         self.threshold = 1e-2
         
@@ -137,7 +194,7 @@ class Plane:
         centroid = np.mean(points, axis=0)
         centered_points = points - centroid
         _, singular_values, vh = np.linalg.svd(centered_points, full_matrices=False)
-        if len(singular_values) < 2 or singular_values[1] <= _EPS:
+        if len(singular_values) < 2 or singular_values[1] <= 1e-10 * singular_values[0]:
             return _failure(4)
         normal = _unit(vh[-1])
         if normal is None:
@@ -149,11 +206,9 @@ class Plane:
         tolerance = _distance_tolerance(points, self.threshold)
         fit_rate = float(np.mean(distances <= tolerance))
         if not is_v_id:
-            measured, valid = _unit_rows(self.f_normal[indices])
-            if np.any(valid):
-                alignment = np.abs(measured[valid] @ normal)
-                normal_rate = float(np.mean(alignment >= np.cos(np.deg2rad(10.0))))
-                fit_rate = min(fit_rate, normal_rate)
+            normal_rate = _normal_rate(np.tile(normal, (len(indices), 1)),
+                                       self.f_normal[indices], angle=10.0)
+            fit_rate = min(fit_rate, normal_rate)
         return fit_rate, params
 
     
@@ -163,13 +218,12 @@ class Sphere:
     """Sphere parameters are ``[cx, cy, cz, radius]``."""
 
     def __init__(self, v, f, f_normal, f_area, f_center, v_normal=None):
-        self.v = v
-        self.f = f
-        self.f_normal = f_normal
+        self.v, self.f = _validated_geometry(v, f)
+        self.f_normal = _face_rows(f_normal, len(self.f))
         self.f_area = f_area
-        self.f_center = f_center
+        self.f_center = _face_rows(f_center, len(self.f))
         self.v_normal = (
-            igl.per_vertex_normals(v, f)
+            igl.per_vertex_normals(self.v, self.f)
             if v_normal is None
             else np.asarray(v_normal, dtype=float)
         )
@@ -177,101 +231,36 @@ class Sphere:
         self.threshold = 1e-2
         self.normal_angle = np.deg2rad(20.0)
 
-    def _legacy_optmize_fit(self, id, is_v_id):
-        if is_v_id:
-            points = np.asarray(self.v[id])
-        else:
-            v_id = np.unique(self.f[id].flatten())
-            points = np.asarray(self.v[v_id])
-            
-        initial_center = np.mean(points, axis=0)
-        distances = np.sqrt(np.sum((points - initial_center)**2, axis=1))
-        initial_radius = np.mean(distances)
-        initial_params = np.append(initial_center, initial_radius)
-        
-        def objective(params):
-            x_c, y_c, z_c, r = params
-            distances = np.sqrt(np.sum((points - [x_c, y_c, z_c])**2, axis=1))
-            return np.sum((distances - r)**2)
-        
-        result = scipy.optimize.minimize(
-            objective,
-            initial_params,
-            method='Nelder-Mead',
-            options={
-                'maxiter': 1000
-            }
-        )
-        
-        if not result.success:
-            return 0., []
-        
-        center = result.x[:3].reshape((1, 3))
-        radius = result.x[3]
-        
-        
-        dist_pt = np.linalg.norm(points - center, axis=1)
-        dist_r = np.abs(dist_pt - radius)
-        eps = 5*1e-2
-        n_points = points.shape[0]
-        fit_rate = np.sum(dist_r < eps * radius) / n_points
-        
-        return fit_rate, result.x
-
-            
-    
-
     def fit(self, id, is_v_id):
         points, indices = _selected_points(self.v, self.f, id, is_v_id)
-        if len(points) < 4 or _characteristic_scale(points) <= _EPS:
+        if len(points) < 4 or _characteristic_scale(points) <= np.finfo(float).tiny:
             return _failure(4)
-
-        design = np.c_[2.0 * points, np.ones(len(points))]
-        target = np.einsum("ij,ij->i", points, points)
-        solution, _, rank, _ = np.linalg.lstsq(design, target, rcond=None)
+        local, origin, scale = _local_points(points)
+        design = np.c_[2.0 * local, np.ones(len(local))]
+        solution, _, rank, _ = np.linalg.lstsq(design, np.sum(local * local, axis=1), rcond=None)
         if rank < 4:
             return _failure(4)
-
-        center = solution[:3]
-        radius_squared = float(solution[3] + np.dot(center, center))
-        if not np.isfinite(radius_squared) or radius_squared <= _EPS:
+        radius_squared = solution[3] + np.dot(solution[:3], solution[:3])
+        if radius_squared <= 0 or not np.isfinite(radius_squared):
             return _failure(4)
-        radius = np.sqrt(radius_squared)
-        tolerance = max(
-            self.threshold * max(radius, _characteristic_scale(points)),
-            _distance_tolerance(points, 0.0),
-        )
-
+        initial = np.r_[solution[:3], np.sqrt(radius_squared)]
+        if initial[3] > 100:
+            return _failure(4)
+        sample = _optimization_sample(local)
         def residual(params):
-            return np.linalg.norm(points - params[:3], axis=1) - params[3]
-
-        result = least_squares(
-            residual,
-            np.r_[center, radius],
-            bounds=(np.r_[[-np.inf] * 3, _EPS], np.inf),
-            loss="soft_l1",
-            f_scale=tolerance,
-            max_nfev=1000,
-        )
-        params = result.x if result.success else np.r_[center, radius]
-        params[3] = abs(params[3])
-        point_rate = float(np.mean(np.abs(residual(params)) <= tolerance))
-
-        if is_v_id:
-            sample_points = points
-            sample_normals = self.v_normal[indices]
-        else:
-            sample_points = np.asarray(self.f_center[indices], dtype=float)
-            sample_normals = np.asarray(self.f_normal[indices], dtype=float)
-        predicted, valid_predicted = _unit_rows(sample_points - params[:3])
-        measured, valid_measured = _unit_rows(sample_normals)
-        valid = valid_predicted & valid_measured
-        if np.any(valid):
-            alignment = np.abs(np.einsum("ij,ij->i", predicted[valid], measured[valid]))
-            normal_rate = float(np.mean(alignment >= np.cos(self.normal_angle)))
-            point_rate = min(point_rate, normal_rate)
-
-        return point_rate, params
+            return np.linalg.norm(sample - params[:3], axis=1) - params[3]
+        result = least_squares(residual, initial,
+                               bounds=(np.r_[[-200.] * 3, 1e-10], np.r_[[200.] * 3, 100.]),
+                               loss='soft_l1', f_scale=self.threshold, max_nfev=300)
+        if not result.success or not np.isfinite(result.x).all():
+            return _failure(4)
+        params = np.r_[origin + result.x[:3] * scale, result.x[3] * scale]
+        errors = np.abs(np.linalg.norm(local - result.x[:3], axis=1) - result.x[3])
+        rate = float(np.mean(errors <= self.threshold))
+        samples = points if is_v_id else self.f_center[indices]
+        normals = self.v_normal[indices] if is_v_id else self.f_normal[indices]
+        rate = min(rate, _normal_rate(samples - params[:3], normals))
+        return rate, params
 
     def optmize_fit(self, id, is_v_id):
         """Backward-compatible alias for the historical misspelled API."""
@@ -280,16 +269,16 @@ class Sphere:
                 
 class Extrusion:
     def __init__(self, v, f, f_normal=None, v_normal=None):
-        self.v, self.f = v, f
+        self.v, self.f = _validated_geometry(v, f)
         self.v_normal = (
-            igl.per_vertex_normals(v, f)
+            igl.per_vertex_normals(self.v, self.f)
             if v_normal is None
             else np.asarray(v_normal, dtype=float)
         )
         self.f_normal = (
-            igl.per_face_normals(v, f, np.array([1.0, 0.0, 0.0]))
+            igl.per_face_normals(self.v, self.f, np.array([1.0, 0.0, 0.0]))
             if f_normal is None
-            else np.asarray(f_normal, dtype=float)
+            else _face_rows(f_normal, len(self.f))
         )
     
         self.threshold_normal_planar = 5 * 1e-2
@@ -297,27 +286,26 @@ class Extrusion:
 
     def fit_normal_to_plane(self, normals):
         normals, valid = _unit_rows(normals)
-        normals = normals[valid]
-        if len(normals) < 3:
+        if np.sum(valid) < 2:
             return _failure(4)
-
-        centroid = np.mean(normals, axis=0)
-        centered = normals - centroid
-        _, singular_values, vh = np.linalg.svd(centered, full_matrices=False)
-        if len(singular_values) < 2 or singular_values[1] <= _EPS:
+        # Extrusion normals occupy a great circle: n.dot(axis) == 0.
+        # An affine plane also accepts the small circle of cone normals.
+        # Only the two-normal case needs a full 3-D nullspace. For large patches,
+        # full_matrices=True otherwise allocates an unnecessary N-by-N matrix.
+        _, singular_values, vh = np.linalg.svd(normals[valid], full_matrices=np.sum(valid) < 3)
+        if len(singular_values) < 2 or singular_values[1] <= 1e-8 * singular_values[0]:
             return _failure(4)
         plane_normal = _unit(vh[-1])
         if plane_normal is None:
             return _failure(4)
 
-        offset = -float(np.dot(plane_normal, centroid))
-        param = np.r_[plane_normal, offset]
-        distances = np.abs(normals @ plane_normal + offset)
-        fit_rate = float(np.mean(distances <= self.threshold_normal_planar))
+        param = np.r_[plane_normal, 0.0]
+        distances = np.abs(normals @ plane_normal)
+        fit_rate = float(np.mean(valid & (distances <= self.threshold_normal_planar)))
         return fit_rate, param
     
     def fit(self, id, is_v_id, visualize=False):
-        indices = _index_array(id)
+        _, indices = _selected_points(self.v, self.f, id, is_v_id)
         if indices.size == 0:
             return _failure(3)
         if is_v_id:
@@ -340,293 +328,176 @@ class Cone:
     """Cone parameters are ``[apex, unit_axis, half_angle]``."""
 
     def __init__(self, v, f, f_normal=None, f_center=None, v_normal=None):
-        self.v = np.asarray(v, dtype=float)
-        self.f = np.asarray(f, dtype=int)
+        self.v, self.f = _validated_geometry(v, f)
         self.v_normal = (
-            igl.per_vertex_normals(v, f)
+            igl.per_vertex_normals(self.v, self.f)
             if v_normal is None
             else np.asarray(v_normal, dtype=float)
         )
         self.f_normal = (
-            igl.per_face_normals(v, f, np.array([1.0, 0.0, 0.0]))
+            igl.per_face_normals(self.v, self.f, np.array([1.0, 0.0, 0.0]))
             if f_normal is None
-            else np.asarray(f_normal, dtype=float)
+            else _face_rows(f_normal, len(self.f))
         )
         self.f_center = (
             np.mean(self.v[self.f], axis=1)
             if f_center is None
-            else np.asarray(f_center, dtype=float)
+            else _face_rows(f_center, len(self.f))
         )
 
         self.threshold = 1e-2
         self.normal_angle = np.deg2rad(20.0)
 
     def point_to_cone(self, point, p, axis, theta):
-        vec = point - p
-        dot = np.dot(vec, axis)
-        
-        v_perp = vec - dot * axis
-        r = np.linalg.norm(v_perp)
-        
-        r_expected = dot * np.tan(theta)
-        
-        distance = np.abs(r - r_expected)
+        return float(self._cone_distances(np.asarray(point).reshape(1, 3), p, axis, theta)[0])
+
+    @staticmethod
+    def _cone_distances(points, apex, axis, theta):
+        axis = _unit(axis)
+        if axis is None or not 0 < theta < np.pi / 2:
+            raise ValueError('Expected a nonzero cone axis and 0 < half-angle < pi/2')
+        q = np.asarray(points) - np.asarray(apex)
+        axial = q @ axis
+        radial = np.linalg.norm(q - np.outer(axial, axis), axis=1)
+        along_ray = radial * np.sin(theta) + axial * np.cos(theta)
+        distance = np.abs(radial * np.cos(theta) - axial * np.sin(theta))
+        behind = along_ray < 0
+        distance[behind] = np.linalg.norm(q[behind], axis=1)
         return distance
-    
+
     def points_to_cone(self, points, p, axis, theta):
-        vec = points - p
-        dot = np.dot(vec, axis)
-        
-        v_perp = vec - dot[:, np.newaxis] * axis
-        r = np.linalg.norm(v_perp, axis=1)
-        
-        r_expected = dot * np.tan(theta)
-        
-        distances = np.abs(r - r_expected)
-        
-        return np.sum(distances**2)
-    
+        distances = self._cone_distances(points, p, axis, theta)
+        return float(np.dot(distances, distances))
+
     def objective_function(self, params, points, apex):
-        axis = params[:3]
-        axis /= np.linalg.norm(np.array(axis))
-        theta = params[3]
-        return self.points_to_cone(points, apex, axis, theta)
-    
+        # Do not normalize a slice in place: optimizer inputs are read-only here.
+        return self.points_to_cone(points, apex, params[:3], params[3])
 
-    def _legacy_fit_optimization(self, id, is_v_id, visualize=False):
-        if is_v_id:
-            points = self.v[id]
-        else:
-            v_id = np.unique(self.f[id].flatten())
-            points = self.v[v_id]
-        
-        centroid = np.mean(points, axis=0)
-        initial_axis = np.array([0, 0, 1])
-        initial_theta = np.pi / 8
-        initial_params = np.concatenate([centroid, initial_axis, [initial_theta]])
-        
-        # Constraints: axis should be normalized
-        constraints = {
-            'type': 'eq', 
-            'fun': lambda params: np.linalg.norm(params[3:6]) - 1
-        }
-        
-        # Optimize
-        result = minimize(
-            self.objective_function,
-            initial_params,
-            args=(points,),
-            constraints=constraints,
-            method='SLSQP',
-            options={'disp': True}
-        )
-        
-        if result.success:
-            p = result.x[:3]
-            axis = result.x[3:6] / np.linalg.norm(result.x[3:6])  # Ensure normalized
-            theta = result.x[6]
-            # return vertex, axis, theta
-
-            vec = points - p
-            dot = np.dot(vec, axis)
-            v_perp = vec - dot[:, np.newaxis] * axis
-            r = np.linalg.norm(v_perp, axis=1)
-            r_expected = dot * np.tan(theta)
-            
-            distances = np.abs(r - r_expected)
-            fit_rate = np.sum(distances < self.threshold) / points.shape[0]
-            return fit_rate, np.concatenate(p, axis, theta)
-        else:
-            # raise RuntimeError("Optimization failed")
-            return 0, []
-        
-    
     def fit_on_all_points(self, id, is_v_id, visualize=False):
         points, indices = _selected_points(self.v, self.f, id, is_v_id)
-        if len(points) < 4 or _characteristic_scale(points) <= _EPS:
+        if len(points) < 6 or _characteristic_scale(points) <= np.finfo(float).tiny:
             return _failure(7)
-
-        if is_v_id:
-            tangent_points = points
-            tangent_normals = self.v_normal[indices]
-        else:
-            tangent_points = np.asarray(self.f_center[indices], dtype=float)
-            tangent_normals = np.asarray(self.f_normal[indices], dtype=float)
-
-        tangent_normals, valid_normals = _unit_rows(tangent_normals)
-        tangent_points = tangent_points[valid_normals]
-        tangent_normals = tangent_normals[valid_normals]
-        if len(tangent_points) < 3 or np.linalg.matrix_rank(tangent_normals) < 3:
+        local, origin, scale = _local_points(points)
+        _, singular, pca_axes = np.linalg.svd(local, full_matrices=False)
+        if singular[-1] <= 1e-6 * singular[0]:
             return _failure(7)
-
-        tangent_offsets = np.einsum("ij,ij->i", tangent_normals, tangent_points)
-        apex, _, rank, _ = np.linalg.lstsq(tangent_normals, tangent_offsets, rcond=None)
-        if rank < 3 or not np.all(np.isfinite(apex)):
+        tangent_points = points if is_v_id else self.f_center[indices]
+        tangent_normals = self.v_normal[indices] if is_v_id else self.f_normal[indices]
+        normals, valid = _unit_rows(tangent_normals)
+        if np.sum(valid) < 3:
             return _failure(7)
-
-        rays = points - apex
-        ray_directions, valid_rays = _unit_rows(rays)
-        if np.sum(valid_rays) < 3:
+        offsets = np.einsum('ij,ij->i', normals[valid], (tangent_points[valid] - origin) / scale)
+        apex, _, rank, _ = np.linalg.lstsq(normals[valid], offsets, rcond=None)
+        normal_singular = np.linalg.svd(normals[valid], compute_uv=False)
+        if (normal_singular[-1] <= 1e-6 * normal_singular[0]
+                or (np.linalg.norm(apex) >= 100
+                    and normal_singular[-1] <= .03 * normal_singular[1])):
+            # A great circle of normals identifies an extrusion/cylinder,
+            # rather than a finite cone with an apex receding to infinity.
             return _failure(7)
-        ray_directions = ray_directions[valid_rays]
-        axis = _unit(np.mean(ray_directions, axis=0))
-        if axis is None:
-            _, _, vh = np.linalg.svd(ray_directions, full_matrices=False)
-            axis = _unit(vh[0])
-        if axis is None:
-            return _failure(7)
-        if np.median(ray_directions @ axis) < 0:
-            axis = -axis
-
-        angles = np.arccos(np.clip(ray_directions @ axis, -1.0, 1.0))
-        theta = float(np.median(angles))
-        if not np.isfinite(theta) or not np.deg2rad(0.1) < theta < np.deg2rad(89.0):
-            return _failure(7)
-
-        tolerance = _distance_tolerance(points, self.threshold)
-        penalty_scale = max(_characteristic_scale(points), 1.0)
-
-        def residual(params):
-            candidate_apex = params[:3]
-            candidate_axis = _unit(params[3:6])
-            if candidate_axis is None:
-                return np.full(len(points) + 1, 1e6)
-            candidate_theta = params[6]
-            q = points - candidate_apex
-            axial = q @ candidate_axis
-            radial = np.linalg.norm(q - np.outer(axial, candidate_axis), axis=1)
-            geometric = (radial - axial * np.tan(candidate_theta)) * np.cos(candidate_theta)
-            unit_penalty = (np.linalg.norm(params[3:6]) - 1.0) * penalty_scale
-            return np.r_[geometric, unit_penalty]
-
-        initial = np.r_[apex, axis, theta]
-        lower = np.r_[[-np.inf] * 6, np.deg2rad(0.1)]
-        upper = np.r_[[np.inf] * 6, np.deg2rad(89.0)]
-        result = least_squares(
-            residual,
-            initial,
-            bounds=(lower, upper),
-            loss="soft_l1",
-            f_scale=tolerance,
-            max_nfev=2000,
-        )
-        params = result.x if result.success else initial
-        fitted_axis = _unit(params[3:6])
-        if fitted_axis is None:
-            return _failure(7)
-        params[3:6] = fitted_axis
-        if np.median((points - params[:3]) @ fitted_axis) < 0:
-            params[3:6] = -fitted_axis
-            fitted_axis = params[3:6]
-
-        q = points - params[:3]
-        axial = q @ fitted_axis
-        radial_vectors = q - np.outer(axial, fitted_axis)
-        radial = np.linalg.norm(radial_vectors, axis=1)
-        distances = np.abs(
-            (radial - axial * np.tan(params[6])) * np.cos(params[6])
-        )
-        forward = axial >= -tolerance
-        point_rate = float(np.mean((distances <= tolerance) & forward))
-
-        q_normal = tangent_points - params[:3]
-        axial_normal = q_normal @ fitted_axis
-        radial_normal, valid_radial = _unit_rows(
-            q_normal - np.outer(axial_normal, fitted_axis)
-        )
-        predicted = (
-            radial_normal * np.cos(params[6])
-            - fitted_axis[None, :] * np.sin(params[6])
-        )
-        measured, valid_measured = _unit_rows(tangent_normals)
-        valid = valid_radial & valid_measured
-        if np.any(valid):
-            alignment = np.abs(np.einsum("ij,ij->i", predicted[valid], measured[valid]))
-            normal_rate = float(np.mean(alignment >= np.cos(self.normal_angle)))
-            point_rate = min(point_rate, normal_rate)
-
-        return point_rate, params
-        
-        
-    
-    def get_cone_param_single(self, points, normals):
-        # apex
-        B = np.zeros(3)
-        B[:] = normals[:, 0] * points[:, 0] + normals[:, 1] * points[:, 1] + normals[:, 2] * points[:, 2]
-        try:
-            apex = np.linalg.solve(normals, B)
-        except:
-            return None, None, None
-        
-        # axis
-        P = points - apex
-        P = P / np.linalg.norm(P, axis=1, keepdims=True)
-        u, v = P[1] - P[0], P[2] - P[0]
-        axis = np.cross(u, v)
-        axis /= np.linalg.norm(axis)
-        
-        # theta
-        theta = np.abs(np.arccos(np.dot(points[0] - apex, axis) / (np.linalg.norm(points[0] - apex) / np.linalg.norm(axis))))
-        if theta > np.pi / 2:
-            return None, None, None
-
-        return apex, axis, theta
-        
-        
-        
-    def _legacy_fit(self, id, is_v_id):
-        if is_v_id:
-            points = self.v[id]
-            points_normal = self.v_normal[id]
-        else:
-            v_id = np.unique(self.f[id].flatten())
-            points = self.v[v_id]
-            points_normal = self.v_normal[v_id]
-            
-        
-        n_points = points.shape[0]
-        
-        eps = 1e-3
-        sample_radio = 1e-1
-        max_iter = 1000
-        min_sample_num = 100
-        
-        if n_points < min_sample_num:
-            sample_points = np.copy(points)
-        else:
-            sample_num = np.max(min_sample_num, int(sample_radio * n_points))
-            sample_points = points[np.random.choice(n_points, sample_num, replace=False)]
-            
-        best_radio = 0
-        best_apex, best_axis, best_theta = None, None, None
-        for _ in range(0, max_iter):
-            index = np.random.choice(n_points, 3, replace=False)
-            cur_normals = points_normal[index]
-            cur_points = points[index]
-            
-            cur_apex, cur_axis, cur_theta = self.get_cone_param_single(cur_points, cur_normals)
-            if cur_apex is None:
+        starts = []
+        if rank == 3 and np.linalg.norm(apex) < 100:
+            rays, valid_rays = _unit_rows(local - apex)
+            if np.sum(valid_rays) >= 3:
+                directions = rays[valid_rays]
+                _, _, axes = np.linalg.svd(directions - directions.mean(axis=0), full_matrices=False)
+                axis = axes[-1]
+                if np.median(directions @ axis) < 0:
+                    axis = -axis
+                theta = np.median(np.arccos(np.clip(directions @ axis, -1, 1)))
+                if np.deg2rad(.1) < theta < np.deg2rad(89):
+                    starts.append(np.r_[apex, axis, theta])
+        # Additional geometric starts avoid relying on noisy tangent-plane intersections.
+        for axis in pca_axes:
+            basis = Cylinder._basis(axis)
+            center, _ = Cylinder._fit_circle(local @ basis)
+            if center is None:
                 continue
-            
-            # compute distance on all points
-            u = sample_points - cur_apex
-            u = u / np.linalg.norm(u, axis=1, keepdims=True)
-            v = cur_axis / np.linalg.norm(cur_axis)
-            angle = np.abs(np.arccos(np.dot(u, v)))
-            angle_diff = np.abs(angle - cur_theta)
-            mask = angle_diff > (np.pi / 2)
-            
-            dist_apex = np.sqrt(np.sum((sample_points - cur_apex)**2, axis=1))
-            res = mask * dist_apex + (1 - mask) * dist_apex * np.sin(angle_diff)
-            radio = np.sum(res - eps) / res.shape[0]
-            
-            if best_radio < radio:
-                best_radio = radio
-                best_apex = cur_apex
-                best_axis = cur_axis
-                best_theta = cur_theta
-        best_params = np.concatenate([best_apex, best_axis, np.array([best_theta])])
-        return best_radio, best_params
+            center = basis @ center
+            axial = (local - center) @ axis
+            rho = np.linalg.norm(local - center - np.outer(axial, axis), axis=1)
+            slope, intercept = np.linalg.lstsq(np.c_[axial, np.ones(len(axial))], rho, rcond=None)[0]
+            if abs(slope) < np.tan(np.deg2rad(.1)):
+                continue
+            a = center - axis * intercept / slope
+            theta = np.arctan(abs(slope))
+            if np.linalg.norm(a) < 100 and theta < np.deg2rad(89):
+                starts.append(np.r_[a, axis * np.sign(slope), theta])
+        sample = _optimization_sample(local)
+        def residual(params):
+            axis = _unit(params[3:6])
+            q = sample - params[:3]
+            axial = q @ axis
+            radial = np.linalg.norm(q - np.outer(axial, axis), axis=1)
+            geometric = radial * np.cos(params[6]) - axial * np.sin(params[6])
+            # Points behind the apex cannot belong to the forward cone sheet.
+            return np.r_[geometric, np.minimum(axial, 0), np.linalg.norm(params[3:6]) - 1]
+        def jacobian(params):
+            length = np.linalg.norm(params[3:6]);axis = params[3:6] / length
+            q = sample - params[:3];axial = q @ axis
+            radial_v = q - np.outer(axial, axis)
+            radius = np.linalg.norm(radial_v, axis=1)
+            radial = radial_v / np.maximum(radius[:, None], 1e-15)
+            c, t = np.cos(params[6]), np.sin(params[6])
+            jac = np.zeros((2 * len(sample) + 1, 7))
+            jac[:len(sample), :3] = -c * radial + t * axis
+            jac[:len(sample), 3:6] = (-c * axial[:, None] * radial - t * radial_v) / length
+            jac[:len(sample), 6] = -radius * t - axial * c
+            behind = axial < 0
+            jac[len(sample):-1, :3] = -behind[:, None].astype(float) * axis
+            jac[len(sample):-1, 3:6] = behind[:, None] * radial_v / length
+            jac[-1, 3:6] = axis
+            return jac
+        best = None
+        starts.sort(key=lambda x: float(np.mean(residual(x) ** 2)))
+        for initial in starts[:3]:
+            result = least_squares(residual, initial, jac=jacobian,
+                                   bounds=(np.r_[[-200.] * 3, [-np.inf] * 3, np.deg2rad(.1)],
+                                           np.r_[[200.] * 3, [np.inf] * 3, np.deg2rad(89)]),
+                                   loss='soft_l1', f_scale=self.threshold, max_nfev=400)
+            if not result.success or not np.isfinite(result.x).all():
+                continue
+            axis = _unit(result.x[3:6]);theta = result.x[6]
+            if theta <= np.deg2rad(.1001) or theta >= np.deg2rad(88.9999):
+                continue
+            q = local - result.x[:3];axial = q @ axis
+            rho = np.linalg.norm(q - np.outer(axial, axis), axis=1)
+            errors = np.abs(rho * np.cos(theta) - axial * np.sin(theta))
+            rate = float(np.mean((errors <= self.threshold) & (axial >= -self.threshold)))
+            world_apex = origin + result.x[:3] * scale
+            qn = tangent_points - world_apex
+            radial_v = qn - np.outer(qn @ axis, axis)
+            radial, _ = _unit_rows(radial_v)
+            predicted = radial * np.cos(theta) - axis * np.sin(theta)
+            # The cone normal is undefined at the apex; do not penalize that vertex.
+            apex_vertex = np.linalg.norm(qn, axis=1) <= self.threshold * scale
+            rate = min(rate, _normal_rate(predicted, tangent_normals, exclude=apex_vertex))
+            score = (rate, -float(np.mean(errors ** 2)))
+            if best is None or score > best[0]:
+                best = (score, np.r_[world_apex, axis, theta])
+            if rate == 1 and np.max(errors) < 1e-9:
+                break
+        return _failure(7) if best is None else (best[0][0], best[1])
+
+    def get_cone_param_single(self, points, normals):
+        points, normals = np.asarray(points), np.asarray(normals)
+        if points.shape != (3, 3) or normals.shape != (3, 3):
+            raise ValueError('Expected three points and three tangent normals')
+        if np.linalg.matrix_rank(normals) < 3:
+            return None, None, None
+        apex = np.linalg.solve(normals, np.einsum('ij,ij->i', normals, points))
+        rays, valid = _unit_rows(points - apex)
+        if not valid.all():
+            return None, None, None
+        axis = _unit(np.cross(rays[1] - rays[0], rays[2] - rays[0]))
+        if axis is None:
+            return None, None, None
+        if np.mean(rays @ axis) < 0:
+            axis = -axis
+        theta = float(np.arccos(np.clip(np.mean(rays @ axis), -1, 1)))
+        if not 0 < theta < np.pi / 2:
+            return None, None, None
+        return apex, axis, theta
 
     def fit_optimization(self, id, is_v_id, visualize=False):
         """Backward-compatible entry point using the robust cone fitter."""
@@ -644,444 +515,96 @@ class Torus:
     axis is unit length, ``R`` is the major radius and ``r`` the minor radius.
     """
 
-    def __init__(self, v, f=None, f_normal=None, threshold=None):
-        self.v = np.asarray(v, dtype=float)
-        self.f = f
-        self.f_normal = f_normal
+    def __init__(self, v, f=None, f_normal=None, threshold=None, *, v_normal=None):
+        self.v, self.f = _validated_geometry(v, f)
+        self.f_normal, self.v_normal = f_normal, v_normal
+        if threshold is not None and (not np.isfinite(threshold) or threshold <= 0):
+            raise ValueError('threshold must be a positive distance')
         self.threshold = threshold
 
     def fit(self, id=None, is_v_id=True):
         if id is None:
-            points = self.v
-        elif is_v_id:
-            points = self.v[_index_array(id)]
-        else:
-            face_ids = _index_array(id)
-            points = self.v[np.unique(np.asarray(self.f)[face_ids].reshape(-1))]
-        points = np.asarray(points, dtype=float)
-        if points.shape[0] < 4 or _characteristic_scale(points) <= _EPS:
+            id, is_v_id = np.arange(len(self.v)), True
+        points, indices = _selected_points(self.v, self.f, id, is_v_id)
+        if len(points) < 9 or _characteristic_scale(points) <= np.finfo(float).tiny:
             return _failure(8)
-
-        center = points.mean(axis=0)
-        centered = points - center
-        _, singular_values, vt = np.linalg.svd(centered, full_matrices=False)
-        rank_tolerance = max(singular_values[0], 1.0) * 100.0 * _EPS
-        if singular_values[-1] <= rank_tolerance:
+        local, origin, scale = _local_points(points)
+        _, singular, axes = np.linalg.svd(local, full_matrices=False)
+        if singular[-1] <= 1e-6 * singular[0]:
             return _failure(8)
-        axis = vt[-1]
-        axis /= max(np.linalg.norm(axis), np.finfo(float).eps)
-        axial = centered @ axis
-        radial = np.linalg.norm(centered - np.outer(axial, axis), axis=1)
-        major = max(float(np.median(radial)), 1e-8)
-        minor = max(float(np.median(np.sqrt((radial - major) ** 2 + axial ** 2))), 1e-8)
-
-        # Axis is represented by an unconstrained vector and normalized in the
-        # residual, avoiding singular angle parameterizations.
-        x0 = np.r_[center, axis, major, minor]
-        scale = max(np.linalg.norm(np.ptp(points, axis=0)), minor, 1e-8)
-
+        normals = self.v_normal if is_v_id else self.f_normal
+        normals = None if normals is None else np.asarray(normals)[indices]
+        normal_points = points if is_v_id else np.mean(self.v[self.f[indices]], axis=1)
+        tolerance = .01 if self.threshold is None else self.threshold / scale
+        sample = _optimization_sample(local)
+        starts = []
+        for axis in axes:
+            z = local @ axis
+            rho = np.linalg.norm(local - np.outer(z, axis), axis=1)
+            # The meridian of a torus is a circle in (rho, z).
+            center2, minor = Cylinder._fit_circle(np.c_[rho, z])
+            if center2 is None:
+                continue
+            major = abs(center2[0])
+            if major < 1e-4 or minor < 1e-4 or major > 100 or minor > 100:
+                continue
+            starts.append(np.r_[axis * center2[1], axis, major, minor])
         def residual(params):
-            c = params[:3]
-            a = params[3:6]
-            a = a / max(np.linalg.norm(a), np.finfo(float).eps)
-            R, r = params[6:8]
-            q = points - c
-            z = q @ a
-            rho = np.linalg.norm(q - np.outer(z, a), axis=1)
-            return np.sqrt((rho - R) ** 2 + z ** 2) - r
-
-        result = least_squares(
-            residual,
-            x0,
-            bounds=(np.r_[[-np.inf] * 6, 1e-10, 1e-10], np.inf),
-            max_nfev=3000,
-        )
-        if not result.success or not np.all(np.isfinite(result.x)):
-            return _failure(8)
-        params = result.x.copy()
-        params[3:6] /= max(np.linalg.norm(params[3:6]), np.finfo(float).eps)
-        params[6:8] = np.abs(params[6:8])
-        errors = np.abs(residual(params))
-        tolerance = (
-            self.threshold
-            if self.threshold is not None
-            else _distance_tolerance(points, 1e-2)
-        )
-        return float(np.mean(errors <= tolerance)), params
-
-
-# Legacy prototype retained below for reference.
-#     def __init__(self, v, f, v_normal):
-#         self.v = v
-#         self.f = f
-#         self.v_normal = v_normal
-        
-#         self.threshold = 1e-1
-    
-    
-#     def fit(self, id, is_v_id, weights=None, initial_guess: geom3d.Torus = None) -> geom3d.Torus:
-#         if is_v_id:
-#             points = self.v[id]
-#         else:
-#             v_id = np.unique(self.f[id]).flatten()
-#             points = self.v[v_id]
-            
-#         if initial_guess is None:
-#             initial_guess = geom3d.Torus(
-#                 [0, 0, 0],
-#                 [0, 0, 1],
-#                 1, 0.1
-#             )
-        
-#         def torus_fit_residuals(circle_params, points, weights):
-#             circle = geom3d.Circle3D(
-#                 circle_params[:3], circle_params[3:], np.linalg.norm(circle_params[3:])
-#             )
-#             distance = circle.distance_to_point(points)
-#             radius = np.average(distance, weights=weights)
-#             weights = np.sqrt(weights) if weights is not None else 1.0
-#             return (distance - radius) * weights
-
-#         x0 = np.concatenate(
-#             [initial_guess.center, initial_guess.direction * initial_guess.major_radius]
-#         )
-#         results = optimize.least_squares(
-#             torus_fit_residuals,
-#             x0=x0,
-#             args=(points, weights),
-#             ftol=1e-10,
-#             max_nfev=10000
-#         )
-#         if not results.success:
-#             return RuntimeError(results.message)
-        
-#         circle = geom3d.Circle3D(
-#             results.x[:3], results.x[3:], np.linalg.norm(results.x[3:])
-#         )
-#         distance = circle.distance_to_point(points)
-#         minor_radius = np.average(distance, weights=weights)
-#         # return geom3d.Torus(
-#         #     results.x[:3],
-#         #     results.x[3:],
-#         #     np.linalg.norm(results.x[3:]),
-#         #     minor_radius
-#         # )
-#         return results.x[:3], results.x[3:], np.linalg.norm(results.x[3:]), minor_radius
-        
-    
-class _LegacyCylinder:
-    def __init__(self, v, f, f_center, f_area, f_normal):
-        self.v = v
-        self.f = f
-        
-        # self.f_center = f_center
-        # self.f_area = f_area
-        # self.f_normal = f_normal
-        # self.f_normal = igl.per_face_normals(v, f, np.array([1., 0., 0.]))
-        
-        self.n_sample_f_normal = 20
-        self.f_center = np.mean(v[f], axis=1)
-        self.f_area = igl.doublearea(v, f) / 2
-        self.f_normal = igl.per_face_normals(v, f, np.array([1., 0., 0.]))
-        self.f_normal = self.f_normal / np.linalg.norm(self.f_normal, axis=1).reshape(-1, 1)
-        self.v_normal = igl.per_vertex_normals(v, f)
-        
-        
-    def fit(self, id, is_v_id, visualize=False):
-        if is_v_id:
-            v_id = id
-        else:
-            v_id = np.unique(self.f[id].flatten())
-        points = np.asarray(self.v[v_id])
-        
-        min_coord, max_coord = np.min(points, axis=0), np.max(points, axis=0)
-        diagonal_len = np.linalg.norm(max_coord - min_coord)
-        
-        
-        # get axis by pca
-        centroid = np.mean(points, axis=0)
-        points_centered = points - centroid
-        covariance = np.cov(points_centered, rowvar=False)
-        eigenvalues, eigenvectors = np.linalg.eigh(covariance)
-        pca_axis = eigenvectors[:, np.argmin(eigenvalues)]
-        pca_axis /= np.linalg.norm(pca_axis)
-
-        # get axis by normal
-        if is_v_id:
-            normals = self.v_normal[id]
-        else:
-            normals = self.f_normal[id]
-        
-        M = np.zeros((3, 3))
-        for n in normals:
-            M += np.outer(n, n)
-        eigenvalues, eigenvectors = np.linalg.eigh(M)
-        normal_axis = eigenvectors[:, 0]
-        normal_axis /= np.linalg.norm(normal_axis)
-
-        '''
-        # normalize normals
-        normals = normals / np.linalg.norm(normals, axis=1).reshape(-1, 1)
-        sample_axis = []
-        sample_num = int(min(comb(normals.shape[0], 2), self.n_sample_f_normal))
-        points_center = np.mean(points, axis=0)
-        plot1 = mp.plot(self.v, self.f[id], shading={"wireframe": True})
-        for _ in range(sample_num):
-            index = np.random.choice(normals.shape[0], 2, replace=True)
-            cur_normal = normals[index]
-            cur_axis = np.cross(cur_normal[0], cur_normal[1])
-            if np.linalg.norm(cur_axis) < 1e-3:
+            axis = _unit(params[3:6]);q = sample - params[:3]
+            z = q @ axis;radial = q - np.outer(z, axis)
+            rho = np.linalg.norm(radial, axis=1)
+            return np.r_[np.hypot(rho - params[6], z) - params[7],
+                         np.linalg.norm(params[3:6]) - 1,
+                         max(params[7] - params[6], 0)]
+        def jacobian(params):
+            length = np.linalg.norm(params[3:6])
+            axis = params[3:6] / length
+            q = sample - params[:3]
+            z = q @ axis
+            radial = q - np.outer(z, axis)
+            rho = np.linalg.norm(radial, axis=1)
+            unit = radial / np.maximum(rho[:, None], 1e-15)
+            meridian = np.hypot(rho - params[6], z)
+            meridian = np.maximum(meridian, 1e-15)
+            a = (rho - params[6]) / meridian
+            b = z / meridian
+            jac = np.zeros((len(sample) + 2, 8))
+            jac[:-2, :3] = -a[:, None] * unit - b[:, None] * axis
+            jac[:-2, 3:6] = (b * params[6])[:, None] * unit / length
+            jac[:-2, 6] = -a
+            jac[:-2, 7] = -1
+            jac[-2, 3:6] = axis
+            if params[7] > params[6]:
+                jac[-1, 6:8] = [-1, 1]
+            return jac
+        best = None
+        for initial in starts:
+            result = least_squares(residual, initial, jac=jacobian,
+                                   bounds=(np.r_[[-200.] * 3, [-np.inf] * 3, 1e-5, 1e-5],
+                                           np.r_[[200.] * 3, [np.inf] * 3, 100., 100.]),
+                                   loss='soft_l1', f_scale=tolerance, max_nfev=400)
+            if not result.success or not np.isfinite(result.x).all():
                 continue
-            cur_axis /= np.linalg.norm(cur_axis)
-            sample_axis.append(cur_axis)
-            
-            plot1.add_lines(
-                np.array([points_center]),
-                np.array([points_center + cur_normal[0] * 10]),
-                shading={
-                    "line_color": "blue",
-                    "line_width": 5
-                }
-            )
-            plot1.add_lines(
-                np.array([points_center]),
-                np.array([points_center + cur_normal[1] * 10]),
-                shading={
-                    "line_color": "blue",
-                    "line_width": 5
-                }
-            )
-            plot1.add_lines(
-                np.array([points_center]),
-                np.array([points_center + cur_axis * 10]),
-                shading={
-                    "line_color": "red",
-                    "line_width": 5
-                }
-            )
-        normal_axis = []
-        if len(sample_axis) >= 1:
-            sample_axis = np.array(sample_axis)
-            ms = sklearn.cluster.MeanShift()
-            ms.fit(sample_axis)
-            
-            # fig = plt.figure()
-            # ax = fig.add_subplot(111, projection='3d')
-            # ax.scatter(sample_axis[:, 0], sample_axis[:, 1], sample_axis[:, 2])
-            # ax.scatter(ms.cluster_centers_[:, 0], ms.cluster_centers_[:, 1], ms.cluster_centers_[:, 2], c='r')
-            # plt.show()
-            
-            for center in ms.cluster_centers_:
-                center = center / np.linalg.norm(center)
-                normal_axis.append(center)
-
-            
-            # sample_angles = np.zeros((sample_axis.shape[0], 2))
-            # sample_angles[:, 0] = np.arccos(sample_axis[:, 2])
-            # sample_angles[:, 1] = np.arctan2(sample_axis[:, 1], sample_axis[:, 0])
-
-            # fig = plt.figure()
-            # ax = fig.add_subplot(111, projection='3d')
-            # ax.scatter(sample_angles[:, 0], sample_angles[:, 1])
-            # ms = sklearn.cluster.MeanShift()
-            # ms.fit(sample_angles)
-            # cluster_centers = ms.cluster_centers_
-            # ax.scatter(cluster_centers[:, 0], cluster_centers[:, 1], c='r')
-            # plt.show()
-                        
-            # for center in cluster_centers:
-            #     axis = np.array([
-            #         np.sin(center[0]) * np.cos(center[1]),
-            #         np.sin(center[0]) * np.sin(center[1]),
-            #         np.cos(center[0])
-            #     ])
-            #     normal_axis.append(axis)
-        '''      
-        
-        if visualize:
-            plot = mp.plot(self.v, self.f[id], shading={"wireframe": True})
-            # show normal of all faces
-            # plot.add_lines(
-            #     np.array([self.f_center[id]]),
-            #     np.array([self.f_center[id] + normals * 10]),
-            #     shading={
-            #         "line_color": "green",
-            #         "line_width": 5
-            #     }
-            # )
-
-            points_center = np.mean(points, axis=0)
-            plot.add_lines(
-                np.array([points_center]),
-                np.array([points_center + pca_axis * 10]),
-                shading={
-                    "line_color": "blue",
-                    "line_width": 5
-                }
-            )
-            
-            plot.add_lines(
-                np.array([points_center]),
-                np.array([points_center + normal_axis * 10]),
-                shading={
-                    "line_color": "red",
-                    "line_width": 5
-                }
-            )
-        
-        # combine 2 lists to one
-        candidate_axis = [pca_axis, normal_axis]
-        # candidate_axis = [normal_axis]
-        
-        best_fit_rate = 0.
-        best_params = []
-
-        if visualize:
-            p = mp.plot(self.v, self.f[id], shading={"wireframe": True})
-        for i in range(len(candidate_axis)):
-            axis_normal = candidate_axis[i]
-        
-            # get orthonormal basis
-            ref = np.array([1.0, 0.0, 0.0])
-            if abs(np.dot(axis_normal, ref)) > 0.9:
-                ref = np.array([0.0, 1.0, 0.0])
-            if abs(np.dot(axis_normal, ref)) > 0.9:
-                ref = np.array([0.0, 0.0, 1.0])
-            u = ref - np.dot(ref, axis_normal) * axis_normal
-            u /= np.linalg.norm(u)
-            v = np.cross(axis_normal, u)
-            uv_basis = np.column_stack((u, v))
-            
-            # project to 2d        
-            points_2d = self.project_points(points, axis_normal, uv_basis)
-            # print(points_2d.shape)
-            
-            
-            # fit 2d circle 
-            center, radius = self.fit_circle(points_2d)
-            
-            # show 2d points by plt
-            if visualize:
-                if i == 0:
-                    print('pca axis projection')
-                else:
-                    print('normal axis projection')
-                plt.scatter(points_2d[:, 0], points_2d[:, 1])
-                plt.scatter([center[0], center[0], center[0]+radius], [center[1], center[1]+radius, center[1]], c='red')
-                plt.show()
-            
-            
-            # reproject to 3d
-            center = center @ uv_basis.T
-            
-            params = np.concatenate((
-                center.reshape((-1, 1)), 
-                axis_normal.reshape((-1, 1)), 
-                np.array([radius]).reshape((-1, 1))
-            ))
-
-            
-            # if radius > bbox diagonal len, thought to be wrong fitting
-            if radius > diagonal_len * 2:
+            axis = _unit(result.x[3:6]);major, minor = result.x[6:8]
+            if minor >= major or major < 1e-3 or max(major, minor) >= 99.99:
                 continue
-            
-            # compute distance
-            distance = self.dist_point_to_center(points, center, axis_normal)
-            errors = abs(distance - radius)
+            q = local - result.x[:3];z = q @ axis
+            rho = np.linalg.norm(q - np.outer(z, axis), axis=1)
+            errors = np.abs(np.hypot(rho - major, z) - minor)
+            rate = float(np.mean(errors <= tolerance))
+            world_center = origin + result.x[:3] * scale
+            if normals is not None:
+                qn = normal_points - world_center;zn = qn @ axis
+                radial, _ = _unit_rows(qn - np.outer(zn, axis))
+                predicted = qn - radial * (major * scale)
+                rate = min(rate, _normal_rate(predicted, normals))
+            score = (rate, -float(np.mean(errors ** 2)))
+            if best is None or score > best[0]:
+                best = (score, np.r_[world_center, axis, major * scale, minor * scale])
+            if rate == 1 and np.max(errors) < 1e-9:
+                break
+        return _failure(8) if best is None else (best[0][0], best[1])
 
-            fit_rate = np.sum(errors < radius * 1e-2) / points.shape[0]
-            # print(f'Axis {i}: Fit Rate: {fit_rate}, Center: {center}, Radius: {radius}')
-            # color = 'red'
-            
-            
-            
-            if fit_rate > best_fit_rate:
-                best_fit_rate = fit_rate
-                best_params = params
-                # color = 'green'
-            
-            a = 1
-            # show results
-            # if visualize:
-            #     reference_vectors = [
-            #         np.array([1.0, 0.0, 0.0]), 
-            #         np.array([0.0, 1.0, 0.0]), 
-            #         np.array([0.0, 0.0, 1.0])
-            #     ]
-            #     perp_vector = np.zeros(3)
-            #     for ref_vector in reference_vectors:
-            #         perp_vector = np.cross(axis_normal, ref_vector)
-            #         if np.linalg.norm(perp_vector) > 1e-5:
-            #             perp_vector = radius * perp_vector / np.linalg.norm(perp_vector)
-            #             break
-            #     p.add_lines(
-            #         np.array([center]),
-            #         np.array([center + perp_vector]),
-            #         shading={
-            #             "line_color": 'red',
-            #             "line_width": 5
-            #         }
-            #     )
-
- 
-        return best_fit_rate, best_params
-
-    def project_points(self, points, n, uv_basis):
-            project_matrix = np.eye(3) - np.outer(n, n)
-            project_points = points @ project_matrix
-            points_2d = project_points @ uv_basis
-            return points_2d
-
-    def dist_point_to_center(self, points, c, n):
-        distance = np.linalg.norm(np.cross(points - c, n), axis=1)
-        return distance
-    
-    def fit_circle(self, points):
-        x, y = points[:, 0], points[:, 1]
-        n = points.shape[0]
-        
-        sum_x = np.sum(x)
-        sum_y = np.sum(y)
-        sum_x2 = np.sum(x**2)
-        sum_y2 = np.sum(y**2)
-        sum_xy = np.sum(x*y)
-        sum_S = np.sum(x**2 + y**2)
-        sum_S2 = np.sum((x**2 + y**2)**2)
-        sum_xS = np.sum(x * (x**2 + y**2))
-        sum_yS = np.sum(y * (x**2 + y**2))
-
-        M11 = sum_S2 - (sum_S**2)/n
-        M12 = sum_xS - (sum_x * sum_S)/n
-        M13 = sum_yS - (sum_y * sum_S)/n
-        M22 = sum_x2 - (sum_x**2)/n
-        M23 = sum_xy - (sum_x * sum_y)/n
-        M33 = sum_y2 - (sum_y**2)/n
-        M = np.array([[M11, M12, M13],
-                      [M12, M22, M23],
-                      [M13, M23, M33]])
-        
-        N11 = 4 * sum_S
-        N12 = 2 * sum_x
-        N13 = 2 * sum_y
-        N = np.array([[N11, N12, N13],
-                      [N12, n, 0],
-                      [N13, 0, n]])
-        
-        eigenvalues, eigenvectors = scipy.linalg.eig(M, N)
-        min_idx = np.argmin(eigenvalues)
-        a, b, c = np.real(eigenvectors[:, min_idx])
-        d = -(a * sum_S + b * sum_x + c * sum_y) / n
-        
-        a += 1e-8 if a == 0 else 0
-        B, C, D = b/a, c/a, d/a
-        
-        center = np.array([-B/2, -C/2])
-        radius = np.sqrt(B**2 + C**2 - 4*D) / 2
-
-        return center, radius
-# v, f = igl.read_triangle_mesh('cylinder2.obj')
-# cylinder_fit = _LegacyCylinder(v, f)
-# cylinder_fit.fit()
 
 
 class Cylinder:
@@ -1101,12 +624,11 @@ class Cylinder:
         f_area=None,
         v_normal=None,
     ):
-        self.v = np.asarray(v, dtype=float)
-        self.f = np.asarray(f, dtype=int)
+        self.v, self.f = _validated_geometry(v, f)
         self.f_center = (
             np.mean(self.v[self.f], axis=1)
             if f_center is None
-            else np.asarray(f_center, dtype=float)
+            else _face_rows(f_center, len(self.f))
         )
         self.f_area = (
             igl.doublearea(self.v, self.f) / 2
@@ -1116,7 +638,7 @@ class Cylinder:
         self.f_normal = (
             igl.per_face_normals(self.v, self.f, np.array([1.0, 0.0, 0.0]))
             if f_normal is None
-            else np.asarray(f_normal, dtype=float)
+            else _face_rows(f_normal, len(self.f))
         )
         self.v_normal = (
             igl.per_vertex_normals(self.v, self.f)
@@ -1138,117 +660,99 @@ class Cylinder:
     def _fit_circle(points):
         if len(points) < 3:
             return None, None
-        initial_center = np.mean(points, axis=0)
-
-        def residual(center):
-            radii = np.linalg.norm(points - center, axis=1)
-            return radii - np.mean(radii)
-
-        result = least_squares(residual, initial_center, max_nfev=1000)
-        center = result.x if result.success else initial_center
-        radius = float(np.mean(np.linalg.norm(points - center, axis=1)))
-        if not np.all(np.isfinite(center)) or not np.isfinite(radius) or radius <= _EPS:
+        design = np.c_[2 * points, np.ones(len(points))]
+        solution, _, rank, _ = np.linalg.lstsq(design, np.sum(points * points, axis=1), rcond=None)
+        radius2 = solution[2] + np.dot(solution[:2], solution[:2])
+        if rank < 3 or radius2 <= 0 or not np.isfinite(radius2):
             return None, None
-        return center, radius
+        return solution[:2], np.sqrt(radius2)
 
     def fit(self, id, is_v_id, visualize=False):
         points, indices = _selected_points(self.v, self.f, id, is_v_id)
-        if len(points) < 5 or _characteristic_scale(points) <= _EPS:
+        if len(points) < 5 or _characteristic_scale(points) <= np.finfo(float).tiny:
             return _failure(7)
-
-        if is_v_id:
-            sample_points = points
-            sample_normals = self.v_normal[indices]
-        else:
-            sample_points = np.asarray(self.f_center[indices], dtype=float)
-            sample_normals = np.asarray(self.f_normal[indices], dtype=float)
-        measured_normals, valid_normals = _unit_rows(sample_normals)
-
-        candidates = []
-        if np.sum(valid_normals) >= 2:
-            normal_matrix = measured_normals[valid_normals].T @ measured_normals[valid_normals]
-            _, eigenvectors = np.linalg.eigh(normal_matrix)
-            candidates.append(eigenvectors[:, 0])
-
-        centered = points - np.mean(points, axis=0)
-        _, singular_values, vh = np.linalg.svd(centered, full_matrices=False)
-        if len(singular_values) == 3:
-            rank_tolerance = max(singular_values[0], 1.0) * 100.0 * _EPS
-            if singular_values[-1] <= rank_tolerance:
+        local, origin, scale = _local_points(points)
+        _, singular, vh = np.linalg.svd(local, full_matrices=False)
+        if singular[-1] <= 1e-6 * singular[0]:
+            return _failure(7)
+        samples = points if is_v_id else self.f_center[indices]
+        normals = self.v_normal[indices] if is_v_id else self.f_normal[indices]
+        measured, valid = _unit_rows(normals)
+        candidates = list(vh)
+        if np.sum(valid) >= 2:
+            eigenvalues, eigenvectors = np.linalg.eigh(measured[valid].T @ measured[valid])
+            if eigenvalues[1] <= 1e-10 * eigenvalues[-1]:
                 return _failure(7)
-            candidates.extend(vh)
-
-        unique_candidates = []
-        for candidate in candidates:
-            candidate = _unit(candidate)
-            if candidate is None:
-                continue
-            if not any(abs(np.dot(candidate, other)) > 1.0 - 1e-6 for other in unique_candidates):
-                unique_candidates.append(candidate)
-
-        best_rate = 0.0
-        best_rmse = np.inf
-        best_params = None
-        for axis in unique_candidates:
+            candidates.insert(0, eigenvectors[:, 0])
+        sample = _optimization_sample(local)
+        starts = []
+        for axis in candidates:
+            axis = _unit(axis)
             basis = self._basis(axis)
-            if basis is None:
+            center, radius = self._fit_circle(local @ basis)
+            if center is None or radius > 100:
                 continue
-            projected = points @ basis
-            center_2d, radius = self._fit_circle(projected)
-            if center_2d is None:
-                continue
-            axis_point = center_2d @ basis.T
-
-            q = points - axis_point
+            c = basis @ center
+            q = sample - c
+            rho = np.linalg.norm(q - np.outer(q @ axis, axis), axis=1)
+            starts.append((np.mean((rho - radius) ** 2), np.r_[c, axis, radius]))
+        def residual(params):
+            axis = _unit(params[3:6])
+            q = sample - params[:3]
+            rho = np.linalg.norm(q - np.outer(q @ axis, axis), axis=1)
+            return np.r_[rho - params[6], np.linalg.norm(params[3:6]) - 1,
+                         np.dot(params[:3], axis)]
+        def jacobian(params):
+            length = np.linalg.norm(params[3:6])
+            axis = params[3:6] / length
+            q = sample - params[:3]
             axial = q @ axis
-            radial = np.linalg.norm(q - np.outer(axial, axis), axis=1)
-            errors = np.abs(radial - radius)
-            tolerance = max(
-                self.threshold * radius,
-                _distance_tolerance(points, 0.0),
-            )
-            point_rate = float(np.mean(errors <= tolerance))
-
-            normal_rate = 1.0
-            if np.any(valid_normals):
-                q_normal = sample_points - axis_point
-                axial_normal = q_normal @ axis
-                predicted, valid_predicted = _unit_rows(
-                    q_normal - np.outer(axial_normal, axis)
-                )
-                valid = valid_normals & valid_predicted
-                if np.any(valid):
-                    alignment = np.abs(
-                        np.einsum("ij,ij->i", predicted[valid], measured_normals[valid])
-                    )
-                    normal_rate = float(
-                        np.mean(alignment >= np.cos(self.normal_angle))
-                    )
-            rate = min(point_rate, normal_rate)
-            rmse = float(np.sqrt(np.mean(errors**2)))
-            if rate > best_rate or (np.isclose(rate, best_rate) and rmse < best_rmse):
-                best_rate = rate
-                best_rmse = rmse
-                best_params = np.r_[axis_point, axis, radius]
-
-        if best_params is None:
+            radial = q - np.outer(axial, axis)
+            radial = radial / np.maximum(np.linalg.norm(radial, axis=1)[:, None], 1e-15)
+            jac = np.zeros((len(sample) + 2, 7))
+            jac[:-2, :3] = -radial
+            jac[:-2, 3:6] = -axial[:, None] * radial / length
+            jac[:-2, 6] = -1
+            jac[-2, 3:6] = axis
+            jac[-1, :3] = axis
+            jac[-1, 3:6] = (params[:3] - np.dot(params[:3], axis) * axis) / length
+            return jac
+        best = None
+        for _, initial in sorted(starts, key=lambda item: item[0])[:2]:
+            result = least_squares(residual, initial, jac=jacobian,
+                                   bounds=(np.r_[[-200.] * 3, [-np.inf] * 3, 1e-10],
+                                           np.r_[[200.] * 3, [np.inf] * 3, 100.]),
+                                   loss='soft_l1', f_scale=self.threshold, max_nfev=300)
+            if not result.success or not np.isfinite(result.x).all():
+                continue
+            axis = _unit(result.x[3:6])
+            c = result.x[:3] - np.dot(result.x[:3], axis) * axis
+            world_c = origin + c * scale
+            world_c -= np.dot(world_c, axis) * axis
+            radius = result.x[6] * scale
+            q = local - c
+            rho = np.linalg.norm(q - np.outer(q @ axis, axis), axis=1)
+            errors = np.abs(rho - result.x[6])
+            qn = samples - world_c
+            predicted = qn - np.outer(qn @ axis, axis)
+            rate = min(float(np.mean(errors <= self.threshold)), _normal_rate(predicted, normals))
+            score = (rate, -float(np.mean(errors ** 2)))
+            if best is None or score > best[0]:
+                best = (score, np.r_[world_c, axis, radius])
+            if rate == 1 and np.max(errors) < 1e-9:
+                break
+        if best is None:
             return _failure(7)
-
+        rate, params = best[0][0], best[1]
         if visualize:
-            faces = self.f[indices] if not is_v_id else self.f
-            plot = mp.plot(self.v, faces, shading={"wireframe": True})
-            extent = max(_characteristic_scale(points), best_params[6])
-            plot.add_lines(
-                np.array([best_params[:3] - best_params[3:6] * extent]),
-                np.array([best_params[:3] + best_params[3:6] * extent]),
-                shading={"line_color": "red", "line_width": 3},
-            )
+            plot = mp.plot(self.v, self.f[indices] if not is_v_id else self.f,
+                           shading={'wireframe': True})
+            plot.add_lines(np.array([params[:3] - params[3:6] * scale]),
+                           np.array([params[:3] + params[3:6] * scale]),
+                           shading={'line_color': 'red', 'line_width': 3})
+        return rate, params
 
-        return best_rate, best_params
 
-        
-
-    
 def plane_eigen_fitting(X):
     centroid = np.mean(X, axis=0)
     X_centered = X - centroid

@@ -3,12 +3,6 @@ import igl
 import meshplot as mp
 import openmesh as om
 
-def e2v(mesh, e_id):
-    heh = mesh.halfedge_handle(mesh.edge_handle(e_id), 0)
-    v0h = mesh.from_vertex_handle(heh)
-    v1h = mesh.to_vertex_handle(heh)
-    return v0h.idx(), v1h.idx()
-
 def e2ano_v(mesh, e_id, v_id):
     v0_id, v1_id = e2v(mesh, e_id)
     if v_id == v0_id:
@@ -25,12 +19,6 @@ def e_pair2v(mesh, e_id1, e_id2):
         if v_id in [v0_id2, v1_id2]:
             return v_id
     raise ValueError("[OM ERROR]: no common vertex")
-
-def e_h2v(mesh, eh):
-    heh = mesh.halfedge_handle(eh, 0)
-    v0h = mesh.from_vertex_handle(heh)
-    v1h = mesh.to_vertex_handle(heh)
-    return v0h.idx(), v1h.idx()
 
 def e_h2v_p(mesh, eh):
     heh = mesh.halfedge_handle(eh, 0)

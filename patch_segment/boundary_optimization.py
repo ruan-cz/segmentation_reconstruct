@@ -1,0 +1,389 @@
+"""Conservative face-label optimization on the original mesh edge graph."""
+from utils.seg_timing import timed
+from collections import defaultdict
+
+import networkx as nx
+import numpy as np
+
+from patch_graph.region_topology import signature
+from patch_segment.surface_fitting import SurfaceFitter, SURFACE_METHODS
+from primitive_fitting.spline_extrusion import surface_residuals
+
+
+def _curvature(pm, adjacency):
+    """Geometry-only normal variation, excluding sharp folds from the stencil."""
+    centers, normals = pm.f_center, pm.f_normal
+    values = np.zeros((len(pm.f), 2))
+    tangent = np.zeros_like(normals)
+    confidence = np.zeros(len(pm.f))
+    reliable = np.zeros(len(pm.f), dtype=bool)
+    for fid in range(len(pm.f)):
+        near = {fid}
+        for _ in range(2):
+            near |= {n for face in list(near) for n in adjacency[face]
+                     if normals[n] @ normals[fid] > np.cos(np.deg2rad(35))}
+        near.discard(fid)
+        if len(near) < 3:
+            continue
+        n = normals[fid]
+        u = np.cross(n, np.eye(3)[np.argmin(abs(n))])
+        if np.linalg.norm(u) == 0:
+            continue
+        u /= np.linalg.norm(u)
+        basis = np.array([u, np.cross(n, u)]).T
+        ids = sorted(near)
+        x = (centers[ids] - centers[fid]) @ basis
+        y = (normals[ids] - n) @ basis
+        matrix, _, rank, _ = np.linalg.lstsq(x, y, rcond=1e-6)
+        if rank < 2:
+            continue
+        eigen, vectors = np.linalg.eigh((matrix + matrix.T) / 2)
+        reliable[fid] = True
+        values[fid] = eigen
+        direction = int(np.argmin(abs(eigen)))
+        tangent[fid] = basis @ vectors[:, direction]
+        confidence[fid] = abs(eigen[1]-eigen[0]) / max(np.linalg.norm(eigen), 1e-12)
+    return values, tangent, np.minimum(confidence, 1.), reliable
+
+
+def _data(pm, node, ids, h):
+    kind, params = node['type'], node['params']
+    points = pm.v[pm.f[ids]].reshape(-1, 3)
+    if kind not in SURFACE_METHODS:
+        faces = np.asarray(node['f'], dtype=int)
+        normal = (pm.f_normal[faces] * pm.f_area[faces, None]).sum(0)
+        if np.linalg.norm(normal) < 1e-12:
+            normal = pm.f_normal[faces[np.argmax(pm.f_area[faces])]].copy()
+        normal /= max(np.linalg.norm(normal), 1e-300)
+        center = np.average(pm.f_center[faces], axis=0, weights=pm.f_area[faces])
+        kind, params = 'Plane', np.r_[normal, -normal @ center]
+    if kind == 'SplineExtrusion':
+        distance = surface_residuals(params, points)[0]
+    elif kind == 'Plane':
+        distance = abs(points @ params[:3] + params[3])
+    elif kind == 'Sphere':
+        distance = abs(np.linalg.norm(points-params[:3], axis=1)-params[3])
+    else:
+        q = points-params[:3]
+        z = q @ params[3:6]
+        rho = np.linalg.norm(q-np.outer(z, params[3:6]), axis=1)
+        if kind == 'SplineExtrusion':
+            expected[:, 1] = surface_residuals(params, pm.f_center[ids], with_curvature=True)[2]
+        elif kind == 'Cylinder':
+            distance = abs(rho-params[6])
+        elif kind == 'Cone':
+            distance = abs(rho*np.cos(params[6])-z*np.sin(params[6]))
+            distance[z < 0] += abs(z[z < 0])
+        else:
+            distance = abs(np.hypot(rho-params[6], z)-params[7])
+    predicted = SurfaceFitter.normals_at(kind, params, pm.f_center[ids])
+    predicted = predicted / np.maximum(np.linalg.norm(predicted, axis=1)[:, None], 1e-300)
+    angle = 1-abs(np.einsum('ij,ij->i', predicted, pm.f_normal[ids]))
+    return np.minimum((distance.reshape(-1, 3)**2).mean(1)/(h*h) + angle/.06, 25.)
+
+
+def _simple_transfer(pm, labels, face, target, adjacency, allowed, protected):
+    """Move a boundary triangle without changing either region's topology.
+
+    Each side must share one/two edges; vertex links must remain a single fan.
+    This excludes isolated islands, neck removal, hole filling and pinches.
+    """
+    source = labels[face]
+    neighbors = adjacency[face]
+    if (any(allowed[n] and labels[n] not in (source, target) for n in neighbors) or
+            any(sum(labels[n] == p for n in neighbors) not in (1, 2) for p in (source, target))):
+        return False
+    if any((source != labels[n]) != (target != labels[n])
+           for n in protected[face]):
+        return False
+    for vertex in pm.f[face]:
+        incident = pm._vertex_faces[int(vertex)]
+        # A junction with a fixed exterior cap is a boundary endpoint, not a
+        # three-region junction inside the VSA domain. It may slide along the
+        # unchanged cap/feature edge as the endpoint is corrected.
+        before = {labels[f] for f in incident if allowed[f]}
+        after = {target if f == face else labels[f] for f in incident if allowed[f]}
+        if len(after) > 2 and after != before:
+            return False
+        for p in (source, target):
+            link = defaultdict(set)
+            for fid in incident:
+                if (target if fid == face else labels[fid]) != p:
+                    continue
+                a, b = (int(v) for v in pm.f[fid] if v != vertex)
+                link[a].add(b)
+                link[b].add(a)
+            if not link:
+                continue
+            seen, pending = set(), [next(iter(link))]
+            while pending:
+                v = pending.pop()
+                if v not in seen:
+                    seen.add(v)
+                    pending.extend(link[v]-seen)
+            if len(seen) != len(link) or any(len(n) > 2 for n in link.values()):
+                return False
+    return True
+
+
+@timed('boundary.optimize')
+def optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=.35, max_passes=2):
+    """Fixed-support binary cuts; accept only improving, topology-safe partitions.
+
+    Vertices, triangles, patch IDs/count and non-VSA labels stay fixed.
+    Interior VSA junctions and sharp features are protected. Label endpoints
+    may slide along an open boundary or a feature against a fixed exterior
+    patch. No geometry smoothing is done.
+    """
+    pm = border_type.patch_mesh
+    labels = pm.f2patch.copy()
+    allowed = np.zeros(len(pm.f), dtype=bool)
+    allowed[np.asarray(list(allowed_faces), dtype=int)] = True
+    adjacency = defaultdict(set)
+    links = []
+    frozen = ~allowed
+    lengths = []
+    protected = defaultdict(set)
+    vertex_labels = defaultdict(set)
+    for fid, tri in enumerate(pm.f):
+        for v in tri:
+            if allowed[fid]:
+                vertex_labels[int(v)].add(int(labels[fid]))
+    for edge, owners in pm._edge_faces.items():
+        if len(owners) > 2:
+            frozen[owners] = True
+            continue
+        if len(owners) == 1:
+            # Freeze the physical mesh boundary, not its adjacent labels.
+            # Otherwise a bad endpoint keeps one/two wrong triangles forever.
+            continue
+        a, b = owners
+        adjacency[a].add(b)
+        adjacency[b].add(a)
+        length = np.linalg.norm(pm.v[edge[0]]-pm.v[edge[1]])
+        lengths.append(length)
+        links.append((a, b, edge, length))
+        if pm.f_normal[a] @ pm.f_normal[b] < np.cos(np.deg2rad(35)):
+            protected[a].add(b)
+            protected[b].add(a)
+            if allowed[a] == allowed[b]:
+                frozen[[a, b]] = True
+    for vertex, owners in vertex_labels.items():
+        if len(owners) > 2:
+            frozen[list(pm._vertex_faces[vertex])] = True
+    stats = dict(attempts=0, accepted=0, moved_faces=0, rejected_topology=0, topology_projected=0,
+                 rejected_fit=0, energy_gain=0., boundary_length_before=0., boundary_length_after=0.)
+    if not links or not allowed.any() or not np.any(pm.f_area > 0):
+        return stats
+    h = max(float(np.median(lengths)), np.finfo(float).tiny)
+    area = pm.f_area / max(float(np.median(pm.f_area[pm.f_area > 0])), np.finfo(float).tiny)
+    models = {p: dict(node) for p, node in pm.graph.nodes(data=True)}
+    curvature, tangent, confidence, reliable = _curvature(pm, adjacency)
+    # A stencil spanning a plane/curve seam imports the curved neighbors'
+    # normal variation into genuinely planar faces. A known plane supplies a
+    # stronger local certificate: all three vertices lie on it and the face
+    # normal agrees. Recover the dominant mesh plane first, since a VSA fit
+    # contaminated by curved triangles may slightly tilt/offset its support.
+    # Apply this to both labels, so misplaced planar triangles can return.
+    ids = np.flatnonzero(allowed)
+    points = pm.v[pm.f[ids]]
+    planar = np.zeros(len(pm.f), dtype=bool)
+    for p, node in models.items():
+        if node['type'] != 'Plane' or not np.any(allowed & (labels == p)):
+            continue
+        params = node['params']
+        size = np.linalg.norm(params[:3])
+        if size == 0:
+            continue
+        fitted_normal = params[:3]/size
+        owned = np.flatnonzero(allowed & (labels == p))
+        alignment = abs(pm.f_normal[owned] @ fitted_normal)
+        seed = owned[np.argmax(alignment)]
+        if alignment.max() < 1-1e-4 or abs(pm.f_center[seed] @ fitted_normal+params[3]/size) > .1*h:
+            continue
+        normal = pm.f_normal[seed]
+        offset = -normal @ pm.f_center[seed]
+        distance = np.max(abs(points @ normal+offset), axis=1)
+        aligned = abs(pm.f_normal[ids] @ normal) >= 1-1e-8
+        supported = ids[(distance <= 1e-6*h) & aligned]
+        consensus = supported[labels[supported] == p]
+        if len(consensus) >= 3 and pm.f_area[consensus].sum() > .5*pm.f_area[owned].sum():
+            planar[supported] = True
+    curvature[planar] = 0.
+    tangent[planar] = 0.
+    confidence[planar] = 0.
+    reliable[planar] = True
+    stats['supported_planar_faces'] = int(planar.sum())
+    kscale = max(float(np.percentile(np.linalg.norm(curvature, axis=1), 90))*.25, 1e-6/h)
+    weighted = []
+    for a, b, edge, length in links:
+        jump = np.linalg.norm(curvature[a]-curvature[b])
+        feature = .1 + .9*np.exp(-.5*(jump/kscale)**2)
+        direction = (pm.v[edge[1]]-pm.v[edge[0]]) / max(length, 1e-300)
+        alignment = max(abs(direction @ tangent[a]), abs(direction @ tangent[b]))
+        directional = 1+.5*min(confidence[a], confidence[b])*(1-alignment**2)
+        weighted.append((a, b, length_weight*length/h*feature*directional))
+    def boundary_length(state):
+        return sum(length for a, b, _, length in links if state[a] != state[b])
+    stats['boundary_length_before'] = boundary_length(labels)
+    def curvature_data(node, ids):
+        # A tangent plane can beat an imperfect cylinder fit in positional
+        # residual alone. Preserve the observed curved band at a G1 seam by
+        # also comparing its normal variation with analytic curvature.
+        kind, params = node['type'], node['params']
+        expected = np.zeros((len(ids), 2))
+        if kind == 'Cylinder':
+            expected[:, 1] = 1/max(abs(params[6]), 1e-300)
+        elif kind == 'Sphere':
+            expected[:] = 1/max(abs(params[3]), 1e-300)
+        elif kind in ('Cone', 'Torus'):
+            q = pm.f_center[ids]-params[:3]
+            z = q @ params[3:6]
+            rho = np.maximum(np.linalg.norm(q-np.outer(z, params[3:6]), axis=1), 1e-300)
+            if kind == 'Cone':
+                expected[:, 1] = abs(np.cos(params[6]))/rho
+            else:
+                expected[:, 0] = 1/max(abs(params[7]), 1e-300)
+                expected[:, 1] = abs((rho-params[6])/max(abs(params[7]), 1e-300)/rho)
+        expected.sort(axis=1)
+        observed = np.sort(abs(curvature[ids]), axis=1)
+        normalization = np.maximum(np.maximum(np.linalg.norm(observed, axis=1),
+                                   np.linalg.norm(expected, axis=1))*.25, kscale) + 1e-6/h
+        error = np.sum((observed-expected)**2, axis=1)/normalization**2
+        return np.minimum(error, 25.)*reliable[ids]
+    for _ in range(max_passes):
+        pairs = sorted({tuple(sorted((int(labels[a]), int(labels[b]))))
+                        for a, b, _ in weighted if labels[a] != labels[b] and allowed[a] and allowed[b]})
+        for first, second in pairs:
+            seeds = {a for a, b, _ in weighted if {labels[a], labels[b]} == {first, second}}
+            seeds |= {b for a, b, _ in weighted if {labels[a], labels[b]} == {first, second}}
+            band = set(seeds)
+            for _ in range(band_rings):
+                band |= {n for face in list(band) for n in adjacency[face]
+                         if labels[n] in (first, second)}
+            free = sorted(face for face in band if not frozen[face])
+            if not free:
+                continue
+            # Keep an interior anchor for each region even on very small meshes.
+            for p in (first, second):
+                core = np.flatnonzero(labels == p)
+                if all(int(fid) in free for fid in core):
+                    anchor = int(core[np.argmax(pm.f_area[core])])
+                    free.remove(anchor)
+            if not free:
+                continue
+            stats['attempts'] += 1
+            ids = np.asarray(free)
+            d0 = area[ids]*(_data(pm, models[first], ids, h)+curvature_data(models[first], ids))
+            d1 = area[ids]*(_data(pm, models[second], ids, h)+curvature_data(models[second], ids))
+            graph = nx.DiGraph()
+            source, sink = 'source', 'sink'
+            graph.add_nodes_from([source, sink, *free])
+            slots = {fid: i for i, fid in enumerate(free)}
+            relevant = [(a, b, w) for a, b, w in weighted if a in slots or b in slots]
+            for a, b, w in relevant:
+                if a in slots and b in slots:
+                    graph.add_edge(a, b, capacity=w)
+                    graph.add_edge(b, a, capacity=w)
+                else:
+                    variable, fixed = (a, b) if a in slots else (b, a)
+                    d0[slots[variable]] += w*(labels[fixed] != first)
+                    d1[slots[variable]] += w*(labels[fixed] != second)
+            for fid, x, y in zip(free, d0, d1):
+                graph.add_edge(source, fid, capacity=float(y))
+                graph.add_edge(fid, sink, capacity=float(x))
+            _, (left, _) = nx.minimum_cut(graph, source, sink)
+            candidate = labels.copy()
+            candidate[ids] = [first if fid in left else second for fid in free]
+            old_energy = float(np.where(labels[ids] == first, d0, d1).sum())
+            new_energy = float(np.where(candidate[ids] == first, d0, d1).sum())
+            # d0/d1 already include fixed-neighbor edges; add only free/free.
+            for a, b, w in relevant:
+                if a in slots and b in slots:
+                    old_energy += w*(labels[a] != labels[b])
+                    new_energy += w*(candidate[a] != candidate[b])
+            if new_energy >= old_energy-1e-9 or np.array_equal(candidate, labels):
+                continue
+            old_topology = {p: signature(pm.f, np.flatnonzero(labels == p)) for p in (first, second)}
+            old_adjacency = {tuple(sorted((int(labels[a]), int(labels[b]))))
+                             for a, b, _ in weighted if labels[a] != labels[b]}
+            def valid_topology(state):
+                if any(old_topology[p] != signature(pm.f, np.flatnonzero(state == p))
+                       for p in (first, second)):
+                    return False
+                new_adjacency = {tuple(sorted((int(state[a]), int(state[b]))))
+                                 for a, b, _ in weighted if state[a] != state[b]}
+                if new_adjacency != old_adjacency:
+                    return False
+                if any((labels[a] != labels[b]) != (state[a] != state[b])
+                       for a, neighbors in protected.items() for b in neighbors if a < b):
+                    return False
+                for vertex in np.unique(pm.f[np.flatnonzero(state != labels)]):
+                    incident = pm._vertex_faces[int(vertex)]
+                    movable = [f for f in incident if allowed[f]]
+                    after = set(state[movable])
+                    if len(after) > 2 and after != set(labels[movable]):
+                        return False
+                return True
+            if not valid_topology(candidate):
+                # Frozen endpoints can make an unconstrained min-cut detach a
+                # sliver. Project toward it with simple boundary-face moves,
+                # then recheck the SAME complete-region energy and topology.
+                stats['topology_projected'] += 1
+                projected = labels.copy()
+                remaining = set(int(fid) for fid in ids if candidate[fid] != labels[fid])
+                pair_neighbors = defaultdict(list)
+                for a, b, w in relevant:
+                    if a in slots and b in slots:
+                        pair_neighbors[a].append((b, w))
+                        pair_neighbors[b].append((a, w))
+                def delta(fid):
+                    i = slots[fid]
+                    target = candidate[fid]
+                    return ((d0[i] if target == first else d1[i]) -
+                            (d0[i] if projected[fid] == first else d1[i]) +
+                            sum(w*(int(target != projected[n])-int(projected[fid] != projected[n]))
+                                for n, w in pair_neighbors[fid]))
+                while remaining:
+                    moved = []
+                    for fid in sorted(remaining, key=lambda fid: (delta(fid), fid)):
+                        if _simple_transfer(pm, projected, fid, candidate[fid], adjacency, allowed, protected):
+                            projected[fid] = candidate[fid]
+                            moved.append(fid)
+                    if not moved:
+                        break
+                    remaining.difference_update(moved)
+                candidate = projected
+                new_energy = float(np.where(candidate[ids] == first, d0, d1).sum())
+                new_energy += sum(w*(candidate[a] != candidate[b]) for a, b, w in relevant
+                                  if a in slots and b in slots)
+                if not valid_topology(candidate):
+                    stats['rejected_topology'] += 1
+                    continue
+                if new_energy >= old_energy-1e-9 or np.array_equal(candidate, labels):
+                    continue
+            fitting = border_type._get_surface_fitter()
+            if any(models[p]['type'] in SURFACE_METHODS and
+                   fitting.score(models[p]['type'], models[p]['params'], np.flatnonzero(candidate == p)) <= .9
+                   for p in (first, second)):
+                stats['rejected_fit'] += 1
+                continue
+            stats['moved_faces'] += int(np.sum(candidate != labels))
+            stats['accepted'] += 1
+            stats['energy_gain'] += old_energy-new_energy
+            labels = candidate
+    stats['boundary_length_after'] = boundary_length(labels)
+    if stats['accepted']:
+        patches = {p: np.flatnonzero(labels == p).tolist() for p in models}
+        pm.set_partition(patches)
+        pm.construct_graph()
+        for p, node in pm.graph.nodes(data=True):
+            if patches[p] == models[p]['f']:
+                node.update(models[p])
+            else:
+                node.update(border_type._get_surface_fitter().fit(np.asarray(patches[p]),
+                            preferred=(models[p]['type'],),
+                            allow_spline=models[p]['type'] == 'SplineExtrusion'))
+            node['fitted_version'] = node['version']
+        border_type.get_all_borders()
+    return stats

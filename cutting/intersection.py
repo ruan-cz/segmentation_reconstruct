@@ -20,7 +20,7 @@ class MeshIntersection:
         self.patch2f = patch2f
         
     def edge_plane_intersect(v0, v1, plane_params):
-        a, b, c, d = plane_params
+        a, b, c, d = np.asarray(plane_params, dtype=float)
         
         d0 = np.dot(v0, np.array([a, b, c])) + d
         d1 = np.dot(v1, np.array([a, b, c])) + d

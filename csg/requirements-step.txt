@@ -1,0 +1,2 @@
+# Optional STEP/B-rep backend; OpenSCAD does not need this package.
+cadquery-ocp-novtk>=7.9.3.1.1,<8

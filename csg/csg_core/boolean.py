@@ -465,6 +465,61 @@ def infer_intersection_groups(
     return groups
 
 
+def _bridge_convex_torus_caps(additive, model_scale):
+    """Fill a convex cylinder-to-sphere fillet core and bound the sphere there."""
+    tolerance = max(1e-4 * model_scale, 1e-8)
+    for torus, torus_node in additive:
+        if (torus.primitive_type != "TORUS" or torus_node["op"] != "TORUS"
+                or not torus.metadata.get("transition")):
+            continue
+        p = torus_node["parameters"]
+        bounds = np.asarray(p.get("clip_bounds"))
+        if bounds.shape != (2, 3):
+            continue
+        axis = candidate_module._normalize(p["axis"])
+        center = np.asarray(p["center"])
+        major, minor = p["major_radius"], p["minor_radius"]
+        support = []
+        spheres = []
+        for candidate, node in additive:
+            cp = node.get("parameters", {})
+            if candidate.primitive_type == "CYLINDER" and node["op"] == "CYLINDER":
+                ca = candidate_module._normalize(cp["axis"])
+                co = np.asarray(cp["axis_point"])
+                ends = co + np.asarray(cp["extent"])[:, None] * ca
+                if (abs(np.dot(axis, ca)) > 1 - 1e-8
+                        and np.linalg.norm(np.cross(center - co, ca)) < tolerance
+                        and abs(cp["radius"] - (major + minor)) < tolerance
+                        and np.min(np.linalg.norm(ends - center, axis=1)) < tolerance):
+                    support.append(candidate)
+            elif candidate.primitive_type == "SPHERE" and node["op"] == "SPHERE":
+                if np.linalg.norm(np.cross(np.asarray(cp["center"]) - center, axis)) < tolerance:
+                    spheres.append((candidate, node))
+        if not support or not spheres:
+            continue
+        corners = np.array([[bounds[i, 0], bounds[j, 1], bounds[k, 2]]
+                            for i in (0, 1) for j in (0, 1) for k in (0, 1)])
+        axial = (corners - center) @ axis
+        extent = [float(axial.min()), float(axial.max())]
+        core = {"op": "CYLINDER", "parameters": {
+            "axis_point": center.tolist(), "axis": axis.tolist(), "extent": extent,
+            "radius": major, "clip_bounds": bounds.tolist(),
+        }}
+        surface = dict(torus_node)
+        filled = {"op": "UNION", "children": [surface, core], "feature": "convex_torus_core"}
+        torus_node.clear()
+        torus_node.update(filled)
+        for sphere, sphere_node in spheres:
+            band = {"op": "CYLINDER", "parameters": {
+                "axis_point": center.tolist(), "axis": axis.tolist(), "extent": extent,
+                "radius": float(sphere_node["parameters"]["radius"]),
+            }}
+            outside = {"op": "DIFFERENCE", "children": [band, filled]}
+            cap = dict(sphere_node)
+            sphere_node.clear()
+            sphere_node.update(op="DIFFERENCE", children=[cap, outside], feature="convex_torus_cap_constraint")
+
+
 def _build_additive_ir(candidate_nodes, results, coverage_threshold):
     if not candidate_nodes:
         return {"op": "EMPTY", "children": []}
@@ -525,7 +580,13 @@ def _build_additive_ir(candidate_nodes, results, coverage_threshold):
         overlap = np.minimum(support_bounds[1], transition_bounds[1]) - np.maximum(
             support_bounds[0], transition_bounds[0]
         )
-        if np.all(overlap > 0.0):
+        observed_supported = True
+        if results is not None:
+            points, _ = candidate_module._sample_patch_points(results, transition.patch_ids, max_points=512)
+            observed_supported = float(np.mean(candidate_module.primitive_contains(
+                supporting[0][0].primitive_type, supporting[0][0].parameters, points, tolerance=1e-5
+            ))) >= coverage_threshold
+        if np.all(overlap > 0.0) and observed_supported:
             terms.append(
                 {
                     "op": "INTERSECTION",
@@ -542,17 +603,58 @@ def _build_additive_ir(candidate_nodes, results, coverage_threshold):
     return terms[0] if len(terms) == 1 else {"op": "UNION", "children": terms}
 
 
-def _stitch_pocket_cutters(candidates, nodes, model_scale):
+def _clip_extrusion_at_observed_caps(candidates, nodes, results):
+    """Keep draft/taper on observed end faces of an approximating prism."""
+    lookup = candidate_module._result_lookup(results)
+    for candidate, node in zip(candidates, nodes):
+        if node["op"] != "EXTRUSION":
+            continue
+        p = node["parameters"]
+        axis = candidate_module._normalize(p["axis"])
+        origin = np.asarray(p["axis_point"])
+        clips = []
+        for patch_id in p.get("cap_patch_ids", []):
+            _, plane = candidate_module._seed_fit(lookup[patch_id], "PLANE")
+            if plane.size < 4:
+                continue
+            normal = candidate_module._normalize(plane[:3])
+            alignment = abs(float(np.dot(axis, normal)))
+            if not (np.cos(np.deg2rad(20)) < alignment
+                    and (p.get("open_pocket_profile") or alignment < np.cos(np.deg2rad(0.1)))):
+                continue
+            point = np.asarray(lookup[patch_id]["mesh"].vertices).mean(axis=0)
+            if np.dot(origin - point, normal) > 0:
+                normal = -normal
+            clips.append({"normal": normal.tolist(), "point": point.tolist(), "patch_id": patch_id})
+        if not clips:
+            continue
+        temporary = candidate_module.PrimitiveCandidate("EXTRUSION", p, [], 0, 0)
+        bounds = candidate_module.primitive_bounds(temporary)
+        margin = max(float(np.linalg.norm(bounds[1] - bounds[0])) * 0.01, 1e-7)
+        bounds += np.array([-margin, margin])[:, None]
+        prism = dict(node)
+        constraint = {"op": "CUBE", "parameters": {
+            "center": bounds.mean(axis=0).tolist(), "size": (bounds[1] - bounds[0]).tolist(),
+            "rotation": np.eye(3).tolist(), "clip_planes": clips,
+            "euler_xyz_degrees": [0.0, 0.0, 0.0],
+        }}
+        node.clear()
+        node.update(op="INTERSECTION", children=[prism, constraint], feature="drafted_extrusion_caps")
+
+
+def _stitch_pocket_cutters(candidates, nodes, model_scale, results):
     """Close gaps between a pocket floor cutter and its adjacent groove prisms.
 
     A groove profile can taper inward as it rises, while its central floor
     cutter has a fixed footprint. Extend only the inner side of selected
     adjacent subtractive prisms to the floor cutter's face, with a tiny
     overlap for robust Boolean evaluation. Their outer observed profiles
-    remain unchanged.
+    are swept toward the pocket opening: a mesh/sphere intersection curve
+    is a trim boundary, not a physical roof of the subtractive tool.
     """
     overlap = max(1e-4 * model_scale, 1e-8)
     seam_tolerance = max(1e-3 * model_scale, 1e-7)
+    lookup = candidate_module._result_lookup(results)
     for pocket in candidates:
         if not pocket.metadata.get("pocket_floor") or pocket.primitive_type != "CUBE":
             continue
@@ -602,7 +704,55 @@ def _stitch_pocket_cutters(candidates, nodes, model_scale):
             if np.max(np.linalg.norm(extended[-2:, None] - polygon[None, :], axis=2).min(axis=1)) > 0.1 * model_scale:
                 continue
             hull = scipy.spatial.ConvexHull(extended)
-            node["parameters"]["polygon"] = extended[hull.vertices].tolist()
+            extended = extended[hull.vertices]
+            # Reconstruct a planar-walled pocket tool from its physical
+            # wall planes. The curved mesh trim is not a roof or end wall:
+            # it must extend past the analytic sphere even at the arm tip.
+            walls = []
+            inside = origin + basis @ extended.mean(axis=0)
+            for side_id in parameters.get("side_patch_ids", []):
+                rate, plane = candidate_module._seed_fit(lookup[side_id], "PLANE")
+                if rate < 0.8 or plane.size < 4:
+                    walls = []
+                    break
+                normal = candidate_module._normalize(plane[:3])
+                if abs(np.dot(normal, axis)) > 1e-5:
+                    walls = []
+                    break
+                point = np.asarray(lookup[side_id]["mesh"].vertices).mean(axis=0)
+                if np.dot(inside - point, normal) > 0:
+                    normal = -normal
+                walls.append((normal, point))
+            if walls:
+                opening = rotation[:, 2]
+                floor = np.asarray(pocket.parameters["center"]) - 0.5 * pocket.parameters["size"][2] * opening
+                walls.append((-opening, floor))
+                inner_normal = np.eye(3)[radial_axis]
+                if bounds[0, radial_axis] > pocket_bounds[0, radial_axis]:
+                    inner_normal = -inner_normal
+                inner_point = origin.copy()
+                inner_point[radial_axis] = wall
+                walls.append((inner_normal, inner_point))
+                lo, hi = extended.min(axis=0) - 2 * model_scale, extended.max(axis=0) + 2 * model_scale
+                profile = np.array([[lo[0], lo[1]], [hi[0], lo[1]], [hi[0], hi[1]], [lo[0], hi[1]]])
+                for normal, point in walls:
+                    distances = profile @ (normal @ basis) + np.dot(origin - point, normal)
+                    clipped = []
+                    for i, vertex in enumerate(profile):
+                        previous = profile[i - 1]
+                        d0, d1 = distances[i - 1], distances[i]
+                        if (d0 <= 0) != (d1 <= 0):
+                            clipped.append(previous + d0 / (d0 - d1) * (vertex - previous))
+                        if d1 <= 0:
+                            clipped.append(vertex)
+                    profile = np.asarray(clipped)
+                    if len(profile) < 3:
+                        break
+                if len(profile) >= 3:
+                    extended = profile
+                    node["parameters"]["extent"] = [-2 * model_scale, 2 * model_scale]
+                    node["parameters"]["open_pocket_profile"] = True
+            node["parameters"]["polygon"] = extended.tolist()
 
 
 def _overlap_coaxial_cutters(candidates, nodes, model_scale):
@@ -864,6 +1014,54 @@ def _apply_conical_end_constraints(additive, results, model_scale):
         for index, item in enumerate(additive)
         if index not in consumed
     ]
+
+
+def _reconcile_coaxial_ir(nodes, model_scale):
+    """Reconcile independently fitted axes when they describe one CAD axis.
+
+    Only selected IR copies are changed. The displacement and angular limits
+    are 1e-4 of model scale and 1e-4 radians. Long, accurately fitted cylinders
+    provide the reference; distinct parallel holes remain separate.
+    """
+    leaves = []
+
+    def collect(node):
+        if node["op"] in {"CYLINDER", "CONE", "TORUS", "INNER_TORUS"}:
+            leaves.append(node)
+        for child in node.get("children", []):
+            collect(child)
+
+    for node in nodes:
+        collect(node)
+    references = sorted(
+        [node for node in leaves if node["op"] == "CYLINDER"
+         and node.get("fitting_error", 0.0) <= 1e-4],
+        key=lambda node: -float(np.ptp(node["parameters"]["extent"])),
+    )
+    distance_limit = max(1e-4 * model_scale, 1e-8)
+    for node in leaves:
+        parameters = node["parameters"]
+        axis = candidate_module._normalize(parameters["axis"])
+        key = {"CYLINDER": "axis_point", "CONE": "apex",
+               "TORUS": "center", "INNER_TORUS": "center"}[node["op"]]
+        origin = np.asarray(parameters[key], dtype=float)
+        for reference in references:
+            rp = reference["parameters"]
+            ref_axis = candidate_module._normalize(rp["axis"])
+            ref_origin = np.asarray(rp["axis_point"], dtype=float)
+            alignment = float(np.dot(axis, ref_axis))
+            if abs(alignment) < np.cos(1e-4):
+                continue
+            projected = ref_origin + np.dot(origin - ref_origin, ref_axis) * ref_axis
+            if np.linalg.norm(projected - origin) > distance_limit:
+                continue
+            parameters["axis"] = (ref_axis * np.sign(alignment)).tolist()
+            parameters[key] = projected.tolist()
+            if node["op"] == "INNER_TORUS":
+                inner_radius = parameters["major_radius"] - parameters["minor_radius"]
+                if abs(inner_radius - rp["radius"]) <= distance_limit:
+                    parameters["major_radius"] = float(rp["radius"] + parameters["minor_radius"])
+            break
 
 
 def _join_inward_torus_supports(additive, model_scale):
@@ -1235,9 +1433,11 @@ def build_csg_ir(
     if results is not None:
         points = np.vstack([np.asarray(result["mesh"].vertices, dtype=float) for result in results])
         model_scale = max(float(np.linalg.norm(np.ptp(points, axis=0))), candidate_module.EPSILON)
+        _reconcile_coaxial_ir([node for _, node in additive] + subtractive + restorative, model_scale)
         _apply_conical_end_constraints(additive, results, model_scale)
         _join_inward_torus_supports(additive, model_scale)
         _bridge_additive_cone_seams(additive, model_scale)
+        _bridge_convex_torus_caps(additive, model_scale)
     base = _build_additive_ir(
         additive,
         results,
@@ -1256,7 +1456,7 @@ def build_csg_ir(
             else {"op": "UNION", "children": [base, *restorative]}
         )
     if results is not None:
-        _stitch_pocket_cutters(subtractive_candidates, subtractive, model_scale)
+        _stitch_pocket_cutters(subtractive_candidates, subtractive, model_scale, results)
         _overlap_coaxial_cutters(subtractive_candidates, subtractive, model_scale)
         _extend_through_hole_cutters(
             subtractive_candidates, subtractive, results, points, model_scale
@@ -1264,6 +1464,7 @@ def build_csg_ir(
         _extend_cutters_at_additive_mouths(
             subtractive_candidates, subtractive, additive_candidates, results, model_scale
         )
+        _clip_extrusion_at_observed_caps(subtractive_candidates, subtractive, results)
     subtraction = (
         subtractive[0]
         if len(subtractive) == 1

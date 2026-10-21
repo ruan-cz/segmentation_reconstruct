@@ -1,0 +1,240 @@
+{
+  "model": "00025063_9347be1a9dad4e70852dcce2_trimesh_000",
+  "input": "example_data/final/ply/00025063_9347be1a9dad4e70852dcce2_trimesh_000/gt.ply",
+  "step": "example_results/00025063_9347be1a9dad4e70852dcce2_trimesh_000/00025063_9347be1a9dad4e70852dcce2_trimesh_000.step",
+  "scad": "example_results/00025063_9347be1a9dad4e70852dcce2_trimesh_000/00025063_9347be1a9dad4e70852dcce2_trimesh_000.scad",
+  "step_error": null,
+  "step_diagnostics": {
+    "boolean_tolerance": 1e-07,
+    "seam_degrees": null,
+    "brep_ir_sample_iou": 1.0,
+    "volume_method": "gauss_kronrod",
+    "volume_before": 0.056061700157268655,
+    "volume_after": 0.05606170015750196,
+    "raw_gk_volume_before": 0.056061700157268655,
+    "raw_gk_volume_after": 0.05606170015750196,
+    "nurbs_conversion": false,
+    "brep_valid": true,
+    "brep_solids": 1,
+    "occupancy_sample_count": 2048
+  },
+  "passed": true,
+  "selected_types": {
+    "EXTRUSION": 1,
+    "CYLINDER": 1,
+    "CONE": 2
+  },
+  "patch_count": 11,
+  "candidate_count": 4,
+  "input_watertight": true,
+  "input_winding_consistent": true,
+  "input_volume": 0.056035396234566,
+  "reconstruction_validation": {
+    "surface_coverage": 1.0,
+    "missing_patch_ids": [],
+    "mean_fitting_error": 6.761971566197456e-06,
+    "voxel_iou": 1.0,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.0,
+    "volume_consistency": 1.0,
+    "voxel_pitch": 0.015175023241914935
+  },
+  "search": {
+    "search_score": 1.049985665503322,
+    "patch_coverage": 1.0
+  },
+  "before": {
+    "valid": true,
+    "solids": 1,
+    "volume": 0.056061700157268655,
+    "raw_gk_volume": 0.056061700157268655,
+    "volume_method": "gauss_kronrod"
+  },
+  "roundtrip": {
+    "valid": true,
+    "solids": 1,
+    "volume": 0.05606170015750196,
+    "raw_gk_volume": 0.05606170015750196,
+    "volume_method": "gauss_kronrod"
+  },
+  "roundtrip_relative_volume_error": 4.161601040934958e-12,
+  "voxel_checks": [
+    {
+      "resolution": 24,
+      "points": 4536,
+      "step_ir_iou": 1.0,
+      "step_mesh_iou": 1.0,
+      "ir_mesh_iou": 1.0,
+      "step_ir_disagreements": 0
+    },
+    {
+      "resolution": 48,
+      "points": 36288,
+      "step_ir_iou": 1.0,
+      "step_mesh_iou": 0.9998723675813657,
+      "ir_mesh_iou": 0.9998723675813657,
+      "step_ir_disagreements": 0
+    }
+  ],
+  "boundary_sample_points": 1408,
+  "step_boundary_correctness": 1.0,
+  "ir_boundary_correctness": 1.0,
+  "through_hole_checks": [
+    {
+      "stations": [
+        -0.13595998069501009,
+        -0.1349599807013208,
+        -0.1339599807076315,
+        -0.0012737511146768687,
+        0.13141247847827775,
+        0.13241247847196705,
+        0.13341247846565635
+      ],
+      "step_occupied": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "ir_occupied": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "screw_recess_checks": null,
+  "patch_boundaries": [
+    {
+      "patch_id": 0,
+      "area": 0.0788440117857713,
+      "samples": 128,
+      "ir_correctness": 1.0,
+      "step_correctness": 1.0
+    },
+    {
+      "patch_id": 1,
+      "area": 0.06945479090878395,
+      "samples": 128,
+      "ir_correctness": 1.0,
+      "step_correctness": 1.0
+    },
+    {
+      "patch_id": 2,
+      "area": 0.16666890455063174,
+      "samples": 128,
+      "ir_correctness": 1.0,
+      "step_correctness": 1.0
+    },
+    {
+      "patch_id": 3,
+      "area": 0.34026115243810356,
+      "samples": 128,
+      "ir_correctness": 1.0,
+      "step_correctness": 1.0
+    },
+    {
+      "patch_id": 4,
+      "area": 0.1666662615082753,
+      "samples": 128,
+      "ir_correctness": 1.0,
+      "step_correctness": 1.0
+    },
+    {
+      "patch_id": 5,
+      "area": 0.078844010990738,
+      "samples": 128,
+      "ir_correctness": 1.0,
+      "step_correctness": 1.0
+    },
+    {
+      "patch_id": 6,
+      "area": 0.0788440117857713,
+      "samples": 128,
+      "ir_correctness": 1.0,
+      "step_correctness": 1.0
+    },
+    {
+      "patch_id": 7,
+      "area": 0.078844010990738,
+      "samples": 128,
+      "ir_correctness": 1.0,
+      "step_correctness": 1.0
+    },
+    {
+      "patch_id": 8,
+      "area": 0.07884398602495685,
+      "samples": 128,
+      "ir_correctness": 1.0,
+      "step_correctness": 1.0
+    },
+    {
+      "patch_id": 9,
+      "area": 0.07884398602495685,
+      "samples": 128,
+      "ir_correctness": 1.0,
+      "step_correctness": 1.0
+    },
+    {
+      "patch_id": 10,
+      "area": 0.0694343884087159,
+      "samples": 128,
+      "ir_correctness": 1.0,
+      "step_correctness": 1.0
+    }
+  ],
+  "reconstruction_seconds": 13.196531699970365,
+  "stage_seconds": {
+    "prepare": 12.10671339998953,
+    "candidates": 1.0510406999965198,
+    "boolean_search": 0.03877759998431429,
+    "ir_validation": 0.401145700016059,
+    "scad_export": 0.002655500022228807,
+    "step_export_roundtrip": 0.7254940000129864,
+    "occupancy_boundary": 0.47674129996448755
+  },
+  "total_seconds": 14.802569399995264,
+  "openscad_preview": {
+    "passed": true,
+    "exit_code": 0,
+    "seconds": 0.5047817000304349,
+    "visible_pixels": 93767,
+    "image": "example_results/00025063_9347be1a9dad4e70852dcce2_trimesh_000/openscad_preview.png",
+    "log": "Compiling design (CSG Products normalization)...\nNormalized CSG tree has 4 elements\nGeometries in cache: 5\nGeometry cache size in bytes: 36016\nCGAL Polyhedrons in cache: 0\nCGAL cache size in bytes: 0\nTotal rendering time: 0:00:00.106\n"
+  },
+  "quality_issues": [],
+  "batch_passed": true,
+  "source_sha256": {
+    "csg/csg_core/candidates.py": "9980540c15f33de2f0097448b48404e8719ebaf62db4bd91a6e6e7b41cdd7372",
+    "csg/csg_core/boolean.py": "b2e83f31e4c642854470395efe9bf72bb89a6d70312ef9fce637e1629b870573",
+    "csg/csg_core/step.py": "f342ad8f9f717f1620bde4f4f76006c6f15be7e1c8f2630d9fff5fba2ad8bb73",
+    "csg/csg_core/openscad.py": "d40d37340928a39aa5b96bc4ec7af27b36852cd61ea29cbe8b9e710e344a2939",
+    "csg/graph_construct.py": "68d355d70ebb54e7432dcb8a2eef148f7cc6dadfe67674e0bcbde570ea10ceed",
+    "primitive_fitting/geometry_primitive.py": "3c0ae0f5c2c210af359151408f57b24affb181d6dec2d4d9b0bb028e3f054ca8",
+    "csg/test/verify_step_success.py": "2a5c6b0e0c91a5b62247cb875e4a27ba6db49d54b13dc405310865762b707996",
+    "csg/test/batch_success.py": "840c249d1fadf6bb871f7c16d29aa0fc9f17430238327bd72572285742fd0643"
+  },
+  "output_files": {
+    "scad": {
+      "path": "example_results/00025063_9347be1a9dad4e70852dcce2_trimesh_000/00025063_9347be1a9dad4e70852dcce2_trimesh_000.scad",
+      "exists": true,
+      "bytes": 994,
+      "sha256": "7fa162fa737da22fe4fc748b91b15800affa25a987c14912d423fba1c28bfb70",
+      "generated_this_run": true
+    },
+    "step": {
+      "path": "example_results/00025063_9347be1a9dad4e70852dcce2_trimesh_000/00025063_9347be1a9dad4e70852dcce2_trimesh_000.step",
+      "exists": true,
+      "bytes": 56961,
+      "sha256": "62152dfb505ee1c05c54ccec9077c36d7d9ac7cd223fd3aab8011a8d96cf81b4",
+      "generated_this_run": true
+    }
+  }
+}

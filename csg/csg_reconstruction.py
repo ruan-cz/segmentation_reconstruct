@@ -6,6 +6,7 @@ Implementation is organized by responsibility under :mod:`csg_core`:
 * ``boolean``: ADD/SUBTRACT classification, INTERSECTION inference, and search;
 * ``validation``: containment and geometry validation;
 * ``openscad``: OpenSCAD serialization.
+* ``step``: optional Open CASCADE STEP/B-rep export.
 
 The original function-based entry points remain available from this module, so
 existing notebooks and scripts do not need import changes.  Class-based entry
@@ -13,6 +14,8 @@ points are also exported for more structured pipelines.
 """
 
 from .csg_core import boolean, candidates, openscad, validation
+from .csg_core.export import export_csg
+from .csg_core.step import STEPExporter, csg_to_brep, csg_to_step
 
 
 BooleanCSGReconstructor = boolean.BooleanCSGReconstructor
@@ -53,6 +56,7 @@ __all__ = [
     "BooleanCSGReconstructor",
     "CSGValidator",
     "OpenSCADExporter",
+    "STEPExporter",
     "PrimitiveCandidate",
     "PrimitiveCandidateGenerator",
     "PrimitiveFitter",
@@ -60,6 +64,9 @@ __all__ = [
     "classify_boolean_operations",
     "csg_contains",
     "csg_to_openscad",
+    "csg_to_brep",
+    "csg_to_step",
+    "export_csg",
     "fit_cone",
     "fit_cylinder",
     "fit_sphere",

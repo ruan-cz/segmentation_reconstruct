@@ -42,7 +42,26 @@ def _clip_shape(shape, clip_bounds, padding):
     )
 
 
-def csg_to_openscad(node, indent=0):
+def _preview_terms(node, negative=False):
+    """Bounded estimate of complement distribution, including clip planes."""
+    op = node["op"]
+    if op not in {"UNION", "DIFFERENCE", "INTERSECTION"}:
+        p = node.get("parameters", {})
+        return 1 + (int(p.get("clip_bounds") is not None) + len(p.get("clip_planes", [])) if negative else 0)
+    if op == "DIFFERENCE":
+        counts = [_preview_terms(child, negative if index == 0 else not negative)
+                  for index, child in enumerate(node["children"])]
+        multiply = not negative
+    else:
+        counts = [_preview_terms(child, negative) for child in node["children"]]
+        multiply = (op == "INTERSECTION") != negative
+    total = 1 if multiply else 0
+    for count in counts:
+        total = min(9, total * count if multiply else total + count)
+    return total
+
+
+def _serialize(node, indent=0, preview_render=True):
     """Serialize the supported CSG IR recursively as OpenSCAD source."""
     padding = " " * indent
     operation = node["op"]
@@ -54,9 +73,18 @@ def csg_to_openscad(node, indent=0):
             "DIFFERENCE": "difference",
             "INTERSECTION": "intersection",
         }[operation]
-        body = "\n".join(
-            csg_to_openscad(child, indent + 2) for child in node["children"]
-        )
+        children = []
+        for index, child in enumerate(node["children"]):
+            if (preview_render and operation == "DIFFERENCE" and index > 0
+                    and _preview_terms(child, negative=True) > 8):
+                # OpenCSG distributes complements of nested Boolean trees.
+                # Evaluate a composite tool once rather than expanding it
+                # against every additive term (100,000-item preview limit).
+                source = _serialize(child, indent + 4, preview_render=False)
+                children.append(f"{padding}  render(convexity=10) {{\n{source}\n{padding}  }}")
+            else:
+                children.append(_serialize(child, indent + 2, preview_render))
+        body = "\n".join(children)
         return f"{padding}{name}() {{\n{body}\n{padding}}}"
     parameters = node["parameters"]
     if operation == "INNER_TORUS":
@@ -80,8 +108,8 @@ def csg_to_openscad(node, indent=0):
                 "minor_radius": parameters["minor_radius"],
             },
         }
-        return csg_to_openscad(
-            {"op": "DIFFERENCE", "children": [cylinder, torus]}, indent=indent
+        return _serialize(
+            {"op": "DIFFERENCE", "children": [cylinder, torus]}, indent, preview_render
         )
     if operation == "CUBE":
         center = _format_vector(parameters["center"])
@@ -142,7 +170,7 @@ def csg_to_openscad(node, indent=0):
         base = (
             f"{base_padding}translate({center}) "
             f"rotate(a={angle:.9g}, v={_format_vector(rotation_axis)}) "
-            f"rotate_extrude() translate([{major:.9g}, 0, 0]) circle(r={minor:.9g});"
+            f"rotate_extrude(convexity=10) translate([{major:.9g}, 0, 0]) circle(r={minor:.9g});"
         )
         return _clip_shape(base, parameters.get("clip_bounds"), padding)
     if operation in {"EXTRUSION", "SPLINE_EXTRUSION"}:
@@ -162,17 +190,29 @@ def csg_to_openscad(node, indent=0):
         height = float(extent[1] - extent[0])
         return (
             f"{padding}multmatrix({_format_matrix(transform)}) "
-            f"linear_extrude(height={height:.9g}) polygon(points={polygon});"
+            f"linear_extrude(height={height:.9g}, convexity=10) polygon(points={polygon});"
         )
     raise ValueError(f"unsupported CSG operation: {operation}")
+
+
+def csg_to_openscad(node, indent=0, *, facets=64, preview_render=True):
+    """Serialize IR with bounded preview expansion and explicit tessellation.
+
+    ``facets=0`` uses OpenSCAD's own $fa/$fs; ``preview_render=False`` emits
+    the raw Boolean tree for consumers that do not use OpenCSG preview.
+    """
+    if not isinstance(facets, (int, np.integer)) or facets < 0 or (0 < facets < 3):
+        raise ValueError("facets must be 0 or an integer >= 3")
+    source = _serialize(node, indent, preview_render)
+    return f"{' ' * indent}$fn = {facets};\n{source}" if facets else source
 
 
 class OpenSCADExporter:
     """Serialize supported CSG IR nodes to OpenSCAD source."""
 
     @staticmethod
-    def generate(csg_ir, indent=0):
-        return csg_to_openscad(csg_ir, indent=indent)
+    def generate(csg_ir, indent=0, **options):
+        return csg_to_openscad(csg_ir, indent=indent, **options)
 
 
 __all__ = ["OpenSCADExporter", "csg_to_openscad"]

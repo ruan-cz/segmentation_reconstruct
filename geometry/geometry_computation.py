@@ -57,7 +57,7 @@ def point_in_2d_polygon(point, polygon):
 
 
 
-def insection_plane_f(mesh, plane_params, f_h, v_from_pos = None):
+def insection_plane_f(mesh, plane_params, f_h, v_from_pos = None, tolerance=None):
     # if f_h.idx() == 4903:
     #     print('')
     if v_from_pos is None:
@@ -66,6 +66,9 @@ def insection_plane_f(mesh, plane_params, f_h, v_from_pos = None):
     v_on_plane_threshold = 1e-2
     v_diff_threshold = 1e-3
     threshold_parallel = 1e-3
+    if tolerance is not None:
+        v_diff_threshold = tolerance
+        v_on_plane_threshold = threshold_parallel = tolerance * np.linalg.norm(plane_params[:3])
     # pos, id = v_pos_on_f()
     f_id = f_h.idx()
 
@@ -138,6 +141,8 @@ def insection_plane_f(mesh, plane_params, f_h, v_from_pos = None):
 
             denominator = np.dot(v1 - v0, plane_params[:3])
             numerator = - (np.dot(v0, plane_params[:3]) + plane_params[3])
+            if denominator == 0:
+                continue
 
             try:
                 t = numerator / denominator
@@ -167,12 +172,12 @@ def insection_plane_f(mesh, plane_params, f_h, v_from_pos = None):
     +  0: on cylinder
     +  1: inside cylinder
 '''
-def vert_on_cylinder(c, axis, r, v):
+def vert_on_cylinder(c, axis, r, v, tolerance=None):
     v_rel = v - c
     h = np.dot(v_rel, axis)
     d = np.linalg.norm(v_rel - h * axis)
 
-    threshold_cylinder_radiu = 5 * 1e-2
+    threshold_cylinder_radiu = 5 * 1e-2 if tolerance is None else tolerance
     if d < r - threshold_cylinder_radiu:
         return 1
     if d > r + threshold_cylinder_radiu:
@@ -297,11 +302,28 @@ def sample_cylinder_border(p1, p2, cylinder_params, n):
     return np.array(samples)
 
 
-def insection_cylinder_f_by_vert(mesh, cylinder_params, f_h, v_from_pos, v_from_type, v_from_id):
+def insection_cylinder_f_by_vert(mesh, cylinder_params, f_h, v_from_pos, v_from_type, v_from_id, tolerance=None):
     c, axis, r = cylinder_params[:3].squeeze(), cylinder_params[3:6].squeeze(), cylinder_params[6].item()
     f_id = f_h.idx()
 
-    max_select_num = 100
+    def crossing(v0, v1):
+        # The callers bracket one crossing with an inside/outside edge.
+        # Sampling 99 positions leaves a scale-dependent radial error and may
+        # disagree with the next triangle. Bisect the actual cylinder residual.
+        def residual(t):
+            q = v0 + t * (v1 - v0) - c
+            return np.linalg.norm(q - np.dot(q, axis) * axis) - r
+        lo, hi = 0., 1.
+        first = residual(lo)
+        if first * residual(hi) >= 0:
+            raise ValueError('[Trace Cut] Cylinder crossing is not bracketed')
+        for _ in range(56):
+            mid = (lo + hi) / 2
+            if (residual(mid) < 0) == (first < 0):
+                lo = mid
+            else:
+                hi = mid
+        return v0 + ((lo + hi) / 2) * (v1 - v0)
     
     if v_from_type == 'V':
         # v_prev_id = v_id2prev_v_in_f(mesh, v_from_id, f_h)
@@ -312,8 +334,8 @@ def insection_cylinder_f_by_vert(mesh, cylinder_params, f_h, v_from_pos, v_from_
 
         v_prev, v_next = mesh.point(mesh.vertex_handle(v_prev_id)), mesh.point(mesh.vertex_handle(v_next_id))
 
-        prev_on_cylinder = vert_on_cylinder(c, axis, r, v_prev)
-        next_on_cylinder = vert_on_cylinder(c, axis, r, v_next)
+        prev_on_cylinder = vert_on_cylinder(c, axis, r, v_prev, tolerance)
+        next_on_cylinder = vert_on_cylinder(c, axis, r, v_next, tolerance)
 
         if (prev_on_cylinder == 0) & (next_on_cylinder == 0):
             return {
@@ -341,18 +363,7 @@ def insection_cylinder_f_by_vert(mesh, cylinder_params, f_h, v_from_pos, v_from_
             }
         if (prev_on_cylinder * next_on_cylinder == -1):
             op_e_id = neighbor_e_v[4]
-            # e_id = v_h2op_e(mesh, mesh.vertex_handle(v_from_id), f_h)[0]
-            # find v on op edge that 'on' cylinder
-            candidate_v_pos = []
-            candidate_diff = []
-            t = np.linspace(0, 1, max_select_num + 1)
-            for i in range(1, max_select_num):
-                tmp_v = v_prev + t[i] * (v_next - v_prev)
-                diff = vert_to_cylinder_r_diff(c, axis, r, tmp_v)
-                if diff < 1e-1:
-                    candidate_v_pos.append(tmp_v)
-                    candidate_diff.append(diff)
-            insert_v = candidate_v_pos[np.argmin(candidate_diff)]
+            insert_v = crossing(v_prev, v_next)
 
             return {
                 'type': 've',
@@ -376,9 +387,9 @@ def insection_cylinder_f_by_vert(mesh, cylinder_params, f_h, v_from_pos, v_from_
 
         v_prev, v_next, v_op = mesh.point(mesh.vertex_handle(prev_v_id)), mesh.point(mesh.vertex_handle(next_v_id)), mesh.point(mesh.vertex_handle(op_v_id))
 
-        prev_on_cylinder = vert_on_cylinder(c, axis, r, v_prev)
-        next_on_cylinder = vert_on_cylinder(c, axis, r, v_next)
-        op_on_cylinder = vert_on_cylinder(c, axis, r, v_op)
+        prev_on_cylinder = vert_on_cylinder(c, axis, r, v_prev, tolerance)
+        next_on_cylinder = vert_on_cylinder(c, axis, r, v_next, tolerance)
+        op_on_cylinder = vert_on_cylinder(c, axis, r, v_op, tolerance)
 
         if op_on_cylinder == 0:
             return {
@@ -388,17 +399,7 @@ def insection_cylinder_f_by_vert(mesh, cylinder_params, f_h, v_from_pos, v_from_
             }
         # on prev edge
         if prev_on_cylinder * op_on_cylinder == -1:
-            # find v on op edge that 'on' cylinder
-            candidate_v_pos = []
-            candidate_diff = []
-            t = np.linspace(0, 1, max_select_num + 1)
-            for i in range(1, max_select_num):
-                tmp_v = v_prev + t[i] * (v_op - v_prev)
-                diff = vert_to_cylinder_r_diff(c, axis, r, tmp_v)
-                if diff < 1e-1:
-                    candidate_v_pos.append(tmp_v)
-                    candidate_diff.append(diff)
-            insert_v = candidate_v_pos[np.argmin(candidate_diff)]
+            insert_v = crossing(v_prev, v_op)
             return {
                 'type': 'ee',
                 'to_e_id': prev_e_id,
@@ -406,17 +407,7 @@ def insection_cylinder_f_by_vert(mesh, cylinder_params, f_h, v_from_pos, v_from_
                 'f_id': f_id
             }
         elif next_on_cylinder * op_on_cylinder == -1:
-            # find v on op edge that 'on' cylinder
-            candidate_v_pos = []
-            candidate_diff = []
-            t = np.linspace(0, 1, max_select_num + 1)
-            for i in range(1, max_select_num):
-                tmp_v = v_next + t[i] * (v_op - v_next)
-                diff = vert_to_cylinder_r_diff(c, axis, r, tmp_v)
-                if diff < 1e-1:
-                    candidate_v_pos.append(tmp_v)
-                    candidate_diff.append(diff)
-            insert_v = candidate_v_pos[np.argmin(candidate_diff)]
+            insert_v = crossing(v_next, v_op)
             return {
                 'type': 'ee',
                 'to_e_id': next_e_id,
@@ -646,7 +637,7 @@ def sample_from_cylinder_on_face(
         axis_vec = axis_len * axis
         radial_vec = vec - axis_vec
         radial_len = np.linalg.norm(radial_vec)
-        if radial_len < 1e-2:
+        if radial_len <= np.finfo(float).eps * max(r, np.linalg.norm(vec)):
             raise ValueError('[SAMPLE]: point on axis, cannot decompose')
         radial_unit = radial_vec / radial_len
         theta = np.arctan2(np.dot(radial_unit, v), np.dot(radial_unit, u))
@@ -667,7 +658,7 @@ def sample_from_cylinder_on_face(
 
     # get arc from v_from to v_to
     diff_theta = v_to_theta - v_from_theta
-    # diff_theta = (diff_theta + np.pi) % (2 * np.pi) - np.pi
+    diff_theta = (diff_theta + np.pi) % (2 * np.pi) - np.pi
 
     arc_len = abs(diff_theta) * r
     if arc_len <= threshold_sample_len:

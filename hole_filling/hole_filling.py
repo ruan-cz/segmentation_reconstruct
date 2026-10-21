@@ -159,16 +159,17 @@ class BoundaryAdvancingFront:
 
 # assume boundary in closed
 class HoleFilling:
-    def __init__(self, v, f, visualize=False):
+    def __init__(self, v, f, visualize=False, *, verbose=True):
         self.v = v
         self.f = f
         self.visualize = visualize
+        self.log = print if verbose else lambda *args, **kwargs: None
         self.v_num = v.shape[0]
         self.f_num = f.shape[0]
         self.boundary_v = igl.boundary_loop(f)
         
         if self.visualize:
-            print('start hole filling:')
+            self.log('start hole filling:')
             self.plot = mp.plot(self.v, self.f, np.ones((self.f_num, 3)), shading={
                 'wireframe': False
             })
@@ -435,8 +436,8 @@ class HoleFilling:
         feature_v_sets = np.array([v_id for v_id in feature_sets], dtype=int)
         
         if self.visualize:
-            print(feature_v_sets)
-            print(feature_sets)
+            self.log(feature_v_sets)
+            self.log(feature_sets)
             lines = []
             for feature_set in feature_sets:
                 for e_id in feature_sets[feature_set]:
@@ -446,9 +447,9 @@ class HoleFilling:
                     lines.append([v0, v1])
             lines = np.array(lines)
             if feature_v_sets.shape[0] == 0:
-                print("No feature vertices found.")
+                self.log("No feature vertices found.")
             else:
-                print("Find {} feature vertices.".format(feature_v_sets.shape[0]))
+                self.log("Find {} feature vertices.".format(feature_v_sets.shape[0]))
                 # self.plot.add_lines(lines[:, 0], lines[:, 1], shading={
                 #     'line_color': 'red'
                 # })
@@ -498,7 +499,7 @@ class HoleFilling:
     
     
     def match_feature_sets(self):
-        print('matching feature sets:')
+        self.log('matching feature sets:')
         feature_v_num = len(self.feature_v)
         
         E = np.zeros(feature_v_num // 2)
@@ -558,7 +559,7 @@ class HoleFilling:
         
         
     def match_boundary_feature_sets(self):
-        print('matching boundary feature sets:')
+        self.log('matching boundary feature sets:')
         feature_v_num = len(self.boundary_feature_v)
         
         E = np.zeros(feature_v_num)
@@ -999,7 +1000,7 @@ class HoleFilling:
         
         triangles = np.array(triangles)
         if self.visualize:
-            print("triangles", triangles)     
+            self.log("triangles", triangles)
         
         return triangles
 
@@ -1075,7 +1076,7 @@ class HoleFilling:
                             break
             v_regions.append(v_region)
         if self.visualize:
-            print("v_regions", v_regions)
+            self.log("v_regions", v_regions)
         
         
 
@@ -1096,7 +1097,7 @@ class HoleFilling:
             # self.new_f = np.concatenate((self.new_f, new_f), axis=0)
         
         if self.visualize:
-            print("region triangles", region_triangles)
+            self.log("region triangles", region_triangles)
 
         # plot
         if self.visualize:

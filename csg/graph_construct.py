@@ -8,6 +8,7 @@ and records adjacency in the original mesh coordinate/index space.
 from pathlib import Path
 
 import numpy as np
+from primitive_fitting.parameters import parameters_valid
 import trimesh
 
 from primitive_fitting.fitting import PrimitiveFitting
@@ -191,17 +192,16 @@ def fit_patch_primitives(
     if include_cone:
         methods["cone"] = fitter.fit_cone
     if include_extrusion:
-        methods["extrusion"] = fitter.fit_extrusion
+        methods["extrusion"] = fitter.fit_extrusion_direction
     if include_spline_extrusion:
-        methods["spline_extrusion"] = fitter.fit_extrusion
+        methods["spline_extrusion"] = fitter.fit_extrusion_direction
 
     fits = {}
     for primitive_type, method in methods.items():
         try:
             fit_rate, parameters = method(face_ids, is_v_id=False)
             fit_rate = float(np.asarray(fit_rate).squeeze())
-            parameters = np.asarray(parameters, dtype=float).reshape(-1)
-            if not np.isfinite(fit_rate) or not np.all(np.isfinite(parameters)):
+            if not np.isfinite(fit_rate) or not parameters_valid(parameters):
                 raise ValueError("primitive fitter returned a non-finite result")
             fits[primitive_type] = {
                 "fit_rate": fit_rate,
@@ -275,7 +275,7 @@ def _enforce_model_fit_bounds(mesh, results, maximum_sphere_radius_ratio=1.0):
         result.update(
             type=best_type,
             fit_rate=float(valid_fits[best_type]["fit_rate"]),
-            params=np.asarray(valid_fits[best_type]["params"], dtype=float),
+            params=valid_fits[best_type]["params"].copy(),
         )
     return results
 
@@ -325,13 +325,13 @@ def _mesh_edge_faces(mesh):
     return incident_faces
 
 
-def _patch_normal_on_edge(mesh, incident_faces, face_to_patch, patch_index):
+def _patch_normal_on_edge(face_normals, incident_faces, face_to_patch, patch_index):
     face_ids = [
         face_id
         for face_id in incident_faces
         if face_to_patch[face_id] == patch_index
     ]
-    normal = np.asarray(mesh.face_normals[face_ids], dtype=float).mean(axis=0)
+    normal = face_normals[face_ids].mean(axis=0)
     length = np.linalg.norm(normal)
     return normal / length if length > 1e-12 else None
 
@@ -340,6 +340,8 @@ def _build_patch_adjacency(mesh, patches):
     records = _patch_records(mesh, patches)
     face_to_patch = _face_patch_map(len(mesh.faces), patches)
     graph = {"nodes": records, "edges": []}
+    vertices = np.asarray(mesh.vertices, dtype=float)
+    face_normals = np.asarray(mesh.face_normals, dtype=float)
 
     for edge, incident_faces in _mesh_edge_faces(mesh).items():
         patch_ids = sorted(
@@ -353,13 +355,13 @@ def _build_patch_adjacency(mesh, patches):
             continue
 
         patch0, patch1 = patch_ids
-        boundary_vertices = np.asarray(mesh.vertices[list(edge)], dtype=float)
+        boundary_vertices = vertices[list(edge)]
         length = float(np.linalg.norm(boundary_vertices[1] - boundary_vertices[0]))
         normal0 = _patch_normal_on_edge(
-            mesh, incident_faces, face_to_patch, patch0
+            face_normals, incident_faces, face_to_patch, patch0
         )
         normal1 = _patch_normal_on_edge(
-            mesh, incident_faces, face_to_patch, patch1
+            face_normals, incident_faces, face_to_patch, patch1
         )
         dihedral_angle = 0.0
         if normal0 is not None and normal1 is not None:

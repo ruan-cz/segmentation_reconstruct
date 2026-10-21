@@ -172,7 +172,7 @@ def test_extrusion_fits_the_gauss_normal_plane():
     mesh = trimesh.creation.box(extents=[2.0, 3.0, 5.0])
     side_faces = np.flatnonzero(np.abs(np.asarray(mesh.face_normals)[:, 2]) < 0.5)
 
-    rate, direction = _fitting(mesh).fit_extrusion(side_faces)
+    rate, direction = _fitting(mesh).fit_extrusion_direction(side_faces)
 
     assert rate > 0.99
     assert abs(np.dot(direction, [0.0, 0.0, 1.0])) > 0.999
@@ -254,7 +254,7 @@ def test_degenerate_selections_return_a_stable_failure_result():
         (fitting.fit_cylinder, 7),
         (fitting.fit_sphere, 4),
         (fitting.fit_cone, 7),
-        (fitting.fit_extrusion, 3),
+        (fitting.fit_extrusion_direction, 3),
         (fitting.fit_torus, 8),
     ):
         rate, params = method(np.array([], dtype=int))
@@ -307,7 +307,7 @@ def test_patch_classification_keeps_a_successful_cone_result():
     patch_mesh = PatchMesh(
         np.asarray(mesh.vertices),
         np.asarray(mesh.faces),
-        {0: face_ids},
+        {0: face_ids, 1: np.setdiff1d(np.arange(len(mesh.faces)), face_ids)},
     )
 
     BorderType(patch_mesh).get_patch_type()
@@ -339,3 +339,140 @@ def test_primitive_equivalence_is_sign_invariant_but_not_offset_invariant():
     offset_line = np.array([0.2, 0, 0, 0, 0, 1, 2.0], dtype=float)
     assert is_cylinder_same(cylinder, same_line)
     assert not is_cylinder_same(cylinder, offset_line)
+
+
+METHOD_SIZES = [('fit_planar', 4), ('fit_cylinder', 7), ('fit_sphere', 4),
+                ('fit_cone', 7), ('fit_torus', 8), ('fit_extrusion_direction', 3)]
+
+
+@pytest.mark.parametrize('method,size', METHOD_SIZES)
+def test_single_triangle_and_scalar_face_id_have_stable_output(method, size):
+    fitting = PrimitiveFitting(np.eye(3), [0, 1, 2],
+                               f_normal=[1., 1., 1.], f_center=[1/3]*3,
+                               f_area=np.sqrt(3)/2)
+    assert fitting.f.shape == (1, 3)
+    assert fitting.f_normal.shape == fitting.f_center.shape == (1, 3)
+    rate, params = getattr(fitting, method)(0)
+    assert isinstance(rate, float) and 0 <= rate <= 1
+    assert params.shape == (size,)
+    if method == 'fit_planar':
+        assert rate == 1 and np.isfinite(params).all()
+    else:
+        assert rate == 0 and np.isnan(params).all()
+
+
+@pytest.mark.parametrize('ids', [[-1], [100], [0.5], [[0]], [True, False]])
+@pytest.mark.parametrize('method,size', METHOD_SIZES)
+def test_invalid_selections_are_rejected_without_silent_conversion(method, size, ids):
+    with pytest.raises(ValueError):
+        getattr(_fitting(trimesh.creation.box()), method)(ids)
+
+
+@pytest.mark.parametrize('vertices,faces,kwargs', [
+    ([[0, 0, float('nan')]], [], {}),
+    (np.eye(3), [[0., 1., 2.]], {}),
+    (np.eye(3), [[-1, 1, 2]], {}),
+    (np.eye(3), [[0, 1, 3]], {}),
+    (np.eye(3), [[0, 1, 2]], {'f_area': -1}),
+    (np.eye(3), [[0, 1, 2]], {'f_normal': [0, 0, float('nan')]}),
+    (np.eye(3), [[0, 1, 2]], {'f_center': np.zeros((2, 3))}),
+    (np.eye(3), [[0, 1, 2]], {'v_normal': np.zeros((1, 3))}),
+])
+def test_invalid_mesh_inputs_fail_before_geometry_backend(vertices, faces, kwargs):
+    with pytest.raises(ValueError):
+        PrimitiveFitting(vertices, faces, **kwargs)
+
+
+def test_masks_duplicates_empty_point_cloud_and_degenerate_faces():
+    fitting = _fitting(trimesh.creation.box())
+    mask = np.zeros(len(fitting.f), dtype=bool)
+    mask[0] = True
+    np.testing.assert_allclose(fitting.fit_planar(mask)[1], fitting.fit_planar([0, 0])[1])
+    for obj in (PrimitiveFitting(np.empty((0, 3))),
+                PrimitiveFitting(np.zeros((3, 3)), [[0, 1, 2]])):
+        for method, size in METHOD_SIZES:
+            rate, params = getattr(obj, method)([] if len(obj.f) == 0 else [0])
+            assert rate == 0 and params.shape == (size,) and np.isnan(params).all()
+
+
+def test_cone_normal_small_circle_is_not_an_extrusion():
+    mesh = trimesh.creation.cone(radius=2, height=4, sections=64)
+    fit = _fitting(mesh)
+    assert fit.fit_cone(_side_faces(mesh))[0] > .99
+    assert fit.fit_extrusion_direction(_side_faces(mesh))[0] < .5
+
+
+def test_extrusion_accepts_two_independent_wall_normals():
+    from primitive_fitting.geometry_primitive import Extrusion
+    extrusion = Extrusion(np.eye(3), np.array([[0, 1, 2]]),
+                          v_normal=np.array([[1., 0, 0], [0, 1., 0], [1., 0, 0]]))
+    rate, axis = extrusion.fit([0, 1], True)
+    assert rate == 1 and abs(axis[2]) == pytest.approx(1)
+
+
+@pytest.mark.parametrize('scale,offset', [(1e-9, 0.), (1e6, 0.), (1., 1e9)])
+def test_sphere_and_cylinder_translation_and_extreme_scale(scale, offset):
+    for mesh, method in [(trimesh.creation.icosphere(subdivisions=2, radius=2), 'fit_sphere'),
+                         (trimesh.creation.cylinder(radius=2, height=5, sections=64), 'fit_cylinder')]:
+        ids = np.arange(len(mesh.faces)) if method == 'fit_sphere' else _side_faces(mesh)
+        mesh.vertices = np.asarray(mesh.vertices) * scale + offset
+        rate, params = getattr(_fitting(mesh), method)(ids)
+        assert rate > .99 and np.isfinite(params).all()
+        assert params[-1] == pytest.approx(2 * scale, rel=1e-5)
+
+
+def test_point_cloud_api_and_torus_require_identifiable_samples():
+    sphere = trimesh.creation.icosphere(subdivisions=2, radius=2)
+    fitting = PrimitiveFitting(np.asarray(sphere.vertices))
+    assert fitting.f.shape == (0, 3)
+    rate, params = fitting.fit_sphere(np.arange(len(fitting.v)), is_v_id=True)
+    assert rate > .99 and params[3] == pytest.approx(2)
+    rate, params = Torus(np.asarray(sphere.vertices)[:8]).fit()
+    assert rate == 0 and np.isnan(params).all()
+
+
+def test_partial_rotated_torus_point_cloud_with_analytic_normals():
+    u, v = np.meshgrid(np.linspace(.2, 2.3, 24), np.linspace(.3, 3.8, 18), indexing='ij')
+    major, minor = 3., .7
+    points = np.c_[((major + minor*np.cos(v))*np.cos(u)).ravel(),
+                   ((major + minor*np.cos(v))*np.sin(u)).ravel(), (minor*np.sin(v)).ravel()]
+    normals = np.c_[(np.cos(v)*np.cos(u)).ravel(), (np.cos(v)*np.sin(u)).ravel(), np.sin(v).ravel()]
+    rotation = trimesh.transformations.rotation_matrix(.73, [1, 2, 3])[:3, :3]
+    center = np.array([7., -3., 5.])
+    points = points @ rotation.T + center
+    normals = normals @ rotation.T
+    fitting = PrimitiveFitting(points, v_normal=normals)
+    rate, params = fitting.fit_torus(np.arange(len(points)), is_v_id=True)
+    assert rate > .99
+    np.testing.assert_allclose(params[:3], center, atol=1e-5)
+    assert abs(np.dot(params[3:6], rotation[:, 2])) > .99999
+    np.testing.assert_allclose(params[6:8], [major, minor], atol=1e-5)
+
+
+def test_cone_distances_use_forward_sheet_and_do_not_mutate_optimizer_input():
+    from primitive_fitting.geometry_primitive import Cone
+    cone = Cone(np.eye(3), np.array([[0, 1, 2]]))
+    assert cone.point_to_cone([1, 0, 0], np.zeros(3), [0, 0, 2], np.pi/4) == pytest.approx(np.sqrt(.5))
+    assert cone.point_to_cone([0, 0, -1], np.zeros(3), [0, 0, 1], np.pi/4) == pytest.approx(1)
+    params = np.array([0., 0., 2., np.pi/4])
+    saved = params.copy()
+    cone.objective_function(params, np.array([[1., 0, 1]]), np.zeros(3))
+    np.testing.assert_array_equal(params, saved)
+
+
+@pytest.mark.parametrize('values', [np.array([[0., 0., np.nan]]), np.ones((3, 2))])
+def test_direct_torus_class_rejects_invalid_coordinates(values):
+    with pytest.raises(ValueError):
+        Torus(values)
+
+
+@pytest.mark.parametrize('scale,offset', [(1e-9, 0.), (1., 1e9)])
+def test_circle_fit_handles_scale_translation_and_nonfinite_input(scale, offset):
+    angle = np.linspace(-.7, .7, 40)
+    center = np.array([2., -3.]) * scale + offset
+    points = center + 4 * scale * np.c_[np.cos(angle), np.sin(angle)]
+    c, radius = fit_circle(points)
+    np.testing.assert_allclose(c, center, rtol=1e-8, atol=max(scale*1e-7, 1e-7 if offset else 1e-30))
+    assert radius == pytest.approx(4*scale, rel=1e-5)
+    with pytest.raises(ValueError, match='finite'):
+        fit_circle(np.array([[0, 0], [1, 0], [0, np.nan]]))
