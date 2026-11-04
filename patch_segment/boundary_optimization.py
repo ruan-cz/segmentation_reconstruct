@@ -1,12 +1,13 @@
 """Conservative face-label optimization on the original mesh edge graph."""
 from utils.seg_timing import timed
+import copy
 from collections import defaultdict
 
 import networkx as nx
 import numpy as np
 
 from patch_graph.region_topology import signature
-from patch_segment.surface_fitting import SurfaceFitter, SURFACE_METHODS
+from patch_segment.surface_fitting import ANALYTIC_METHODS, SurfaceFitter, SURFACE_METHODS
 from primitive_fitting.spline_extrusion import surface_residuals
 
 
@@ -67,9 +68,7 @@ def _data(pm, node, ids, h):
         q = points-params[:3]
         z = q @ params[3:6]
         rho = np.linalg.norm(q-np.outer(z, params[3:6]), axis=1)
-        if kind == 'SplineExtrusion':
-            expected[:, 1] = surface_residuals(params, pm.f_center[ids], with_curvature=True)[2]
-        elif kind == 'Cylinder':
+        if kind == 'Cylinder':
             distance = abs(rho-params[6])
         elif kind == 'Cone':
             distance = abs(rho*np.cos(params[6])-z*np.sin(params[6]))
@@ -126,14 +125,154 @@ def _simple_transfer(pm, labels, face, target, adjacency, allowed, protected):
     return True
 
 
+def _is_g1_pair(models, first, second, points, angle_degrees):
+    """Recognize an analytic G1 seam from fitted normals, independent of GT."""
+    first_model, second_model = models[first], models[second]
+    if (not len(points) or first_model['type'] not in ANALYTIC_METHODS
+            or second_model['type'] not in ANALYTIC_METHODS):
+        return False
+    first_normals = np.array(SurfaceFitter.normals_at(
+        first_model['type'], first_model['params'], points), copy=True)
+    second_normals = np.array(SurfaceFitter.normals_at(
+        second_model['type'], second_model['params'], points), copy=True)
+    first_normals /= np.maximum(np.linalg.norm(first_normals, axis=1)[:, None], 1e-300)
+    second_normals /= np.maximum(np.linalg.norm(second_normals, axis=1)[:, None], 1e-300)
+    alignment = np.clip(abs(np.einsum('ij,ij->i', first_normals, second_normals)), 0., 1.)
+    angles = np.degrees(np.arccos(alignment))
+    return bool(np.percentile(angles, 90) <= angle_degrees)
+
+
+def _seam_quality(pm, first, second):
+    """Return mesh-chain size and local turning for one patch interface."""
+    neighbors = defaultdict(list)
+    edges = pm.graph.edges[first, second].get('mesh_edges', ())
+    for a, b in edges:
+        neighbors[int(a)].append(int(b))
+        neighbors[int(b)].append(int(a))
+    turns = []
+    for vertex, adjacent in neighbors.items():
+        if len(adjacent) != 2:
+            continue
+        first_direction = pm.v[adjacent[0]]-pm.v[vertex]
+        second_direction = pm.v[adjacent[1]]-pm.v[vertex]
+        first_direction /= max(np.linalg.norm(first_direction), 1e-300)
+        second_direction /= max(np.linalg.norm(second_direction), 1e-300)
+        turns.append(np.degrees(np.arccos(np.clip(
+            -first_direction @ second_direction, -1., 1.
+        ))))
+    return dict(
+        vertices=len(neighbors),
+        branches=sum(len(adjacent) > 2 for adjacent in neighbors.values()),
+        endpoints=sum(len(adjacent) == 1 for adjacent in neighbors.values()),
+        p95=float(np.percentile(turns, 95)) if turns else 0.,
+    )
+
+
+@timed('boundary.regularize')
+def merge_jagged_g1_components(border_type, *, fit_threshold=.95,
+                               turn_degrees=20., min_vertices=20, min_seams=2):
+    """Replace unsupported analytic seam networks with one smooth extrusion.
+
+    A face-label boundary is retained only when it already follows a plausible
+    mesh chain.  Connected networks of several long, flat G1 interfaces with
+    large alternating turns are VSA decomposition artifacts, not geometric
+    model edges.  They may be removed only when one spline extrusion explains
+    both their union and every original patch at the terminal fit threshold.
+    """
+    if not 0 < fit_threshold < 1:
+        raise ValueError('fit_threshold must lie between 0 and 1')
+    pm = border_type.patch_mesh
+    models = {patch: dict(node) for patch, node in pm.graph.nodes(data=True)}
+    candidates = nx.Graph()
+    qualities = {}
+    for first, second, edge in pm.graph.edges(data=True):
+        if (edge.get('border_type') != 3
+                or models[first].get('type') not in ANALYTIC_METHODS
+                or models[second].get('type') not in ANALYTIC_METHODS):
+            continue
+        quality = _seam_quality(pm, first, second)
+        if (quality['vertices'] < min_vertices or quality['branches']
+                or quality['endpoints'] not in (0, 2)
+                or quality['p95'] <= turn_degrees):
+            continue
+        points = np.asarray([
+            (pm.v[a]+pm.v[b])*.5 for a, b in edge.get('mesh_edges', ())
+        ]).reshape(-1, 3)
+        if not _is_g1_pair(models, first, second, points, 15.):
+            continue
+        candidates.add_edge(first, second)
+        qualities[tuple(sorted((first, second)))] = quality
+    stats = dict(candidate_seams=len(qualities), attempted_components=0,
+                 merged_components=0, merged_patches=0)
+    components = [component for component in nx.connected_components(candidates)
+                  if candidates.subgraph(component).number_of_edges() >= min_seams]
+    if not components:
+        border_type.boundary_regularization_stats = stats
+        return stats
+    fitting = border_type._get_surface_fitter()
+    for component in components:
+        component = set(component)
+        internal = [(first, second, edge) for first, second, edge in pm.graph.edges(data=True)
+                    if first in component and second in component]
+        if any(
+            edge.get('border_type') != 3 or not _is_g1_pair(
+                models, first, second,
+                np.asarray([(pm.v[a]+pm.v[b])*.5
+                            for a, b in edge.get('mesh_edges', ())]).reshape(-1, 3),
+                15.,
+            )
+            for first, second, edge in internal
+        ):
+            continue
+        stats['attempted_components'] += 1
+        faces = np.sort(np.concatenate([
+            np.asarray(pm.patch2f[patch], dtype=int) for patch in component
+        ]))
+        result = fitting.fit_spline(faces)
+        if (result.get('type') != 'SplineExtrusion'
+                or result.get('fit_rate', 0.) <= fit_threshold
+                or any(fitting.score('SplineExtrusion', result['params'], pm.patch2f[patch])
+                       <= fit_threshold for patch in component)):
+            continue
+        keep = min(component)
+        patches = {patch: list(face_ids) for patch, face_ids in pm.patch2f.items()
+                   if patch not in component}
+        patches[keep] = faces.tolist()
+        retained = {
+            patch: {
+                key: copy.deepcopy(node[key])
+                for key in ('type', 'params', 'fit_rate') if key in node
+            }
+            for patch, node in models.items() if patch not in component
+        }
+        pm.set_partition(patches)
+        pm.construct_graph()
+        for patch, node in pm.graph.nodes(data=True):
+            if patch == keep:
+                node.update(copy.deepcopy(result))
+                node['refined_version'] = node['version']
+            else:
+                node.update(retained[patch])
+            node['fitted_version'] = node['version']
+        stats['merged_components'] += 1
+        stats['merged_patches'] += len(component)
+        models = {patch: dict(node) for patch, node in pm.graph.nodes(data=True)}
+    if stats['merged_components']:
+        border_type.get_all_borders()
+    border_type.boundary_regularization_stats = stats
+    return stats
+
+
 @timed('boundary.optimize')
-def optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=.35, max_passes=2):
+def optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=.35,
+                        g1_length_weight=.5, g1_angle_degrees=10., max_passes=2):
     """Fixed-support binary cuts; accept only improving, topology-safe partitions.
 
     Vertices, triangles, patch IDs/count and non-VSA labels stay fixed.
     Interior VSA junctions and sharp features are protected. Label endpoints
     may slide along an open boundary or a feature against a fixed exterior
-    patch. No geometry smoothing is done.
+    patch. Analytic seams whose fitted normals satisfy G1 continuity receive
+    stronger label-boundary regularization. No geometry smoothing is done.
     """
     pm = border_type.patch_mesh
     labels = pm.f2patch.copy()
@@ -172,7 +311,8 @@ def optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=
         if len(owners) > 2:
             frozen[list(pm._vertex_faces[vertex])] = True
     stats = dict(attempts=0, accepted=0, moved_faces=0, rejected_topology=0, topology_projected=0,
-                 rejected_fit=0, energy_gain=0., boundary_length_before=0., boundary_length_after=0.)
+                 rejected_fit=0, energy_gain=0., boundary_length_before=0., boundary_length_after=0.,
+                 g1_pairs=0)
     if not links or not allowed.any() or not np.any(pm.f_area > 0):
         return stats
     h = max(float(np.median(lengths)), np.finfo(float).tiny)
@@ -222,10 +362,11 @@ def optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=
         direction = (pm.v[edge[1]]-pm.v[edge[0]]) / max(length, 1e-300)
         alignment = max(abs(direction @ tangent[a]), abs(direction @ tangent[b]))
         directional = 1+.5*min(confidence[a], confidence[b])*(1-alignment**2)
-        weighted.append((a, b, length_weight*length/h*feature*directional))
+        weighted.append((a, b, length/h*feature*directional))
     def boundary_length(state):
         return sum(length for a, b, _, length in links if state[a] != state[b])
     stats['boundary_length_before'] = boundary_length(labels)
+    g1_pairs = set()
     def curvature_data(node, ids):
         # A tangent plane can beat an imperfect cylinder fit in positional
         # residual alone. Preserve the observed curved band at a G1 seam by
@@ -255,6 +396,14 @@ def optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=
         pairs = sorted({tuple(sorted((int(labels[a]), int(labels[b]))))
                         for a, b, _ in weighted if labels[a] != labels[b] and allowed[a] and allowed[b]})
         for first, second in pairs:
+            pair_links = [(a, b, edge) for a, b, edge, _ in links
+                          if {labels[a], labels[b]} == {first, second}]
+            points = np.asarray([(pm.v[edge[0]]+pm.v[edge[1]])*.5
+                                 for _, _, edge in pair_links]).reshape(-1, 3)
+            g1_pair = _is_g1_pair(models, first, second, points, g1_angle_degrees)
+            if g1_pair:
+                g1_pairs.add((first, second))
+            smoothness = max(length_weight, g1_length_weight) if g1_pair else length_weight
             seeds = {a for a, b, _ in weighted if {labels[a], labels[b]} == {first, second}}
             seeds |= {b for a, b, _ in weighted if {labels[a], labels[b]} == {first, second}}
             band = set(seeds)
@@ -280,7 +429,9 @@ def optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=
             source, sink = 'source', 'sink'
             graph.add_nodes_from([source, sink, *free])
             slots = {fid: i for i, fid in enumerate(free)}
-            relevant = [(a, b, w) for a, b, w in weighted if a in slots or b in slots]
+            relevant = [(a, b, (smoothness if labels[a] in (first, second)
+                                and labels[b] in (first, second) else length_weight)*w)
+                        for a, b, w in weighted if a in slots or b in slots]
             for a, b, w in relevant:
                 if a in slots and b in slots:
                     graph.add_edge(a, b, capacity=w)
@@ -307,7 +458,10 @@ def optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=
             old_topology = {p: signature(pm.f, np.flatnonzero(labels == p)) for p in (first, second)}
             old_adjacency = {tuple(sorted((int(labels[a]), int(labels[b]))))
                              for a, b, _ in weighted if labels[a] != labels[b]}
-            def valid_topology(state):
+            def valid_topology(
+                state, *, old_topology=old_topology, first=first, second=second,
+                old_adjacency=old_adjacency, baseline=labels,
+            ):
                 if any(old_topology[p] != signature(pm.f, np.flatnonzero(state == p))
                        for p in (first, second)):
                     return False
@@ -315,14 +469,14 @@ def optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=
                                  for a, b, _ in weighted if state[a] != state[b]}
                 if new_adjacency != old_adjacency:
                     return False
-                if any((labels[a] != labels[b]) != (state[a] != state[b])
+                if any((baseline[a] != baseline[b]) != (state[a] != state[b])
                        for a, neighbors in protected.items() for b in neighbors if a < b):
                     return False
-                for vertex in np.unique(pm.f[np.flatnonzero(state != labels)]):
+                for vertex in np.unique(pm.f[np.flatnonzero(state != baseline)]):
                     incident = pm._vertex_faces[int(vertex)]
                     movable = [f for f in incident if allowed[f]]
                     after = set(state[movable])
-                    if len(after) > 2 and after != set(labels[movable]):
+                    if len(after) > 2 and after != set(baseline[movable]):
                         return False
                 return True
             if not valid_topology(candidate):
@@ -337,9 +491,12 @@ def optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=
                     if a in slots and b in slots:
                         pair_neighbors[a].append((b, w))
                         pair_neighbors[b].append((a, w))
-                def delta(fid):
+                def delta(
+                    fid, *, slots=slots, target_state=candidate, d0=d0, d1=d1,
+                    first=first, projected=projected, pair_neighbors=pair_neighbors,
+                ):
                     i = slots[fid]
-                    target = candidate[fid]
+                    target = target_state[fid]
                     return ((d0[i] if target == first else d1[i]) -
                             (d0[i] if projected[fid] == first else d1[i]) +
                             sum(w*(int(target != projected[n])-int(projected[fid] != projected[n]))
@@ -373,6 +530,7 @@ def optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=
             stats['energy_gain'] += old_energy-new_energy
             labels = candidate
     stats['boundary_length_after'] = boundary_length(labels)
+    stats['g1_pairs'] = len(g1_pairs)
     if stats['accepted']:
         patches = {p: np.flatnonzero(labels == p).tolist() for p in models}
         pm.set_partition(patches)

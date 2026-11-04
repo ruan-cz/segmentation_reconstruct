@@ -80,6 +80,29 @@ def test_shortest_circle_is_selected_among_multiple_real_return_paths():
     assert cutter.stats['paths_tested'] == 1
 
 
+def test_return_path_does_not_only_cut_out_the_reference_patch():
+    v = [[float(x), float(y), 0.] for y in range(4) for x in range(4)]
+    f = []
+    for y in range(3):
+        for x in range(3):
+            center = len(v)
+            v.append([x+.5, y+.5, 1.])
+            corners = [4*y+x, 4*y+x+1, 4*(y+1)+x+1, 4*(y+1)+x]
+            f.extend([[a, b, center] for a, b in zip(corners, corners[1:]+corners[:1])])
+    v, f = np.asarray(v), np.asarray(f)
+    reference = list(range(4, 8))
+    remainder = [fid for fid in range(len(f)) if fid not in reference]
+    pm = PatchMesh(v, f, {0: reference, 1: remainder})
+    cutter = SurfaceTracingCut(pm, verbose=False)
+    parts = cutter.cut_from_to(
+        [(5, 6, [5, 6])], 'Plane', [0., 0., 1., 0.], reference_p_id=0
+    )
+    assert len(parts) == 2
+    assert cutter.stats['reference_only_paths'] == 1
+    assert cutter.stats['paths_tested'] == 2
+    assert all(not set(part['source_faces']) <= set(reference) for part in parts)
+
+
 def test_surface_cut_is_stable_under_small_scale_rotation_and_translation():
     from scipy.spatial.transform import Rotation
     v, f, guide, params = reference_case('Sphere', scale=1e-3)

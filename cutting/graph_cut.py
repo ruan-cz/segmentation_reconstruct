@@ -1,37 +1,33 @@
 import math
 import networkx as nx
-from typing import Dict, List, Tuple, Any, Set
-import numpy as np
 
 
 def graph_min_cut(G, seeds, convex_edges, 
     alpha=1, beta=0.05):
 
+    if not G:
+        return {}
+    areas = [float(G.nodes[node]['area']) for node in G]
+    if any(not math.isfinite(area) or area < 0 for area in areas):
+        raise ValueError('Patch areas must be finite and non-negative')
+    max_area = max(areas)
+    if max_area == 0:
+        raise ValueError('Graph cut requires at least one positive-area patch')
+
     graph = nx.Graph()
-    edge_cost = {}
     for node in G.nodes:
         graph.add_node(node)
-    for edge in convex_edges:
-        u, v = edge
+    for u, v in convex_edges:
+        cost = float(G.edges[u, v]['convexity'])
+        if not math.isfinite(cost) or cost < 0:
+            raise ValueError('Graph-cut capacities must be finite and non-negative')
         graph.add_edge(u, v)
-        edge_cost[(u, v)] = G.edges[u, v]['convexity']
-        edge_cost[(v, u)] = G.edges[u, v]['convexity']
-    
+
     results = {}
 
-    max_area = max([G.nodes[node]['area'] for node in G.nodes])
-
     for seed in seeds:
-        force_nodes = set()
         dist_map = dict(nx.shortest_path_length(graph, seed))
-        for n, d in dist_map.items():
-            if d <= 1:
-                force_nodes.add(n)
-        sorted_nodes = sorted(dist_map.items(), key=lambda x: (x[1], x[0]))
-        for n, d in sorted_nodes[:1]:
-            force_nodes.add(n)
-
-
+        force_nodes = {node for node, distance in dist_map.items() if distance <= 1}
 
         _g = nx.DiGraph()
         source = 's'
@@ -42,9 +38,8 @@ def graph_min_cut(G, seeds, convex_edges,
             _g.add_node(node)
 
 
-        for edge in convex_edges:
-            u, v = edge
-            cost = edge_cost[(u, v)]
+        for u, v in graph.edges:
+            cost = float(G.edges[u, v]['convexity'])
             _g.add_edge(u, v, capacity=cost)
             _g.add_edge(v, u, capacity=cost)
         
@@ -61,14 +56,11 @@ def graph_min_cut(G, seeds, convex_edges,
                 if Ti > 0:
                     _g.add_edge(node, sink, capacity=Ti)
         
-        if not force_nodes:
-            _g.add_edge(source, seed, capacity=math.inf)
-
-        cut_value, (S_set, T_set) = nx.minimum_cut(
+        _, (source_set, _) = nx.minimum_cut(
             _g, source, sink, capacity='capacity'
         )
 
-        raw_source_set = S_set - {source, sink}
+        raw_source_set = source_set - {source, sink}
         comp_nodes = set()
         if seed in raw_source_set:
             sub_graph = graph.subgraph(raw_source_set)
@@ -80,9 +72,5 @@ def graph_min_cut(G, seeds, convex_edges,
             comp_nodes = set()
 
         results[seed] = comp_nodes
-    
+
     return results
-
-
-
-    

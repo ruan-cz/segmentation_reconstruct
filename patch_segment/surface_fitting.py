@@ -36,6 +36,13 @@ class SurfaceFitter:
         self.threshold = threshold
         self.calls = {name: 0 for name in SURFACE_METHODS}
 
+    def acceptance_threshold(self, kind):
+        """Return the inlier threshold appropriate for a model's flexibility."""
+        return max(self.threshold, TERMINAL_FIT_THRESHOLD) if kind == 'Torus' else self.threshold
+
+    def accepts_rate(self, kind, rate):
+        return rate > self.acceptance_threshold(kind)
+
     def fit(self, face_ids, preferred=(), groups=(), accept=None, *, allow_spline=True):
         # Plane is inexpensive and always tried first. Existing curved types
         # provide an ordering hint, never a restriction on permissible types.
@@ -56,7 +63,7 @@ class SurfaceFitter:
             self.calls[kind] += 1
             with stage('fit.'+kind):
                 rate, params = getattr(self.fitter, SURFACE_METHODS[kind])(face_ids)
-            if (rate > self.threshold and parameters_valid(params)
+            if (self.accepts_rate(kind, rate) and parameters_valid(params)
                     and all(self.accepts(kind, params, group, face_ids) for group in groups)
                     and (accept is None or accept(kind, params))):
                 return {'type': kind, 'params': named_parameters(kind, params), 'fit_rate': rate}
@@ -104,7 +111,7 @@ class SurfaceFitter:
 
     def accepts(self, kind, params, face_ids, scale_faces=None):
         """Validate the SAME surface on a constituent; do not absorb small outliers."""
-        return self.score(kind, params, face_ids, scale_faces) > self.threshold
+        return self.accepts_rate(kind, self.score(kind, params, face_ids, scale_faces))
 
     def score(self, kind, params, face_ids, scale_faces=None):
         if kind not in SURFACE_METHODS or not parameters_valid(params):

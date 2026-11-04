@@ -39,6 +39,26 @@ def consistent(pm):
         assert edge['border_v'] and not edge['dirty']
 
 
+def test_border_type_uses_local_dihedral_sign_when_patch_average_disagrees(monkeypatch):
+    mesh = trimesh.creation.box()
+    _, labels = np.unique(np.round(mesh.face_normals), axis=0, return_inverse=True)
+    patches = {patch_id: np.flatnonzero(labels == patch_id)
+               for patch_id in np.unique(labels)}
+    pm = PatchMesh(np.asarray(mesh.vertices), np.asarray(mesh.faces), patches)
+    bt = BorderType(pm, visualize=False, verbose=False)
+    first, second = next(iter(pm.graph.edges))
+
+    projected_vec = bt.projected_vec
+    monkeypatch.setattr(
+        bt, 'projected_vec',
+        lambda normal, vectors: -projected_vec(normal, vectors)
+    )
+
+    kind, strength = bt.get_border_type(first, second)
+    assert kind == 2
+    assert strength > 0
+
+
 def test_coplanar_chain_merges_completely_without_replacing_graph():
     v, f, patches = strips()
     original = f.copy()
@@ -214,6 +234,8 @@ def test_vsa_preserves_winding_handles_open_disconnected_and_zero_error():
     vsa = core.VSA(v, f, proxy_num=20, max_iters=20)
     labels, parts = vsa.iteration(verbose=False)
     assert len(parts) == 1 and vsa.last_proxy_count == 1 and vsa.last_error == 0
+    with pytest.raises(ValueError, match='face count'):
+        vsa.partition.initial_proxy_random(len(f) + 1)
     np.testing.assert_array_equal(f, original)
     assert np.all(vsa.partition.f_f_adjacency >= -1)
     # No fake connection to face zero across an open boundary.

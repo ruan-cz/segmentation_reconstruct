@@ -3,6 +3,7 @@
 from collections import defaultdict
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
+import sys
 from functools import wraps
 from time import perf_counter
 
@@ -80,6 +81,7 @@ def timed_pipeline(function):
 def read_answer(input_fn, prompt):
     start = perf_counter()
     try:
+        sys.stdout.flush()
         return input_fn(prompt)
     finally:
         timings = _active.get()

@@ -5,8 +5,28 @@ import pytest
 
 pytest.importorskip('openmesh')
 from patch_graph.patch_mesh import PatchMesh, BorderType
-from patch_graph.hole_features import annotate_holes, line_hole_info
-from cutting.cut import ConcaveCurveCut
+from patch_graph.hole_features import (
+    annotate_holes, line_hole_info, propagate_hole_provenance,
+)
+from cutting.cut import ConcaveCurveCut, GraphCut
+
+
+def rectangular_through_hole():
+    """Closed rectangular plate with one rectangular through channel."""
+    outer=np.array([[-2.,-2.],[2.,-2.],[2.,2.],[-2.,2.]])
+    inner=np.array([[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]])
+    vertices=np.array([[x,y,z] for z in (-1.,1.) for ring in (outer,inner) for x,y in ring])
+    ob=np.arange(0,4); ib=np.arange(4,8); ot=np.arange(8,12); it=np.arange(12,16)
+    faces=[]; patches={p:[] for p in range(10)}
+    def quad(p,a,b,c,d):
+        patches[p].extend([len(faces),len(faces)+1]); faces.extend([[a,b,c],[a,c,d]])
+    for i in range(4):
+        j=(i+1)%4
+        quad(0,ot[i],ot[j],it[j],it[i])
+        quad(1,ob[i],ib[i],ib[j],ob[j])
+        quad(2+i,ob[i],ob[j],ot[j],ot[i])
+        quad(6+i,ib[i],it[i],it[j],ib[j])
+    return PatchMesh(vertices,np.asarray(faces),patches)
 
 
 def lathe(profile, sections=32, scale=1.):
@@ -86,6 +106,37 @@ def test_simple_and_stepped_holes(kind,step,scale):
     assert line_hole_info(pm,cycle+[cycle[0]])['type']==kind
 
 
+def test_complete_hole_provenance_survives_an_open_cut_child():
+    pm=hole('blind',step=True)
+    feature=annotate_holes(pm)[0]
+    hole_faces={fid for patch in feature['patches'] for fid in pm.patch2f[patch]}
+    removed=next(fid for fid in range(len(pm.f)) if fid not in hole_faces)
+    selected=np.asarray([fid for fid in range(len(pm.f)) if fid!=removed])
+    face_map={source:local for local,source in enumerate(selected)}
+    patches={patch:[face_map[fid] for fid in ids if fid in face_map]
+             for patch,ids in pm.patch2f.items()}
+    child=dict(v=pm.v.copy(),f=pm.f[selected].copy(),source_faces=selected)
+    provenance=propagate_hole_provenance(pm,child)
+    assert provenance is not None
+
+    child_pm=PatchMesh(child['v'],child['f'],patches)
+    child_pm._hole_provenance=provenance
+    inherited=annotate_holes(child_pm,source_context='cut_part')
+    assert len(inherited)==1 and inherited[0]['type']=='blind'
+    loop=inherited[0]['boundary_loops'][0]
+    boundary=[edge for edge in child_pm._edge_faces if set(edge)<=set(loop)]
+    assert line_hole_info(child_pm,list(boundary[0]))['type']=='blind'
+
+
+def test_cut_hole_surface_is_not_inherited():
+    pm=hole('blind',step=True)
+    feature=annotate_holes(pm)[0]
+    removed=pm.patch2f[feature['wall_patches'][0]][0]
+    selected=np.asarray([fid for fid in range(len(pm.f)) if fid!=removed])
+    child=dict(v=pm.v.copy(),f=pm.f[selected].copy(),source_faces=selected)
+    assert propagate_hole_provenance(pm,child) is None
+
+
 @pytest.mark.parametrize('damage',['missing_face','reversed_face','inward_mesh','cut_part','unfitted_bottom'])
 def test_uncertified_models_and_wall_only_blind_are_unknown(damage):
     pm=hole('blind')
@@ -156,7 +207,7 @@ def test_toroidal_bottom_blend_is_included_across_smooth_edges():
     assert feature['bottom_patches']==[9]
 
 
-def test_real_fitting_and_line_display_preserve_selection(monkeypatch,capsys):
+def test_real_fitting_excludes_certified_hole_line_before_selection(monkeypatch,capsys):
     pm=hole('blind',step=True)
     bt=BorderType(pm,visualize=False,verbose=False)
     for _,node in pm.graph.nodes(data=True):
@@ -164,16 +215,43 @@ def test_real_fitting_and_line_display_preserve_selection(monkeypatch,capsys):
     bt.get_patch_type(); bt.get_all_borders()
     assert annotate_holes(pm)[0]['type']=='blind'
     selections=[]
-    class StopSelection(Exception): pass
     def select(prompt):
         selections.append(prompt)
-        raise StopSelection
+        pytest.fail('A certified hole line must not be offered for cutting')
     cutter=ConcaveCurveCut(pm,visualize=False,visualize_selection=False,verbose=False,input_fn=select)
-    with pytest.raises(StopSelection): cutter.aggrete_all_borders()
+    assert cutter.aggrete_all_borders() == (False, [])
     output=capsys.readouterr().out
-    assert 'Line 0: hole=blind;' in output and 'chi=1' in output
-    assert selections==['select line id: ']
+    assert output == ''
+    assert selections==[]
     assert all(line['type']=='blind' for line in cutter.line_hole_features)
+    assert cutter.excluded_hole_lines == list(range(len(cutter.line_hole_features)))
+
+
+def test_graph_cut_keeps_certified_hole_border_connected(monkeypatch):
+    pm=hole('blind',step=True)
+    bt=BorderType(pm,visualize=False,verbose=False)
+    for _,node in pm.graph.nodes(data=True):
+        node['fitted_version']=-1
+    bt.get_patch_type(); bt.get_all_borders()
+    assert annotate_holes(pm)[0]['type']=='blind'
+    monkeypatch.setattr('cutting.cut.split_objects',lambda objects: objects)
+    success,objects=GraphCut(pm).result(viz=False)
+    assert not success and len(objects)==1
+
+
+def test_planar_rectangular_through_hole_is_certified_before_line_selection():
+    pm=rectangular_through_hole()
+    bt=BorderType(pm,visualize=False,verbose=False)
+    bt.get_patch_type(); bt.get_all_borders()
+    features=annotate_holes(pm)
+    through=[feature for feature in features if feature['type']=='through']
+    assert len(through)==1
+    assert through[0]['wall_patches']==[6,7,8,9]
+    assert len(through[0]['mouths'])==2 and through[0]['chi']==0
+    for a,b,edge in pm.graph.edges(data=True):
+        if a in {6,7,8,9} and b in {6,7,8,9}:
+            assert edge['border_type']==1
+            assert line_hole_info(pm,edge['border_v'][0])['type']=='through'
 
 
 def test_child_provenance_remains_unknown_even_when_child_is_closed(monkeypatch):
@@ -198,3 +276,29 @@ def test_child_provenance_remains_unknown_even_when_child_is_closed(monkeypatch)
     assert states[1].graph.graph['hole_context']=='cut_part'
     assert states[1].graph.graph['hole_features']==[]
     assert 'artificial cuts' in states[1].graph.graph['hole_unknown_reason']
+
+
+def test_complete_child_provenance_is_restored_by_hierarchy(monkeypatch):
+    from cutting import hierarchical
+    states=[]
+    def prepare(*args):
+        pm=hole('blind')
+        bt=BorderType(pm,visualize=False,verbose=False)
+        bt.get_all_borders()
+        if states:
+            nx.set_edge_attributes(pm.graph,3,'border_type')
+        else:
+            bt.cut_by_concave_border=lambda: (True,[dict(
+                v=pm.v,f=pm.f,patch=pm.patch2f,
+                source_faces=np.arange(len(pm.f)),
+            )])
+        states.append(pm)
+        return dict(v=pm.v,f=pm.f,patch=pm.patch2f),bt
+    monkeypatch.setattr(hierarchical,'_prepare_part',prepare)
+    pm=hole('blind')
+    result=hierarchical.mesh_segment(pm.v,pm.f,visualize=False,verbose=False,
+                                    visualize_selection=False,input_fn=lambda _: 'y')
+    assert len(result)==1 and len(states)==2
+    assert states[1].graph.graph['hole_context']=='cut_part'
+    assert states[1].graph.graph['hole_unknown_reason'] is None
+    assert states[1].graph.graph['hole_features'][0]['type']=='blind'

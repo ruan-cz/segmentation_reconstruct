@@ -115,11 +115,13 @@ def test_components_separate_vertex_contacts_and_preserve_patch_ownership():
     v = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.],
                   [-1., 0., 0.], [0., -1., 0.], [0., 0., 1.], [1., 0., 1.]])
     f = np.array([[0, 1, 2], [0, 3, 4], [0, 5, 6]])
-    parts = split_objects([dict(v=v, f=f, patch={2: [0, 2], 7: [1]})])
+    parts = split_objects([dict(v=v, f=f, patch={2: [0, 2], 7: [1]},
+                                source_faces=np.array([10, 11, 12]))])
     assert len(parts) == 3
-    for part, source in zip(parts, f):
+    for source_id, (part, source) in enumerate(zip(parts, f), start=10):
         np.testing.assert_array_equal(part['v'][part['f'][0]], v[source])
         assert part['patch'] == [[0]]
+        np.testing.assert_array_equal(part['source_faces'], [source_id])
 
 
 def test_one_plane_cut_can_return_three_connected_objects():
@@ -208,15 +210,15 @@ def test_default_open_entry_checks_special_cases_each_time_before_manual_selecti
     for _ in range(2):
         success, objects = bt.cut_by_concave_curve()
         assert success and objects is result
-    assert events == (['special']*2 if special_success else ['special', 'select', 'select', 'tracing']*2)
+    assert events == (['special']*2 if special_success else ['special', 'select', 'tracing']*2)
 
 
-@pytest.mark.parametrize('angles,paired,regular', [
-    ([0., np.pi], False, True),
-    ([0., np.pi/2, np.pi, 3*np.pi/2], True, True),
-    ([0., .4*np.pi, np.pi, 1.5*np.pi], False, False),
+@pytest.mark.parametrize('angles,paired,regular,accepted', [
+    ([0., np.pi], False, True, False),
+    ([0., np.pi/2, np.pi, 3*np.pi/2], True, True, True),
+    ([0., .4*np.pi, np.pi, 1.5*np.pi], False, False, True),
 ])
-def test_angular_spacing_is_a_priority_and_pairs_share_one_representative(angles, paired, regular):
+def test_angular_spacing_is_a_priority_and_pairs_share_one_representative(angles, paired, regular, accepted):
     from types import SimpleNamespace
     vertices, guides, owners, edge_faces = [], [], [], {}
     for patch, angle in enumerate(angles):
@@ -227,8 +229,10 @@ def test_angular_spacing_is_a_priority_and_pairs_share_one_representative(angles
     pm = SimpleNamespace(v=np.array(vertices), f2patch=np.array(owners), _edge_faces=edge_faces)
     cutter = JointSurfaceCut(pm, verbose=False)
     pattern = cutter._angular_pattern(guides, set(range(len(angles))), np.array([0., 0., 1.]), np.zeros(3))
-    assert pattern is not None and pattern['angular_count'] == len(angles)
-    assert pattern['angular_regular'] == regular
+    assert (pattern is not None) == accepted
+    if accepted:
+        assert pattern['angular_count'] == len(angles)
+        assert pattern['angular_regular'] == regular
 
 
 def test_rotational_plane_axis_is_recovered_without_cylinders_after_rigid_transform():

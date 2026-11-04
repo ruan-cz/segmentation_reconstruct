@@ -3,14 +3,13 @@ import numpy as np
 # import matplotlib.pyplot as plt
 # import matplotlib.colors as mcolors
 import igl
+import meshplot as mp
 # from queue import PriorityQueue
 # import matplotlib as mpl
 # from matplotlib.colors import LinearSegmentedColormap, ListedColormap
 # from distinctipy import distinctipy
-# import meshplot as mp
 # import timeit
 # import openmesh as om
-import networkx as nx
 import trimesh
 from collections import defaultdict
 from pathlib import Path
@@ -675,12 +674,25 @@ def _show_border_edges(mesh, convex_edge, concave_edge, boundary_edge):
     
 
 def split(mesh, cut_edge):
-    graph = nx.Graph()
-    graph.add_nodes_from(range(mesh.n_faces()))
+    """Split faces across uncut internal edges using sparse connectivity."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    face_count = mesh.n_faces()
+    if face_count == 0:
+        return []
     adjacent = np.asarray(mesh.ef_indices(), dtype=int)
-    keep = np.all(adjacent >= 0, axis=1) & ~np.isin(np.arange(len(adjacent)), list(cut_edge))
-    graph.add_edges_from(adjacent[keep])
-    return [sorted(component) for component in nx.connected_components(graph)]
+    cut_edge = np.asarray(tuple(cut_edge), dtype=int)
+    keep = np.all(adjacent >= 0, axis=1) & ~np.isin(np.arange(len(adjacent)), cut_edge)
+    pairs = adjacent[keep]
+    connectivity = coo_matrix(
+        (np.ones(len(pairs), dtype=np.uint8), (pairs[:, 0], pairs[:, 1])),
+        shape=(face_count, face_count),
+    ).tocsr()
+    component_count, labels = connected_components(connectivity, directed=False)
+    order = np.argsort(labels, kind='stable')
+    offsets = np.cumsum(np.bincount(labels, minlength=component_count))[:-1]
+    return [component.tolist() for component in np.split(order, offsets)]
 
 
 def save_points2ply(filename, points, colors=None):
@@ -733,7 +745,7 @@ def write_proxy_cluster(proxy_cluster, proxy_cluster_file):
 def write_region_cluster(region_cluster, region_cluster_file):
     with open(region_cluster_file, "w") as f:
         for region in region_cluster:
-            if type(region) is int:
+            if isinstance(region, (int, np.integer)):
                 f.write(str(region) + '\n')
             else:
                 for f_id in region:

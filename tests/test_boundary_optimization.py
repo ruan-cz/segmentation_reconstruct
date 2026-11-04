@@ -5,7 +5,11 @@ import pytest
 pytest.importorskip('openmesh')
 from patch_graph.patch_mesh import PatchMesh, BorderType
 from patch_graph.region_topology import signature
-from patch_segment.boundary_optimization import optimize_boundaries
+from patch_segment.boundary_optimization import (
+    _is_g1_pair,
+    merge_jagged_g1_components,
+    optimize_boundaries,
+)
 
 
 def transition(scale=1.):
@@ -40,7 +44,7 @@ def test_g1_boundary_improves_gt_without_moving_mesh(scale):
     topo={p:signature(f,ids) for p,ids in pm.patch2f.items()}
     graph=pm.graph
     stats=optimize_boundaries(bt,range(len(f)))
-    assert stats['accepted']>0 and stats['energy_gain']>0
+    assert stats['accepted']>0 and stats['energy_gain']>0 and stats['g1_pairs']>0
     # The endpoint triangles must now be correct too; a low global error can
     # hide an incorrect triangle at each extremity of the open seam.
     np.testing.assert_array_equal(pm.f2patch,gt)
@@ -54,6 +58,57 @@ def test_g1_boundary_improves_gt_without_moving_mesh(scale):
         assert signature(f,ids)==topo[p]
         assert pm.graph.nodes[p]['f']==ids
         np.testing.assert_array_equal(pm.f2patch[ids],p)
+
+
+def test_g1_constraint_uses_fitted_normals_and_rejects_a_sharp_seam():
+    bt, _ = transition()
+    models = {p: dict(node) for p, node in bt.patch_mesh.graph.nodes(data=True)}
+    points = np.c_[np.zeros(7), np.linspace(-1, 1, 7), np.zeros(7)]
+    assert _is_g1_pair(models, 10, 20, points, 10.)
+
+    sharp = {p: dict(node) for p, node in models.items()}
+    sharp[20] = dict(sharp[20], params=np.array([0., 0., 2., 1., 0., 0., 2.]))
+    assert not _is_g1_pair(sharp, 10, 20, points, 10.)
+
+
+def test_connected_jagged_g1_seams_fall_back_to_one_spline(monkeypatch):
+    x, y = np.meshgrid(np.linspace(-1, 1, 31), np.linspace(-1, 1, 21), indexing='ij')
+    v = np.c_[x.ravel(), y.ravel(), np.zeros(x.size)]
+    faces = []
+    for i in range(30):
+        for j in range(20):
+            a = i*21+j
+            faces.extend([[a, a+21, a+1], [a+1, a+21, a+22]])
+    f = np.asarray(faces)
+    centers = v[f].mean(axis=1)
+    rows = np.minimum(19, np.floor((centers[:, 1]+1)*10).astype(int))
+    left = -.35+np.where(rows % 2, .08, -.08)
+    right = .35+np.where(rows % 2, -.08, .08)
+    labels = np.where(centers[:, 0] < left, 10,
+                      np.where(centers[:, 0] < right, 20, 30))
+    pm = PatchMesh(v, f, {patch: np.flatnonzero(labels == patch).tolist()
+                          for patch in (10, 20, 30)})
+    for _, node in pm.graph.nodes(data=True):
+        node.update(type='Plane', params=np.array([0., 0., 1., 0.]), fit_rate=1.)
+        node['fitted_version'] = node['version']
+    bt = BorderType(pm, visualize=False, verbose=False)
+    bt.get_all_borders()
+
+    class Fitting:
+        @staticmethod
+        def fit_spline(face_ids):
+            return dict(type='SplineExtrusion', params={'mock': True}, fit_rate=.99)
+
+        @staticmethod
+        def score(kind, params, face_ids):
+            return .99
+
+    monkeypatch.setattr(bt, '_surface_fitter', Fitting(), raising=False)
+    stats = merge_jagged_g1_components(bt)
+    assert stats['candidate_seams'] == 2
+    assert stats['merged_components'] == 1
+    assert set(pm.patch2f) == {10}
+    assert pm.graph.nodes[10]['type'] == 'SplineExtrusion'
 
 
 def test_frozen_non_vsa_region_and_empty_allowed_set():

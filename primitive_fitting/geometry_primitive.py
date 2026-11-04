@@ -1,14 +1,7 @@
-import sklearn.cluster
 import numpy as np
-import matplotlib.pyplot as plt
-from scipy.spatial import KDTree
-from scipy.optimize import minimize, least_squares
-import sklearn
+from scipy.optimize import least_squares
 import igl
 import meshplot as mp
-import scipy
-import sklearn
-from scipy.special import comb
 
 
 

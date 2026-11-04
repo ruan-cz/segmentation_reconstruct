@@ -1,7 +1,4 @@
 import numpy as np
-import igl
-import meshplot as mp
-import openmesh as om
 
 def e2ano_v(mesh, e_id, v_id):
     v0_id, v1_id = e2v(mesh, e_id)
@@ -53,7 +50,6 @@ def e_h2ov_in_face(mesh, eh, f):
         if v_id in f:
             return v_id
     return -1
-    raise ValueError("[OM ERROR]: cannot find oppotise v in f")
 
 def e2ov_in_face(mesh, e, f):
     eh = mesh.edge_handle(e)

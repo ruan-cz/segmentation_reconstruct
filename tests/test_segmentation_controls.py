@@ -41,6 +41,34 @@ def assert_partition(clusters, count):
     np.testing.assert_array_equal(np.sort(indices), np.arange(count))
 
 
+def test_notebook_selection_plot_displays_completed_viewer_before_waiting(monkeypatch):
+    events = []
+
+    class Viewer:
+        def __init__(self, settings):
+            self._renderer = "renderer"
+
+        def add_mesh(self, *args, **kwargs):
+            events.append("mesh")
+
+        def add_lines(self, *args, **kwargs):
+            events.append("lines")
+
+    monkeypatch.setattr(cut, "get_ipython", lambda: SimpleNamespace(kernel=object()), raising=False)
+    monkeypatch.setattr(mp, "Viewer", Viewer)
+    monkeypatch.setattr("IPython.display.display", lambda shown: events.append(("display", shown)))
+    monkeypatch.setattr("time.sleep", lambda seconds: events.append(("sleep", seconds)))
+
+    cut._show_selection_plot(
+        np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]]),
+        np.array([[0, 1, 2]]), np.ones((1, 3)), [0, 1],
+    )
+
+    assert events == [
+        "mesh", "lines", ("display", "renderer"), ("sleep", 0.5),
+    ]
+
+
 @pytest.mark.parametrize("kind", ["box", "cylinder"])
 def test_pre_split_plot_and_text_controls_preserve_segmentation(kind, plots, capsys):
     mesh = (trimesh.creation.box() if kind == "box" else
@@ -322,7 +350,7 @@ def test_manual_reference_selection_stays_explicit(selected, kind, selection_plo
     monkeypatch.setattr(cut, "SurfaceTracingCut", Cutter)
     monkeypatch.setattr(cut, "PlaneCut", forbidden)
     monkeypatch.setattr(cut, "CylinderCut", forbidden)
-    answers = iter(["0", str(selected)])
+    answers = iter([str(selected)])
     passed, parts = cut.ConcaveCurveCut(
         pm, visualize=False, verbose=False, visualize_selection=selection_plot,
         input_fn=lambda prompt: next(answers),
@@ -353,11 +381,64 @@ def test_concave_guides_keep_connected_right_angle(monkeypatch, capsys):
             return []
 
     monkeypatch.setattr(cut, "SurfaceTracingCut", Tracer)
-    answers = iter(["0", "0"])
+    answers = iter(["0"])
     cut.ConcaveCurveCut(pm, visualize=False, verbose=False, visualize_selection=False,
                         input_fn=lambda _: next(answers)).aggrete_all_borders()
     assert operations == [(0, 2, [0, 1, 2])]
     assert capsys.readouterr().out.count("Line ") == 1
+
+
+def test_certified_hole_lines_are_removed_and_candidates_renumbered(monkeypatch, capsys):
+    graph = nx.Graph()
+    for i in range(4):
+        graph.add_node(i, type="Plane", params=np.array([0., 0., 1., 0.]))
+    graph.add_edge(0, 1, border_type=1, border_v=[[0, 1]])
+    graph.add_edge(2, 3, border_type=1, border_v=[[2, 3]])
+    pm = SimpleNamespace(
+        graph=graph,
+        v=np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [1., 1., 0.]]),
+        f=np.array([[0, 1, 2], [1, 2, 3]]),
+        patch2f={0: [0], 1: [0], 2: [1], 3: [1]},
+    )
+
+    from patch_graph import hole_features
+    monkeypatch.setattr(
+        hole_features, "line_hole_info",
+        lambda _pm, line: (
+            dict(type="blind", hole_id=7, evidence=["certified"])
+            if line == [0, 1]
+            else dict(type="unknown", hole_id=None, evidence=["not a hole"])
+        ),
+    )
+    operations = []
+
+    class Tracer:
+        def __init__(self, model, **controls):
+            pass
+
+        def cut_from_to(self, ops, surface_type, params, **controls):
+            operations.extend(ops)
+            return []
+
+    monkeypatch.setattr(cut, "SurfaceTracingCut", Tracer)
+    answers = iter(["0"])
+    prompts = []
+
+    def answer(prompt):
+        prompts.append(prompt)
+        return next(answers)
+
+    passed, parts = cut.ConcaveCurveCut(
+        pm, visualize=False, verbose=True, visualize_selection=False,
+        input_fn=answer,
+    ).aggrete_all_borders()
+
+    assert passed and parts == []
+    assert operations == [(2, 3, [2, 3])]
+    output = capsys.readouterr().out
+    assert "Skip concave line 0: certified hole=blind" in output
+    assert "Line 0: hole=unknown" in output
+    assert all(not prompt.startswith("select line id") for prompt in prompts)
 
 
 @pytest.mark.parametrize("kind", ["Plane", "Cylinder"])

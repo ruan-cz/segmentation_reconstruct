@@ -103,7 +103,8 @@ def split_face_components(vertices, faces, source_faces, pm, cuts, required_cuts
         for local, fid in enumerate(ids):
             patches[int(pm.f2patch[source_faces[fid]])].append(local)
         objects.append(dict(v=vertices[used].copy(), f=inverse.reshape(-1, 3),
-                            patch=list(patches.values())))
+                            patch=list(patches.values()),
+                            source_faces=np.asarray(source_faces)[ids].copy()))
     return objects
 
 
@@ -177,6 +178,14 @@ class SurfaceTracingCut:
             cuts = guide_cut | {tuple(sorted(edge)) for edge in zip(path, path[1:])}
             objects = split_face_components(vertices, new_faces, source_faces, pm, cuts, guide_cut)
             if objects is not None:
+                if reference_p_id is not None:
+                    reference_faces = set(map(int, pm.patch2f[reference_p_id]))
+                    if any(set(map(int, part['source_faces'])) <= reference_faces
+                           for part in objects):
+                        self.stats['reference_only_paths'] = (
+                            self.stats.get('reference_only_paths', 0)+1
+                        )
+                        continue
                 self.stats.update(return_length=float(sum(graph[a][b]['weight'] for a, b in zip(path, path[1:]))),
                                   return_path=path, closed=True, separating=True)
                 if self.verbose:
@@ -263,7 +272,10 @@ class SurfaceTracingCut:
                     key = tuple(sorted((tuple(tri[i]), tuple(tri[j]))))
                     if key not in root_cache:
                         a, b = tri[i], tri[j]
-                        t = brentq(lambda t: field((a+t*(b-a))[None])[0], 0., 1., xtol=1e-13)
+                        t = brentq(
+                            lambda t, a=a, b=b: field((a+t*(b-a))[None])[0],
+                            0., 1., xtol=1e-13,
+                        )
                         root_cache[key] = a+t*(b-a)
                     root = root_cache[key]
                     if abs(field(root[None])[0]) <= 2*tol:

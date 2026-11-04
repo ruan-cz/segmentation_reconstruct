@@ -49,6 +49,9 @@ def split_objects(objects):
             patches = defaultdict(list)
             for local, owner in enumerate(owners[ids]):
                 patches[int(owner)].append(local)
-            result.append(dict(v=np.asarray(obj['v'])[used].copy(),
-                               f=inverse.reshape(-1, 3), patch=list(patches.values())))
+            component = dict(v=np.asarray(obj['v'])[used].copy(),
+                             f=inverse.reshape(-1, 3), patch=list(patches.values()))
+            if 'source_faces' in obj:
+                component['source_faces'] = np.asarray(obj['source_faces'])[ids].copy()
+            result.append(component)
     return result

@@ -1,15 +1,10 @@
 from utils.seg_timing import timed, read_answer
 import numpy as np
 import networkx as nx
-import igl
-import openmesh as om
 import meshplot as mp
 from collections import defaultdict
 
-import copy
-
 from geometry.geometry_computation import *
-from hole_filling.cylinder_hole_filling import *
 # from utils.vtk_render import *
 from utils.mesh_utils import *
 from cutting.surface import SurfaceTracingCut
@@ -18,6 +13,37 @@ from cutting.components import split_objects
 
 V_FROM_V = 'V'
 V_FROM_E = 'E'
+
+
+def _show_selection_plot(vertices, faces, face_colors, line_vertices):
+    try:
+        shell = get_ipython()
+    except NameError:
+        shell = None
+
+    if shell is not None and getattr(shell, 'kernel', None) is not None:
+        from time import sleep
+
+        from IPython.display import display
+
+        plot = mp.Viewer({'wireframe': False})
+        plot.add_mesh(vertices, faces, face_colors)
+        plot.add_lines(
+            vertices[line_vertices[:-1]],
+            vertices[line_vertices[1:]],
+            shading={'line_width': 2, 'line_color': 'red'},
+        )
+        display(plot._renderer)
+        sleep(0.5)
+        return plot
+
+    plot = mp.plot(vertices, faces, face_colors, shading={'wireframe': False})
+    plot.add_lines(
+        vertices[line_vertices[:-1]],
+        vertices[line_vertices[1:]],
+        shading={'line_width': 2, 'line_color': 'red'},
+    )
+    return plot
 
 
 class GraphCut:
@@ -32,10 +58,18 @@ class GraphCut:
         raw_graph = graph
         graph = graph.copy()
 
-        for edge in graph.edges:
+        from patch_graph.hole_features import is_certified_hole_line, line_hole_info
+
+        for edge in list(graph.edges):
             p1, p2 = edge
             if graph[p1][p2]['border_type'] == 1:
-                graph.remove_edge(p1, p2)
+                borders = graph[p1][p2].get('border_v', ())
+                contains_hole_border = any(
+                    is_certified_hole_line(line_hole_info(patch_mesh, border))
+                    for border in borders
+                )
+                if not contains_hole_border:
+                    graph.remove_edge(p1, p2)
         
         subgraphs = nx.connected_components(graph)
 
@@ -58,7 +92,8 @@ class GraphCut:
             sub_models.append({
                 'v': new_v,
                 'f': new_f,
-                'patch': new_patch2f
+                'patch': new_patch2f,
+                'source_faces': all_f.copy(),
             })
 
         if viz:
@@ -1767,13 +1802,6 @@ class ConcaveCurveCut:
                 print(f'No concave edges found')
             return False, []
 
-        if self.try_special_cases and any(
-                line[0] != line[-1] for a, b in concave_edges
-                for line in self.patch_mesh.graph[a][b]['border_v']):
-            success, objects = self._try_special_cases()
-            if success:
-                return True, objects
-        
         # get all candidate single border info
         border_info = []
         for edge in concave_edges:
@@ -1809,21 +1837,68 @@ class ConcaveCurveCut:
                     line_vert.append(cur_border_vert[-1])
             lines_vert.append(line_vert)
 
-        # show and select
-        from patch_graph.hole_features import line_hole_info
+        # A certified hole boundary is a feature boundary, not a cutting guide.
+        # Classify complete connected chains before special-case dispatch or
+        # presenting any line to the user.
+        from patch_graph.hole_features import is_certified_hole_line, line_hole_info
         self.line_hole_features = [line_hole_info(self.patch_mesh, line) for line in lines_vert]
-        for i in range(lines_num):
-            hole = self.line_hole_features[i]
+        cutting_indices = []
+        self.excluded_hole_lines = []
+        for original_id, hole in enumerate(self.line_hole_features):
+            if is_certified_hole_line(hole):
+                self.excluded_hole_lines.append(original_id)
+                if self.verbose:
+                    print(f'Skip concave line {original_id}: certified hole={hole["type"]}; '
+                          f'hole_id={hole["hole_id"]}; ' + '; '.join(hole['evidence']))
+            elif (lines_vert[original_id][0] == lines_vert[original_id][-1]
+                  and len(border_id_ordered[original_id]) > 1):
+                if self.verbose:
+                    print(f'Skip concave line {original_id}: closed multi-border loop '
+                          'belongs to circle cutting')
+            else:
+                cutting_indices.append(original_id)
+
+        if not cutting_indices:
+            if self.verbose:
+                print('No non-hole concave cutting lines found')
+            return False, []
+
+        # JointSurfaceCut scans the whole patch graph.  If certified hole lines
+        # coexist with cutting candidates, use the already filtered manual
+        # candidates instead of allowing the special case to consume a hole.
+        if (self.try_special_cases and not self.excluded_hole_lines
+                and any(lines_vert[i][0] != lines_vert[i][-1] for i in cutting_indices)):
+            success, objects = self._try_special_cases()
+            if success:
+                return True, objects
+
+        lines_vert = [lines_vert[i] for i in cutting_indices]
+        border_id_ordered = [border_id_ordered[i] for i in cutting_indices]
+        self.cutting_line_hole_features = [self.line_hole_features[i] for i in cutting_indices]
+
+        # show and select; candidate IDs are dense after hole lines are removed
+        for i, hole in enumerate(self.cutting_line_hole_features):
             print(f'Line {i}: hole={hole["type"]}; hole_id={hole["hole_id"]}; '
-                  + '; '.join(hole['evidence']))
+                  + '; '.join(hole['evidence']), flush=True)
             if self.visualize_selection:
-                plot = mp.plot(self.patch_mesh.v, self.patch_mesh.f, np.ones((self.patch_mesh.f.shape[0], 3)), shading={'wireframe': False})
-                plot.add_lines(
-                    self.patch_mesh.v[lines_vert[i][:-1]],
-                    self.patch_mesh.v[lines_vert[i][1:]],
-                    shading={'line_width':2, 'line_color':'red'},
+                _show_selection_plot(
+                    self.patch_mesh.v, self.patch_mesh.f,
+                    np.ones((self.patch_mesh.f.shape[0], 3)), lines_vert[i],
                 )
-        select_line_id = int(read_answer(self.input_fn, 'select line id: '))
+        candidate_prompt = ', '.join(
+            f'{i}:{hole["type"]}'
+            for i, hole in enumerate(self.cutting_line_hole_features)
+        )
+        if len(lines_vert) == 1:
+            select_line_id = 0
+            if self.verbose:
+                print('Only one concave cutting line remains; selecting line 0')
+        else:
+            select_line_id = int(read_answer(
+                self.input_fn, f'select line id [{candidate_prompt}]: '
+            ))
+        if select_line_id < 0 or select_line_id >= len(lines_vert):
+            raise ValueError(f'unsupported line index: {select_line_id}')
         select_line = lines_vert[select_line_id]
         select_line_v_from, select_line_v_to = select_line[0], select_line[-1]
         
@@ -1834,16 +1909,14 @@ class ConcaveCurveCut:
 
         def show_candidate_reference(patches, patches_type):
             for index in range(len(patches)):
-                print(f'[{index}]: {patches_type[index]} patch {patches[index]}')
+                print(f'[{index}]: {patches_type[index]} patch {patches[index]}', flush=True)
                 
                 if self.visualize_selection:
                     f_colors = np.ones((self.patch_mesh.f.shape[0], 3))
                     f_colors[self.patch_mesh.patch2f[patches[index]]] = colors[41]
-                    plot = mp.plot(self.patch_mesh.v, self.patch_mesh.f, f_colors, shading={'wireframe': False})
-                    plot.add_lines(
-                        self.patch_mesh.v[select_line[:-1]],
-                        self.patch_mesh.v[select_line[1:]],
-                        shading={'line_width':2, 'line_color':'red'},
+                    _show_selection_plot(
+                        self.patch_mesh.v, self.patch_mesh.f,
+                        f_colors, select_line,
                     )
         
         # case 3.2: only one border

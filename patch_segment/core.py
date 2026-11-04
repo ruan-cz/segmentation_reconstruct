@@ -4,13 +4,9 @@ import igl
 import heapq
 import meshplot as mp
 import openmesh as om
-import trimesh
-import os
-import json
 
-from utils.mesh_utils import *
+from utils.mesh_utils import colors, get_border_edge, get_submesh, split
 from utils.mesh_utils import write_proxy_cluster as _write_proxy_cluster
-from primitive_fitting.fitting import *
 from patch_segment.surface_fitting import SurfaceFitter
 
 class Distance():
@@ -38,8 +34,8 @@ class Distance():
     #   - orthogonal distance:
     #       OrthoD(v, plane(center, normal)) =  |dot(v-center, normal)| / len(normal)
     def orthogonal_distance(self, center, normal, v):
-        len = np.linalg.norm(normal)
-        dist = abs((v - center).dot(normal)) / len
+        normal_length = np.linalg.norm(normal)
+        dist = abs((v - center).dot(normal)) / normal_length
         return dist
 
     
@@ -64,7 +60,10 @@ class Distance():
     
     
     def distance_error(self, R, proxy_center, proxy_normal, norme):
-        return float(sum(self.batch_distance(np.arange(self.f_num), proxy_center[R], proxy_normal[R], norme)))
+        errors = self.batch_distance(
+            np.arange(self.f_num), proxy_center[R], proxy_normal[R], norme
+        )
+        return float(np.sum(errors))
 
     def batch_distance(self, ids, centers, normals, norme):
         ids = np.asarray(ids, dtype=int)
@@ -76,14 +75,10 @@ class Distance():
         return np.maximum(0., self.face_area[ids]/6*(a*a+b*b+c*c+a*b+b*c+c*a))
 
     def flattern_error(self, R, proxy_center, proxy_normal, norme):
-        error = 0.
-        for i in range(self.f_num):
-            proxy_id = R[i]
-            cur_normal = proxy_normal[proxy_id]
-            f_area = self.face_area[i]
-            f_normal = self.face_normal[i]
-            error += f_area * np.linalg.norm(cur_normal - f_normal)
-        return error
+        del proxy_center, norme
+        return float(np.sum(
+            self.face_area * np.linalg.norm(proxy_normal[R] - self.face_normal, axis=1)
+        ))
 
 class Partition():
     def __init__(self, v, f, _distance):
@@ -110,17 +105,21 @@ class Partition():
 
     def compute_f_f_adjacency(self):
         self.f_f_adjacency = np.full((self.f_num, 3), -1, dtype=int)
-        edges = {}
-        for face_id, triangle in enumerate(self.f):
-            for slot in range(3):
-                edge = tuple(sorted((int(triangle[slot]), int(triangle[(slot+1) % 3]))))
-                if edge in edges:
-                    other, other_slot = edges[edge]
-                    self.f_f_adjacency[face_id, slot] = other
-                    self.f_f_adjacency[other, other_slot] = face_id
-                else:
-                    edges[edge] = (face_id, slot)
-        # A seed is needed in each component, including open/disconnected input.
+        edges = np.sort(
+            self.f[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2), axis=1
+        )
+        order = np.lexsort((edges[:, 1], edges[:, 0]))
+        ordered = edges[order]
+        starts = np.r_[0, np.flatnonzero(np.any(ordered[1:] != ordered[:-1], axis=1)) + 1]
+        counts = np.diff(np.r_[starts, len(ordered)])
+        if np.any(counts > 2):
+            raise ValueError('VSA requires a manifold mesh: an edge has more than two faces')
+        shared = starts[counts == 2]
+        first, second = order[shared], order[shared + 1]
+        first_face, first_slot = first // 3, first % 3
+        second_face, second_slot = second // 3, second % 3
+        self.f_f_adjacency[first_face, first_slot] = second_face
+        self.f_f_adjacency[second_face, second_slot] = first_face
         unseen = set(range(self.f_num))
         self.components = []
         while unseen:
@@ -129,8 +128,12 @@ class Partition():
                 face = stack.pop()
                 if face not in unseen:
                     continue
-                unseen.remove(face);component.append(face)
-                stack.extend(int(n) for n in self.f_f_adjacency[face] if n >= 0 and n in unseen)
+                unseen.remove(face)
+                component.append(face)
+                stack.extend(
+                    int(neighbor) for neighbor in self.f_f_adjacency[face]
+                    if neighbor >= 0 and neighbor in unseen
+                )
             self.components.append(component)
         return self.f_f_adjacency
 
@@ -164,13 +167,9 @@ class Partition():
         return R, int(remaining[np.argmax(errors)])
 
     def initial_proxy_random(self, proxy_num):
-        proxy = []
-        while len(proxy) < proxy_num:
-            f_id = np.random.randint(0, self.f_num)
-            if f_id not in proxy:
-                proxy.append(f_id)
-        proxy = np.array(proxy)
-        return proxy
+        if not 0 <= proxy_num <= self.f_num:
+            raise ValueError('proxy_num must be between zero and the face count')
+        return np.random.choice(self.f_num, size=proxy_num, replace=False)
     
     
     def inital_proxy_uniform(self, proxy_num):
@@ -292,12 +291,13 @@ class Proxy():
     def new_proxy_L2(self, R, proxy_num):
         new_center = self.weighted_center_sum / self.weight_sum[:, None]
         matrices = np.zeros((proxy_num, 3, 3))
-        for face_id, triangle in enumerate(self.f):
-            group = R[face_id]
-            points = self.v[triangle] - new_center[group]
-            total = points.sum(axis=0)
-            matrices[group] += self.distance.face_area[face_id] / 12 * (
-                points.T @ points + np.outer(total, total))
+        points = self.v[self.f] - new_center[R, None, :]
+        total = points.sum(axis=1)
+        covariance = np.einsum('nki,nkj->nij', points, points)
+        contribution = self.distance.face_area[:, None, None] / 12 * (
+            covariance + np.einsum('ni,nj->nij', total, total)
+        )
+        np.add.at(matrices, R, contribution)
         _, vectors = np.linalg.eigh(matrices)
         return new_center, vectors[:, :, 0]
 
@@ -401,7 +401,8 @@ class VSA():
         _write_proxy_cluster(proxy_cluster.values(), proxy_cluster_file)
 
 @timed('pre_split')
-def pre_split(v, f, use_vsa=False, visualize=False, visualize_part=False, *, verbose=True):
+def pre_split(v, f, use_vsa=False, visualize=False, visualize_part=False, *, verbose=True,
+              feature_angle_degrees=82.5, primitive_fit_threshold=.9):
     """Feature regions; optional standalone fitting/VSA, with gated diagnostics."""
     log = print if verbose else lambda *args, **kwargs: None
     mesh = om.TriMesh(v, f)
@@ -411,8 +412,11 @@ def pre_split(v, f, use_vsa=False, visualize=False, visualize_part=False, *, ver
     length = np.linalg.norm(f_normal, axis=1, keepdims=True)
     f_normal = np.divide(f_normal, length, out=np.zeros_like(f_normal), where=length > 0)
 
-    threshold_angle = 77.5
-    threshold_convexity = np.cos(threshold_angle * np.pi / 180)
+    if not 0 < feature_angle_degrees < 90:
+        raise ValueError('feature_angle_degrees must lie between 0 and 90')
+    if not 0 < primitive_fit_threshold < 1:
+        raise ValueError('primitive_fit_threshold must lie between 0 and 1')
+    threshold_convexity = np.cos(feature_angle_degrees * np.pi / 180)
 
 
     convex_edge, concave_edge = get_border_edge(
@@ -465,7 +469,7 @@ def pre_split(v, f, use_vsa=False, visualize=False, visualize_part=False, *, ver
             region_cluster.append(len(clusters) - 1)
             continue
         
-        surface = SurfaceFitter(cur_v, cur_f)
+        surface = SurfaceFitter(cur_v, cur_f, threshold=primitive_fit_threshold)
         # Coarse seeds must not bypass VSA by accepting a flexible extrusion.
         result = surface.fit(np.arange(len(cur_f)), allow_spline=False)
         if result['type'] != 'Others':

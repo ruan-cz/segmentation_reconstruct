@@ -63,7 +63,7 @@ class JointSurfaceCut:
                       for face in self.pm._edge_faces[tuple(sorted((a, b)))]} & references
             for owner in owners:
                 positions.setdefault(owner, []).extend(self.pm.v[chain])
-        if len(positions) < 2:
+        if len(positions) < 3:
             return None
         xy = (np.array([np.mean(points, axis=0) for points in positions.values()])-origin) @ _basis(axis)
         if np.any(np.linalg.norm(xy, axis=1) <= self.tolerance):
@@ -375,7 +375,9 @@ class JointSurfaceCut:
                 for b in (0, 1):
                     source, target = first[-1 if a == 0 else 0], second[0 if b == 0 else -1]
                     allowed = endpoints-{source, target}
-                    view = nx.subgraph_view(graph, filter_node=lambda p: p not in allowed)
+                    view = nx.subgraph_view(
+                        graph, filter_node=lambda p, allowed=allowed: p not in allowed
+                    )
                     try:
                         path = nx.shortest_path(view, source, target, weight='weight')
                     except (nx.NetworkXNoPath, nx.NodeNotFound):

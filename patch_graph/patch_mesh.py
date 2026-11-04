@@ -1,14 +1,12 @@
 from utils.seg_timing import timed
 import copy
 import heapq
-from collections import Counter, defaultdict
+from collections import defaultdict
 
-import igl
 import meshplot as mp
 import networkx as nx
 import numpy as np
 import openmesh as om
-import sklearn.cluster
 
 from cutting.cut import ConcaveCurveCut, GraphCut
 from cutting.graph_cut import graph_min_cut
@@ -104,7 +102,8 @@ class InitPatchMesh:
         # Index shared mesh edges once, instead of intersecting all patch pairs.
         interfaces = defaultdict(list)
         for edge, faces in self._edge_faces.items():
-            patches = sorted(set(self.f2patch[faces]))
+            surface_faces = [face for face in faces if self.f_area[face] > 0]
+            patches = sorted(set(self.f2patch[surface_faces]))
             for i, first in enumerate(patches):
                 for second in patches[i+1:]:
                     interfaces[first, second].append(edge)
@@ -160,14 +159,15 @@ class BorderType:
                 - connectivity of mesh
     '''
     def __init__(self, patch_mesh, *, visualize=True, verbose=True,
-                 visualize_selection=True, input_fn=None):
+                 visualize_selection=True, input_fn=None, fit_threshold=.9):
         self.patch_mesh = patch_mesh
         self.visualize = visualize
         self.verbose = verbose
         self.visualize_selection = visualize_selection
         self.input_fn = input_fn
-        self.threshold_convexity = np.cos(87.5 * np.pi / 180)
-        # self.threshold_convexity = np.cos(82.5 * np.pi / 180)
+        if not 0 < fit_threshold < 1:
+            raise ValueError('fit_threshold must lie between 0 and 1')
+        self.fit_threshold = fit_threshold
         
         
     
@@ -273,14 +273,27 @@ class BorderType:
         if G is not None and G is not self.patch_mesh.graph:
             raise ValueError('Synchronize the supplied graph before classifying borders')
 
-        def fallback():
-            types = [get_single_edge_convexity(self.patch_mesh.om_mesh,
-                      self.patch_mesh.f_center, self.patch_mesh.f_normal,
-                      v_pair2e_h(self.patch_mesh.om_mesh, *edge))
-                     for edge in self._interface_edges(p1, p2)]
-            return (int(Counter(types).most_common(1)[0][0]) if types else 3), 0.0
+        interface_edges = self._interface_edges(p1, p2)
+        edge_weights = defaultdict(float)
+        for edge in interface_edges:
+            kind = get_single_edge_convexity(
+                self.patch_mesh.om_mesh,
+                self.patch_mesh.f_center,
+                self.patch_mesh.f_normal,
+                v_pair2e_h(self.patch_mesh.om_mesh, *edge)
+            )
+            edge_weights[kind] += np.linalg.norm(
+                self.patch_mesh.v[edge[1]] - self.patch_mesh.v[edge[0]]
+            )
+        if edge_weights:
+            greatest = max(edge_weights.values())
+            winners = [kind for kind, weight in edge_weights.items()
+                       if np.isclose(weight, greatest)]
+            edge_type = winners[0] if len(winners) == 1 else 3
+        else:
+            edge_type = 3
 
-        def get_single_border_type(_tmp_border):
+        def get_single_border_strength(_tmp_border):
             
             # fitted line of border
             line_direction, line_center = self.get_line_fitting(_tmp_border)
@@ -300,79 +313,36 @@ class BorderType:
                 return np.mean(points - np.outer(offset @ line_direction, line_direction), axis=0)
             c1, c2 = center(n_v_1, n_f_1), center(n_v_2, n_f_2)
             if c1 is None or c2 is None or np.linalg.norm(c2-c1) <= np.finfo(float).tiny:
-                return fallback()
+                return 0.0
             
             # area-weighted projected normal of n_f in p1, p2
             n1 = self.projected_vec(line_direction, n_f_n_1)
             n1 *= self.patch_mesh.f_area[n_f_1][:, np.newaxis]
             n1 = np.sum(n1, axis=0)
             if np.linalg.norm(n1) <= np.finfo(float).tiny:
-                return fallback()
+                return 0.0
             n1 /= np.linalg.norm(n1)
             n2 = self.projected_vec(line_direction, n_f_n_2)
             n2 *= self.patch_mesh.f_area[n_f_2][:, np.newaxis]
             n2 = np.sum(n2, axis=0)
             if np.linalg.norm(n2) <= np.finfo(float).tiny:
-                return fallback()
+                return 0.0
             n2 /= np.linalg.norm(n2)
             
             
             # metric
-            convexity = 0.5 * (np.dot(n1, (c2 - c1) / np.linalg.norm(c2 - c1)) + np.dot(n2, (c1 - c2) / np.linalg.norm(c1 - c2)))
-            
-           
-            # first classify
-            type1 = -1
-            if convexity >= self.threshold_convexity:
-                type1 = 1
-            elif convexity <= -self.threshold_convexity:
-                type1 = 2
-            else:
-                type1 = 3
-            return type1, convexity
+            direction = (c2 - c1) / np.linalg.norm(c2 - c1)
+            return abs(0.5 * (np.dot(n1, direction) - np.dot(n2, direction)))
 
-        # if closed border, detect radio of types of all edges
-        has_circle, edges = self.detect_patch_border_v_circle(p1, p2)
-        if has_circle:
-            e_type = []
-            for edge in edges:
-                e_h = v_pair2e_h(self.patch_mesh.om_mesh, edge[0], edge[1])
-                e_type.append(get_single_edge_convexity(
-                    self.patch_mesh.om_mesh,
-                    self.patch_mesh.f_center,
-                    self.patch_mesh.f_normal,
-                    e_h
-                ))
-            most_type = Counter(e_type).most_common()[0][0]
-            all_convexity = []
-            all_types = []
-            for _tmp in self.get_patch_border_v(p1, p2):
-                # length of border
-                length = np.linalg.norm(self.patch_mesh.v[_tmp[-1]] - self.patch_mesh.v[_tmp[0]])
-                _type, _convexity = get_single_border_type(_tmp)
-                all_types.append(_type)
-                all_convexity.append(abs(_convexity) * length)
-            
-            return most_type, np.sum(all_convexity)
-        
-
-        v1 = self.patch_mesh.patch2v[p1]
-        v2 = self.patch_mesh.patch2v[p2]
         v_border = self.get_patch_border_v(p1, p2)
 
-        
-
         all_convexity = []
-        all_types = []
         for _tmp in v_border:
             # length of border
             length = np.linalg.norm(self.patch_mesh.v[_tmp[-1]] - self.patch_mesh.v[_tmp[0]])
-            _type, _convexity = get_single_border_type(_tmp)
-            all_types.append(_type)
-            all_convexity.append(abs(_convexity) * length)
-        most_type = Counter(all_types).most_common()[0][0]
+            all_convexity.append(get_single_border_strength(_tmp) * length)
 
-        return most_type, np.sum(all_convexity)
+        return edge_type, np.sum(all_convexity)
 
 
     def show_all_borders(self):
@@ -642,7 +612,8 @@ class BorderType:
     def _get_surface_fitter(self):
         if not hasattr(self, '_surface_fitter'):
             self._surface_fitter = SurfaceFitter(self.patch_mesh.v, self.patch_mesh.f,
-                                                 fitter=self.patch_mesh._primitive_fitter)
+                                                 fitter=self.patch_mesh._primitive_fitter,
+                                                 threshold=self.fit_threshold)
         return self._surface_fitter
 
     @timed('fit.patches')
@@ -665,7 +636,7 @@ class BorderType:
         # })
         for p_id in self.patch_mesh.graph.nodes:
             p_type = self.patch_mesh.graph.nodes[p_id]["type"]
-            f_id = f_id = self.patch_mesh.patch2f[p_id]
+            f_id = self.patch_mesh.patch2f[p_id]
             if p_type == "Plane":
                 f_color[f_id] = [1., 0., 0.]
             elif p_type == 'Cylinder':
@@ -739,7 +710,10 @@ class BorderType:
                 if kind == 'SplineExtrusion' and not spline_merge:
                     continue
                 rate = fitting.score(kind, params, faces)
-                if (rate > fitting.threshold
+                accepts_rate = getattr(fitting, 'accepts_rate', None)
+                rate_ok = (accepts_rate(kind, rate) if accepts_rate is not None
+                           else rate > fitting.threshold)
+                if (rate_ok
                         and all(fitting.accepts(kind, params, group, faces) for group in groups)
                         and fitting.accepts_seam(samples, kind, params)):
                     result = dict(type=kind, params=copy.deepcopy(params), fit_rate=rate)
@@ -747,7 +721,8 @@ class BorderType:
                     break
             if result is None:
                 result = fitting.fit(faces, preferred=(a['type'], b['type']), groups=groups,
-                                     accept=lambda kind, params: fitting.accepts_seam(samples, kind, params),
+                                     accept=lambda kind, params, samples=samples:
+                                     fitting.accepts_seam(samples, kind, params),
                                      allow_spline=spline_merge)
             if result['type'] == 'Others':
                 continue
@@ -839,6 +814,68 @@ class BorderType:
             trial.get_patch_type()
             trial.combine_patches_by_fitting()
             proposed = list(trial_mesh.graph.nodes(data=True))
+            region_scale = float(np.linalg.norm(np.ptp(v, axis=0)))
+            reliable_cylinders = [
+                (patch, node) for patch, node in proposed
+                if (node['type'] == 'Cylinder' and node['fit_rate'] > fit_threshold and
+                    np.asarray(node['params'])[6] <= region_scale)
+            ]
+            if (any(node['type'] == 'Others' for _, node in proposed)
+                    and len(reliable_cylinders) >= 3):
+                region_center = np.average(
+                    trial_mesh.f_center, axis=0, weights=trial_mesh.f_area
+                )
+                arms = []
+                for patch, node in reliable_cylinders:
+                    ids = np.asarray(node['f'], dtype=int)
+                    center = np.average(
+                        trial_mesh.f_center[ids], axis=0, weights=trial_mesh.f_area[ids]
+                    )
+                    axis = np.asarray(node['params'])[3:6]
+                    axis /= max(float(np.linalg.norm(axis)), np.finfo(float).tiny)
+                    projection = float((center-region_center) @ axis)
+                    if abs(projection) <= max(region_scale*1e-8, np.finfo(float).tiny):
+                        continue
+                    direction = axis*np.sign(projection)
+                    arm = next((item for item in arms
+                                if item['direction'] @ direction > np.cos(np.deg2rad(5))), None)
+                    if arm is None:
+                        arms.append(dict(direction=direction, faces=ids.tolist()))
+                    else:
+                        arm['faces'].extend(ids.tolist())
+                if len(arms) >= 3:
+                    arm_models = [trial._surface_fitter.fit(
+                        arm['faces'], preferred=('Cylinder',), allow_spline=False
+                    ) for arm in arms]
+                    if all(model['type'] == 'Cylinder' for model in arm_models):
+                        from patch_segment.boundary_optimization import _data
+
+                        edge_lengths = [
+                            np.linalg.norm(trial_mesh.v[a]-trial_mesh.v[b])
+                            for a, b in trial_mesh._edge_faces
+                        ]
+                        spacing = max(float(np.median(edge_lengths)), np.finfo(float).tiny)
+                        all_faces = np.arange(len(f), dtype=int)
+                        costs = np.vstack([
+                            _data(trial_mesh, model, all_faces, spacing)
+                            for model in arm_models
+                        ])
+                        labels = np.argmin(costs, axis=0)
+                        arm_groups = {
+                            index: np.flatnonzero(labels == index).tolist()
+                            for index in range(len(arm_models))
+                        }
+                        arm_models = [trial._surface_fitter.fit(
+                            arm_groups[index], preferred=('Cylinder',), allow_spline=False
+                        ) for index in range(len(arm_models))]
+                        if all(model['type'] == 'Cylinder' for model in arm_models):
+                            trial_mesh.set_partition(arm_groups)
+                            trial_mesh.construct_graph()
+                            for index, model in enumerate(arm_models):
+                                trial_mesh.graph.nodes[index].update(
+                                    model, fitted_version=trial_mesh.graph.nodes[index]['version']
+                                )
+                            proposed = list(trial_mesh.graph.nodes(data=True))
             complete = bool(proposed) and all(node['type'] in ANALYTIC_METHODS for _, node in proposed)
             parameter_cost = sum(ANALYTIC_COMPLEXITY.get(node['type'], 0) for _, node in proposed)
             boundary_cost = trial_mesh.graph.number_of_edges()
@@ -857,7 +894,7 @@ class BorderType:
                 if fallback['type'] == 'SplineExtrusion':
                     record['spline_complexity'] = spline_complexity(fallback['params'])
             use_spline = (fallback is not None and fallback['type'] == 'SplineExtrusion'
-                          and (not complete or cost > record['spline_complexity']))
+                          and (not complete or cost >= record['spline_complexity']))
             if weak_analytic and not use_spline and (not complete or cost > 15):
                 # Preserve a usable original support if the stricter trial
                 # only fragments it or leaves unexplained pieces.
@@ -1056,8 +1093,8 @@ class BorderType:
                 - v, f
                 - type, params
             - neighbor attributes
-                - connectivity: new neighbor = raw neighbor U (N(p2) \ p1)
-                - border_type between p1, N(p2)\p1
+                - connectivity: union of old neighbors, excluding p1/p2
+                - border_type between p1 and every retained neighbor
             - patch <-> f, patch -> v
     '''
     def combine_patches(self, pairs, G, visualize=False):

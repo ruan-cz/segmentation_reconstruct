@@ -246,7 +246,7 @@ def surface_residuals(params, points, with_curvature=False, signed=False, _profi
         if not periodic:
             lower, upper = max(lo, lower), min(hi, upper)
         optimum = scipy.optimize.minimize_scalar(
-            lambda u: np.sum((evaluate(u)-point)**2), bounds=(lower, upper),
+            lambda u, point=point: np.sum((evaluate(u)-point)**2), bounds=(lower, upper),
             method='bounded', options={'xatol': (hi-lo)*1e-11})
         choices = [optimum.x, lower, upper]
         u = min(choices, key=lambda value: np.sum((evaluate(value)-point)**2))
@@ -282,5 +282,4 @@ def fit_spline_surface(vertices, faces, axis):
     profile, periodic = _end_profile(vertices, faces, axis, origin, basis, extent)
     spline = _fit_periodic_bspline(profile) if periodic else fit_open_bspline(profile)
     return extrusion_parameters(spline, origin, axis, basis, extent)
-
 
