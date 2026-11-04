@@ -434,6 +434,6 @@ class JointSurfaceCut:
                                 'angular_relative_error', 'angular_regular') if key in proposal})
             if self.verbose:
                 print(f"[JOINT-CUT] {len(guides)} guides, {len(objects)} components; "
-                      f"support={self.stats['surface_type']}; closure={mode}; {self.stats['seconds']:.4f}s")
+                      f"support={self.stats['surface_type']}; closure={mode}")
             return True, objects
         raise SurfaceCutError('no_joint_circle', 'No simple separating circle connects all guide chains')

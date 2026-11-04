@@ -72,9 +72,11 @@ def timed_pipeline(function):
     @wraps(function)
     def wrapper(*args, **kwargs):
         if _active.get() is not None:
-            return function(*args, **kwargs)
+            with stage('pipeline'):
+                return function(*args, **kwargs)
         with SegTimings(verbose=kwargs.get('verbose', True), stats=kwargs.get('timing_stats')):
-            return function(*args, **kwargs)
+            with stage('pipeline'):
+                return function(*args, **kwargs)
     return wrapper
 
 

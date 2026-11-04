@@ -242,3 +242,79 @@ def test_seam_reaches_fixed_sharp_caps_without_endpoint_creep(scale):
     for a,b in (owners for owners in pm._edge_faces.values() if len(owners)==2):
         if pm.f_normal[a]@pm.f_normal[b]<np.cos(np.deg2rad(35)):
             assert pm.f2patch[a]!=pm.f2patch[b]
+
+
+def test_refitted_support_straightens_24040_seams_without_erasing_patches(monkeypatch):
+    """A curved VSA support becomes planar; its seam must use the new model."""
+    from pathlib import Path
+
+    from cutting.hierarchical import mesh_segment
+    from patch_segment import boundary_optimization as optimization
+    from patch_segment.core import pre_split
+    from utils.mesh_utils import read_triangle_mesh
+
+    mesh_path = (Path(__file__).resolve().parents[1] / 'example_data' / 'selected' /
+                 '00024040_de448e53313b4faa9dff2245_trimesh_007.obj')
+    v, f = read_triangle_mesh(mesh_path)
+    original_v, original_f = v.copy(), f.copy()
+    optimize = optimization.optimize_boundaries
+    observations = []
+
+    def inspect(bt, allowed_faces):
+        pm = bt.patch_mesh
+        initial = pm.f2patch.copy()
+        geometry = pm.v.copy(), pm.f.copy()
+        topology = {p: signature(pm.f, ids) for p, ids in pm.patch2f.items()}
+        kinds = {p: node['type'] for p, node in pm.graph.nodes(data=True)}
+        graph = pm.graph
+        allowed_faces = np.asarray(list(allowed_faces), dtype=int)
+        stats = optimize(bt, allowed_faces)
+        assert pm.graph is graph and set(pm.patch2f) == set(kinds)
+        np.testing.assert_array_equal(pm.v, geometry[0])
+        np.testing.assert_array_equal(pm.f, geometry[1])
+        fixed = np.ones(len(pm.f), dtype=bool)
+        fixed[allowed_faces] = False
+        np.testing.assert_array_equal(pm.f2patch[fixed], initial[fixed])
+        assert {p: signature(pm.f, ids) for p, ids in pm.patch2f.items()} == topology
+        assert any(kinds[p] == 'Cylinder' and node['type'] == 'Plane'
+                   for p, node in pm.graph.nodes(data=True))
+        smooth = []
+        for a, b, edge in pm.graph.edges(data=True):
+            if (edge['border_type'] != 3 or
+                    {pm.graph.nodes[a]['type'], pm.graph.nodes[b]['type']} != {'Plane', 'Cylinder'}):
+                continue
+            quality = optimization._seam_quality(pm, a, b)
+            assert quality['branches'] == 0 and quality['endpoints'] == 2
+            assert quality['p95'] < 1e-3
+            points = pm.v[np.unique(edge['mesh_edges'])]
+            centered = points - points.mean(axis=0)
+            _, _, directions = np.linalg.svd(centered, full_matrices=False)
+            residual = centered - np.outer(centered @ directions[0], directions[0])
+            assert np.linalg.norm(residual, axis=1).max() < 1e-6*np.linalg.norm(np.ptp(pm.v, axis=0))
+            smooth.append((a, b))
+        assert len(smooth) == 2
+        observations.append(stats)
+        return stats
+
+    monkeypatch.setattr(optimization, 'optimize_boundaries', inspect)
+    answers = iter(['0', '0', '1'])
+    timings = {}
+    random_state = np.random.get_state()
+    try:
+        np.random.seed(13)
+        patches, _, _ = pre_split(v, f, use_vsa=False, verbose=False,
+                                 feature_angle_degrees=83, primitive_fit_threshold=.95)
+        parts = mesh_segment(
+            v, f, patch2f=patches, visualize=False, verbose=False,
+            visualize_selection=False, visualize_vsa=False, input_fn=lambda _: next(answers),
+            pre_split_angle_degrees=83, primitive_fit_threshold=.95, terminal_fit_threshold=.97,
+            timing_stats=timings,
+        )
+    finally:
+        np.random.set_state(random_state)
+    assert len(parts) == 3 and len(observations) == 1
+    assert timings['stages']['boundary.curvature']['calls'] == 1
+    assert timings['stages']['boundary.geometry']['calls'] == 1
+    assert timings['stages']['boundary.labels']['calls'] == observations[0]['model_passes']
+    np.testing.assert_array_equal(v, original_v)
+    np.testing.assert_array_equal(f, original_f)

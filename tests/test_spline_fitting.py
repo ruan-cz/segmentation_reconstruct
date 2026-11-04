@@ -96,3 +96,46 @@ def test_direction_only_and_disconnected_profiles_are_not_complete_surface_fits(
     fit = PrimitiveFitting(v, f)
     rate, params = fit.fit_extrusion(np.arange(len(v)), is_v_id=True)
     assert rate == 0. and not params['valid']
+
+
+def test_spline_cache_reuses_exact_points_and_invalidates_changed_parameters(monkeypatch):
+    from primitive_fitting import spline_extrusion as spline
+
+    x = np.linspace(-1., 1., 16)
+    profile = np.c_[x, .2*np.sin(3*x)]
+    params = spline.extrusion_parameters(
+        spline.fit_open_bspline(profile), np.zeros(3), np.array([0., 0., 1.]),
+        np.eye(3)[:, :2], np.array([0., 2.]),
+    )
+    points = np.array([[-.8, .1, 0.], [-.8, .1, 2.], [.6, -.1, 0.], [.6, -.1, 2.]])
+    spline._cached_spline_projection.cache_clear()
+    calls = []
+    minimize = spline.scipy.optimize.minimize_scalar
+    def count(*args, **kwargs):
+        calls.append(1)
+        return minimize(*args, **kwargs)
+    monkeypatch.setattr(spline.scipy.optimize, 'minimize_scalar', count)
+    first = spline.surface_residuals(params, points)
+    assert len(calls) == 2
+    repeat = spline.surface_residuals(params, points, with_curvature=True)
+    clone = named_parameters('SplineExtrusion', params.as_dict())
+    restored = spline.surface_residuals(clone, points)
+    assert len(calls) == 2
+    for old, new, copied in zip(first, repeat[:2], restored):
+        np.testing.assert_array_equal(old, new)
+        np.testing.assert_array_equal(old, copied)
+    assert np.isfinite(repeat[2]).all()
+    params['spline_control_points'][:, 1] += .1
+    changed = spline.surface_residuals(params, points)
+    assert len(calls) == 4
+    assert np.any(changed[0] != first[0])
+    # A plain explicit profile bypasses the memo table and checks stale values.
+    expected = spline.surface_residuals(params, points, _profile=tuple(spline.prepare_spline_profile(params)))
+    for actual, value in zip(changed, expected):
+        np.testing.assert_array_equal(actual, value)
+    params['basis'] = params['basis'] @ np.array([[0., -1.], [1., 0.]])
+    moved = spline.surface_residuals(params, points, signed=True, with_curvature=True)
+    direct = spline.surface_residuals(params, points, signed=True, with_curvature=True,
+                                      _profile=tuple(spline.prepare_spline_profile(params)))
+    for actual, value in zip(moved, direct):
+        np.testing.assert_array_equal(actual, value)

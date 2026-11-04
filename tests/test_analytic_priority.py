@@ -43,9 +43,9 @@ def test_preferred_spline_cannot_precede_an_acceptable_analytic_primitive():
     assert result['type'] == 'Cylinder' and calls == ['Plane', 'Cylinder']
 
 
-def test_no_concavity_weak_coarse_fit_still_enters_terminal_vsa():
-    # The smooth plane/cylinder compound passes coarse 90% acceptance as a
-    # single approximate analytic support, despite the arc's substantial area.
+def test_accepted_coarse_fit_never_enters_terminal_vsa(monkeypatch):
+    # Once a support passes the coarse acceptance threshold, a stricter
+    # terminal threshold must not send it through VSA or spline regularization.
     phi = np.linspace(-np.pi/2, 0., 17)
     profile = np.vstack([np.c_[np.linspace(-2., 0., 241, endpoint=False), np.zeros(241)],
                          np.c_[np.cos(phi), 1+np.sin(phi)]])
@@ -55,20 +55,17 @@ def test_no_concavity_weak_coarse_fit_still_enters_terminal_vsa():
     bt.get_patch_type(); bt.get_all_borders()
     assert pm.graph.nodes[0]['type'] in {'Plane', 'Cylinder', 'Sphere', 'Cone', 'Torus'}
     assert .9 < pm.graph.nodes[0]['fit_rate'] < .99
-    def forbidden(prompt):
-        pytest.fail('A smooth terminal patch must not ask to cut')
-    np.random.seed(13)
+    def forbidden(*args, **kwargs):
+        pytest.fail('An accepted analytic patch must not enter terminal processing')
+    monkeypatch.setattr('patch_segment.core.VSA', forbidden)
+    monkeypatch.setattr('patch_segment.boundary_optimization.merge_jagged_g1_components', forbidden)
     stats = {}
     parts = hierarchical.mesh_segment(v, f, patch2f=pm.patch2f, visualize=False, verbose=False,
                                      input_fn=forbidden, vsa_max_proxies=8, vsa_max_iters=20,
                                      timing_stats=stats)
-    assert len(parts) == 1 and len(parts[0]['patch']) == 2
-    assert stats['stages']['vsa']['calls'] == 1
-    result = PatchMesh(parts[0]['v'], parts[0]['f'], parts[0]['patch'])
-    classified = BorderType(result, visualize=False, verbose=False)
-    classified.get_patch_type()
-    assert sorted(n['type'] for _, n in result.graph.nodes(data=True)) == ['Cylinder', 'Plane']
-    assert all(n['fit_rate'] > .99 for _, n in result.graph.nodes(data=True))
+    assert len(parts) == 1 and len(parts[0]['patch']) == 1
+    assert 'vsa' not in stats['stages'] and 'fit.refine' not in stats['stages']
+    assert bt.refine_unfitted_patches(max_proxies=8, max_iters=20) == 0
     np.testing.assert_array_equal(parts[0]['v'], v)
     np.testing.assert_array_equal(parts[0]['f'], f)
 
@@ -146,7 +143,7 @@ def test_spline_reuse_cannot_absorb_an_existing_analytic_neighbor():
 
 
 @pytest.mark.parametrize('failure_reason', [None, 'no_return_path', 'invalid_surface'])
-def test_unknown_is_refined_only_after_both_cut_methods_fail(monkeypatch, failure_reason):
+def test_unknown_with_remaining_concavity_is_not_refined_after_failed_cuts(monkeypatch, failure_reason):
     from cutting.surface import SurfaceCutError
     events = []
     v = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]])
@@ -158,7 +155,7 @@ def test_unknown_is_refined_only_after_both_cut_methods_fail(monkeypatch, failur
         def combine_patches_by_fitting(self, visualize): pass
         def get_all_borders(self): self.patch_mesh.graph.add_edge(0, 1, border_type=1)
         def refine_unfitted_patches(self, **kwargs):
-            events.append('terminal-refine'); return 0
+            pytest.fail('Remaining concave borders must prevent terminal VSA')
         def cut_by_concave_border(self): events.append('circle-cut'); return False, []
         def cut_by_concave_curve(self):
             events.append('curve-cut')
@@ -166,16 +163,16 @@ def test_unknown_is_refined_only_after_both_cut_methods_fail(monkeypatch, failur
                 raise SurfaceCutError(failure_reason, 'test failure')
             return False, []
     monkeypatch.setattr(hierarchical, 'BorderType', Borders)
-    def answer(prompt): events.append('consent'); return 'y'
+    def answer(prompt): pytest.fail(f'Cut scheduling must not request input: {prompt}')
     if failure_reason == 'invalid_surface':
         with pytest.raises(SurfaceCutError, match='test failure'):
             hierarchical.mesh_segment(v, f, patch2f={0: [0]}, visualize=False,
                                       verbose=False, input_fn=answer)
-        assert events == ['consent', 'circle-cut', 'curve-cut']
+        assert events == ['circle-cut', 'curve-cut']
     else:
         hierarchical.mesh_segment(v, f, patch2f={0: [0]}, visualize=False,
                                   verbose=False, input_fn=answer)
-        assert events == ['consent', 'circle-cut', 'curve-cut', 'terminal-refine']
+        assert events == ['circle-cut', 'curve-cut']
 
 
 def test_successful_cuts_refit_children_before_terminal_refinement(monkeypatch):

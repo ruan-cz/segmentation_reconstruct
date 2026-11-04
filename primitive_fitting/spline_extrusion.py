@@ -1,5 +1,7 @@
 """Spline profile recovery shared by segmentation and CSG (no CSG dependency)."""
 
+from functools import lru_cache
+
 import numpy as np
 import scipy.interpolate
 import scipy.optimize
@@ -219,51 +221,100 @@ def fit_open_bspline(profile, sample_count=160):
                 spline_fit_error=float(np.sqrt(np.mean(np.sum((fitted-profile)**2, axis=1)))/scale))
 
 
-def prepare_spline_profile(params):
-    """Cache immutable profile sampling for repeated intersection queries."""
-    tck = (params['spline_knots'], params['spline_control_points'].T, params['spline_degree'])
+class _PreparedSplineProfile(tuple):
+    """Keep the seven-item profile interface with an immutable content key."""
+    def __new__(cls, values, signature):
+        profile = super().__new__(cls, values)
+        profile.signature = signature
+        return profile
+
+
+def _spline_profile_signature(params):
+    knots = np.asarray(params['spline_knots'])
+    controls = np.asarray(params['spline_control_points'])
+    return (int(params['spline_degree']), bool(params['spline_periodic']),
+            knots.dtype.str, knots.shape, knots.tobytes(),
+            controls.dtype.str, controls.shape, controls.tobytes())
+
+
+@lru_cache(maxsize=4)
+def _prepare_spline_profile(signature):
+    degree, periodic, kd, ks, kb, cd, cs, cb = signature
+    knots = np.frombuffer(kb, dtype=kd).reshape(ks)
+    controls = np.frombuffer(cb, dtype=cd).reshape(cs)
+    tck = (knots, controls.T, degree)
     lo, hi = tck[0][tck[2]], tck[0][-tck[2]-1]
-    periodic = params['spline_periodic']
     grid = np.linspace(lo, hi, 256, endpoint=not periodic)
     samples = np.asarray(scipy.interpolate.splev(grid, tck)).T
     step = (hi-lo)/255
-    return tck, lo, hi, periodic, grid, cKDTree(samples), step
+    grid.flags.writeable = False
+    return _PreparedSplineProfile((tck, lo, hi, periodic, grid, cKDTree(samples), step), signature)
+
+
+def prepare_spline_profile(params):
+    """Reuse immutable sampling; changed parameter contents get a new profile."""
+    return _prepare_spline_profile(_spline_profile_signature(params))
+
+
+def _project_spline_point(profile, point, index):
+    tck, lo, hi, periodic, grid, _, step = profile
+    evaluations = {}
+    def evaluate(u, derivative=0):
+        if periodic:
+            u = lo+(u-lo) % (hi-lo)
+        key = (np.float64(u).tobytes(), derivative)
+        if key not in evaluations:
+            evaluations[key] = np.asarray(scipy.interpolate.splev(u, tck, der=derivative))
+        return evaluations[key]
+    lower, upper = grid[index]-2*step, grid[index]+2*step
+    if not periodic:
+        lower, upper = max(lo, lower), min(hi, upper)
+    optimum = scipy.optimize.minimize_scalar(
+        lambda u: np.sum((evaluate(u)-point)**2), bounds=(lower, upper),
+        method='bounded', options={'xatol': (hi-lo)*1e-11})
+    choices = [optimum.x, lower, upper]
+    u = min(choices, key=lambda value: np.sum((evaluate(value)-point)**2))
+    position, first = evaluate(u), evaluate(u, 1)
+    distance = np.linalg.norm(position-point)
+    position.flags.writeable = False
+    first.flags.writeable = False
+    return u, position, distance, first
+
+
+@lru_cache(maxsize=32768)
+def _cached_spline_projection(signature, dtype, point_bytes, index):
+    point = np.frombuffer(point_bytes, dtype=dtype)
+    return _project_spline_point(_prepare_spline_profile(signature), point, index)
 
 
 def surface_residuals(params, points, with_curvature=False, signed=False, _profile=None):
     """Distances and normals on the fitted supporting extrusion surface."""
     points = np.asarray(points, dtype=float).reshape(-1, 3)
     local = (points-params['axis_point']) @ params['basis']
-    tck, lo, hi, periodic, grid, tree, step = prepare_spline_profile(params) if _profile is None else _profile
+    profile = prepare_spline_profile(params) if _profile is None else _profile
+    tck, lo, hi, periodic, grid, tree, step = profile
     nearest = tree.query(local)[1]
-    def evaluate(u, derivative=0):
-        if periodic:
-            u = lo+(u-lo) % (hi-lo)
-        return np.asarray(scipy.interpolate.splev(u, tck, der=derivative))
     distances, normals, curvatures = [], [], []
     for point, index in zip(local, nearest):
-        lower, upper = grid[index]-2*step, grid[index]+2*step
-        if not periodic:
-            lower, upper = max(lo, lower), min(hi, upper)
-        optimum = scipy.optimize.minimize_scalar(
-            lambda u, point=point: np.sum((evaluate(u)-point)**2), bounds=(lower, upper),
-            method='bounded', options={'xatol': (hi-lo)*1e-11})
-        choices = [optimum.x, lower, upper]
-        u = min(choices, key=lambda value: np.sum((evaluate(value)-point)**2))
-        distance = np.linalg.norm(evaluate(u)-point)
-        tangent = params['basis'] @ evaluate(u, 1)
+        if isinstance(profile, _PreparedSplineProfile):
+            u, position, distance, first = _cached_spline_projection(
+                profile.signature, point.dtype.str, point.tobytes(), int(index))
+        else:
+            # Honor caller-supplied legacy profile tuples as before.
+            u, position, distance, first = _project_spline_point(profile, point, index)
+        tangent = params['basis'] @ first
         normal = np.cross(tangent, params['axis'])
         normal /= max(np.linalg.norm(normal), np.finfo(float).tiny)
         normals.append(normal)
-        sign = np.sign((point-evaluate(u)) @ (params['basis'].T @ normal))
+        sign = np.sign((point-position) @ (params['basis'].T @ normal))
         distances.append(distance*(sign if sign else 1.) if signed else distance)
         if with_curvature:
-            first, second = evaluate(u, 1), evaluate(u, 2)
+            parameter = lo+(u-lo) % (hi-lo) if periodic else u
+            second = np.asarray(scipy.interpolate.splev(parameter, tck, der=2))
             curvatures.append(abs(first[0]*second[1]-first[1]*second[0]) /
                               max(np.linalg.norm(first)**3, np.finfo(float).tiny))
     result = (np.asarray(distances), np.asarray(normals).reshape(-1, 3))
     return (*result, np.asarray(curvatures)) if with_curvature else result
-
 
 def fit_spline_surface(vertices, faces, axis):
     """Recover a complete extrusion surface from one connected side patch."""

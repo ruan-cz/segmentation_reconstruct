@@ -153,3 +153,23 @@ def test_missing_closure_and_invalid_reference_fail_without_modifying_input():
     assert failure.value.reason == 'no_return_path'
     np.testing.assert_array_equal(v, original_v)
     np.testing.assert_array_equal(f, original_f)
+
+
+def test_reference_constant_cache_tracks_mutated_plane_cylinder_and_cone_parameters():
+    from cutting.surface import ReferenceSurface
+
+    points = np.array([[1., 0., 0.], [0., 0., 1.]])
+    plane = ReferenceSurface('Plane', [0., 0., 2., -2.])
+    np.testing.assert_array_equal(plane.values(points), [-1., 0.])
+    plane.params['normal'][:] = [2., 0., 0.]
+    np.testing.assert_array_equal(plane.values(points), [0., -1.])
+    cylinder = ReferenceSurface('Cylinder', [0., 0., 0., 0., 0., 1., 1.])
+    np.testing.assert_array_equal(cylinder.values(points), [0., -1.])
+    cylinder.params['axis'][:] = [1., 0., 0.]
+    np.testing.assert_array_equal(cylinder.values(points), [-1., 0.])
+    cylinder.params['axis_point'][:] = [0., 1., 0.]
+    np.testing.assert_array_equal(cylinder.values(points), [0., np.sqrt(2.)-1.])
+    cone = ReferenceSurface('Cone', [0., 0., 0., 0., 0., 1., np.pi/4])
+    np.testing.assert_allclose(cone.values([[1., 0., 1.]]), [0.], atol=1e-15)
+    cone.params['half_angle'] = np.pi/6
+    np.testing.assert_array_equal(cone.values([[1., 0., 1.]]), [np.cos(np.pi/6)-np.sin(np.pi/6)])

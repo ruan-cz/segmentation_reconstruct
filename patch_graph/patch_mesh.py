@@ -760,16 +760,15 @@ class BorderType:
         Trial partitions are local and never overwrite the parent before
         acceptance. A parameter-count proxy rejects dozens of tiny analytic
         pieces when a compact complete spline support explains the same region.
-        Low-coverage coarse analytic fits are rechecked at the stronger terminal
-        threshold. High-confidence analytic patches remain outside every trial.
+        Only unresolved Others patches enter a trial. Accepted analytic
+        supports remain intact even below the stricter trial-fit threshold.
         """
         from patch_segment.core import VSA
         from patch_segment.surface_fitting import ANALYTIC_METHODS, ANALYTIC_COMPLEXITY, spline_complexity
         if not 0 < fit_threshold < 1:
             raise ValueError('Terminal fit threshold must lie between zero and one')
         unknown = [p for p, node in self.patch_mesh.graph.nodes(data=True)
-                   if (node['type'] == 'Others' or
-                       (node['type'] in ANALYTIC_METHODS and node.get('fit_rate', 1.) <= fit_threshold))
+                   if node['type'] == 'Others'
                    and node.get('refined_version') != node.get('version', 0)]
         stats = dict(vsa_attempts=0, analytic_decompositions=0, spline_fallbacks=0,
                      partial_decompositions=0, unresolved=0, analytic_refits=0,
@@ -790,17 +789,6 @@ class BorderType:
         for patch_id in unknown:
             face_ids = np.asarray(patches[patch_id], dtype=int)
             baseline = models[tuple(face_ids)]
-            weak_analytic = baseline['type'] in ANALYTIC_METHODS
-            if weak_analytic:
-                # A later analytic type may explain the whole patch better
-                # than the first type accepted by coarse fitting.
-                refit = strict_fitting.fit(face_ids, preferred=(baseline['type'],), allow_spline=False)
-                if refit['type'] in ANALYTIC_METHODS:
-                    models[tuple(face_ids)] = dict(**refit, refined=True)
-                    stats['analytic_refits'] += 1
-                    stats['regions'].append(dict(patch_id=int(patch_id), decision='analytic_refit'))
-                    changed += 1
-                    continue
             v, f = get_submesh(pm.v, pm.f, face_ids)
             _, clusters = VSA(v, f, proxy_num=min(max_proxies, len(f)),
                               max_iters=max_iters).iteration(visualize=visualize, verbose=self.verbose)
@@ -895,14 +883,7 @@ class BorderType:
                     record['spline_complexity'] = spline_complexity(fallback['params'])
             use_spline = (fallback is not None and fallback['type'] == 'SplineExtrusion'
                           and (not complete or cost >= record['spline_complexity']))
-            if weak_analytic and not use_spline and (not complete or cost > 15):
-                # Preserve a usable original support if the stricter trial
-                # only fragments it or leaves unexplained pieces.
-                pm.graph.nodes[patch_id]['refined_version'] = pm.graph.nodes[patch_id].get('version', 0)
-                models[tuple(face_ids)]['refined'] = True
-                record['decision'] = 'retained_model'
-                stats['retained_models'] += 1
-            elif use_spline:
+            if use_spline:
                 models[tuple(face_ids)] = dict(**fallback, refined=True)
                 record['decision'] = 'spline_fallback'
                 stats['spline_fallbacks'] += 1

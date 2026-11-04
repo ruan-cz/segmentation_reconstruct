@@ -11,6 +11,7 @@ from patch_segment.surface_fitting import ANALYTIC_METHODS, SurfaceFitter, SURFA
 from primitive_fitting.spline_extrusion import surface_residuals
 
 
+@timed('boundary.curvature')
 def _curvature(pm, adjacency):
     """Geometry-only normal variation, excluding sharp folds from the stencil."""
     centers, normals = pm.f_center, pm.f_normal
@@ -263,9 +264,76 @@ def merge_jagged_g1_components(border_type, *, fit_threshold=.95,
     return stats
 
 
+@timed('boundary.geometry')
+def _boundary_geometry(pm, allowed):
+    """Label-independent mesh links and protected sharp-edge neighborhoods."""
+    adjacency, protected = defaultdict(set), defaultdict(set)
+    links, lengths = [], []
+    frozen = ~allowed
+    sharp_threshold = np.cos(np.deg2rad(35))
+    for edge, owners in pm._edge_faces.items():
+        if len(owners) > 2:
+            frozen[owners] = True
+            continue
+        if len(owners) == 1:
+            continue
+        a, b = owners
+        adjacency[a].add(b)
+        adjacency[b].add(a)
+        length = np.linalg.norm(pm.v[edge[0]]-pm.v[edge[1]])
+        lengths.append(length)
+        links.append((a, b, edge, length))
+        if pm.f_normal[a] @ pm.f_normal[b] < sharp_threshold:
+            protected[a].add(b)
+            protected[b].add(a)
+            if allowed[a] == allowed[b]:
+                frozen[[a, b]] = True
+    return adjacency, links, lengths, frozen, protected
+
 @timed('boundary.optimize')
 def optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=.35,
-                        g1_length_weight=.5, g1_angle_degrees=10., max_passes=2):
+                        g1_length_weight=.5, g1_angle_degrees=10., max_passes=2,
+                        *, max_model_passes=3):
+    """Alternate label optimization and support refitting until labels stabilize.
+
+    A refit can change the surface family (e.g. Cylinder to Plane). Rebuild
+    the curvature evidence and cut costs for that support before finishing.
+    Each round retains the fixed-support energy and topology guards below;
+    energy_gain sums those within-round improvements across different models.
+    """
+    if not isinstance(max_model_passes, (int, np.integer)) or max_model_passes < 1:
+        raise ValueError('max_model_passes must be a positive integer')
+    allowed_faces = tuple(allowed_faces)
+    totals, g1_pairs = None, set()
+    geometry_cache = {}
+    counters = ('attempts', 'accepted', 'moved_faces', 'rejected_topology',
+                'topology_projected', 'rejected_fit', 'energy_gain')
+    for model_pass in range(max_model_passes):
+        stats = _optimize_boundaries_once(
+            border_type, allowed_faces, band_rings, length_weight,
+            g1_length_weight, g1_angle_degrees, max_passes,
+            geometry_cache=geometry_cache,
+        )
+        g1_pairs.update(stats.pop('_g1_pairs', ()))
+        if totals is None:
+            totals = dict(stats)
+        else:
+            for key in counters:
+                totals[key] += stats[key]
+            totals['boundary_length_after'] = stats['boundary_length_after']
+            if 'supported_planar_faces' in stats:
+                totals['supported_planar_faces'] = stats['supported_planar_faces']
+        totals['g1_pairs'] = len(g1_pairs)
+        totals['model_passes'] = model_pass + 1
+        if not stats['accepted']:
+            break
+    return totals
+
+
+@timed('boundary.labels')
+def _optimize_boundaries_once(border_type, allowed_faces, band_rings, length_weight,
+                               g1_length_weight, g1_angle_degrees, max_passes,
+                               *, geometry_cache):
     """Fixed-support binary cuts; accept only improving, topology-safe partitions.
 
     Vertices, triangles, patch IDs/count and non-VSA labels stay fixed.
@@ -278,35 +346,15 @@ def optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=
     labels = pm.f2patch.copy()
     allowed = np.zeros(len(pm.f), dtype=bool)
     allowed[np.asarray(list(allowed_faces), dtype=int)] = True
-    adjacency = defaultdict(set)
-    links = []
-    frozen = ~allowed
-    lengths = []
-    protected = defaultdict(set)
+    if 'mesh' not in geometry_cache:
+        geometry_cache['mesh'] = _boundary_geometry(pm, allowed)
+    adjacency, links, lengths, base_frozen, protected = geometry_cache['mesh']
+    frozen = base_frozen.copy()
     vertex_labels = defaultdict(set)
     for fid, tri in enumerate(pm.f):
         for v in tri:
             if allowed[fid]:
                 vertex_labels[int(v)].add(int(labels[fid]))
-    for edge, owners in pm._edge_faces.items():
-        if len(owners) > 2:
-            frozen[owners] = True
-            continue
-        if len(owners) == 1:
-            # Freeze the physical mesh boundary, not its adjacent labels.
-            # Otherwise a bad endpoint keeps one/two wrong triangles forever.
-            continue
-        a, b = owners
-        adjacency[a].add(b)
-        adjacency[b].add(a)
-        length = np.linalg.norm(pm.v[edge[0]]-pm.v[edge[1]])
-        lengths.append(length)
-        links.append((a, b, edge, length))
-        if pm.f_normal[a] @ pm.f_normal[b] < np.cos(np.deg2rad(35)):
-            protected[a].add(b)
-            protected[b].add(a)
-            if allowed[a] == allowed[b]:
-                frozen[[a, b]] = True
     for vertex, owners in vertex_labels.items():
         if len(owners) > 2:
             frozen[list(pm._vertex_faces[vertex])] = True
@@ -315,18 +363,31 @@ def optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=
                  g1_pairs=0)
     if not links or not allowed.any() or not np.any(pm.f_area > 0):
         return stats
-    h = max(float(np.median(lengths)), np.finfo(float).tiny)
-    area = pm.f_area / max(float(np.median(pm.f_area[pm.f_area > 0])), np.finfo(float).tiny)
+    if 'normalization' not in geometry_cache:
+        h = max(float(np.median(lengths)), np.finfo(float).tiny)
+        area = pm.f_area / max(float(np.median(pm.f_area[pm.f_area > 0])), np.finfo(float).tiny)
+        directions = [(pm.v[edge[1]]-pm.v[edge[0]]) / max(length, 1e-300)
+                      for _, _, edge, length in links]
+        geometry_cache['normalization'] = h, area, directions
+    h, area, directions = geometry_cache['normalization']
     models = {p: dict(node) for p, node in pm.graph.nodes(data=True)}
-    curvature, tangent, confidence, reliable = _curvature(pm, adjacency)
+    # Geometry is fixed throughout the alternating label/model rounds. Keep
+    # the raw estimate and copy it before label-dependent planar calibration.
+    if 'curvature' not in geometry_cache:
+        geometry_cache['curvature'] = _curvature(pm, adjacency)
+    curvature, tangent, confidence, reliable = (
+        values.copy() for values in geometry_cache['curvature']
+    )
     # A stencil spanning a plane/curve seam imports the curved neighbors'
     # normal variation into genuinely planar faces. A known plane supplies a
     # stronger local certificate: all three vertices lie on it and the face
     # normal agrees. Recover the dominant mesh plane first, since a VSA fit
     # contaminated by curved triangles may slightly tilt/offset its support.
     # Apply this to both labels, so misplaced planar triangles can return.
-    ids = np.flatnonzero(allowed)
-    points = pm.v[pm.f[ids]]
+    if 'allowed_points' not in geometry_cache:
+        ids = np.flatnonzero(allowed)
+        geometry_cache['allowed_points'] = ids, pm.v[pm.f[ids]]
+    ids, points = geometry_cache['allowed_points']
     planar = np.zeros(len(pm.f), dtype=bool)
     for p, node in models.items():
         if node['type'] != 'Plane' or not np.any(allowed & (labels == p)):
@@ -356,10 +417,9 @@ def optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=
     stats['supported_planar_faces'] = int(planar.sum())
     kscale = max(float(np.percentile(np.linalg.norm(curvature, axis=1), 90))*.25, 1e-6/h)
     weighted = []
-    for a, b, edge, length in links:
+    for (a, b, edge, length), direction in zip(links, directions):
         jump = np.linalg.norm(curvature[a]-curvature[b])
         feature = .1 + .9*np.exp(-.5*(jump/kscale)**2)
-        direction = (pm.v[edge[1]]-pm.v[edge[0]]) / max(length, 1e-300)
         alignment = max(abs(direction @ tangent[a]), abs(direction @ tangent[b]))
         directional = 1+.5*min(confidence[a], confidence[b])*(1-alignment**2)
         weighted.append((a, b, length/h*feature*directional))
@@ -531,6 +591,7 @@ def optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=
             labels = candidate
     stats['boundary_length_after'] = boundary_length(labels)
     stats['g1_pairs'] = len(g1_pairs)
+    stats['_g1_pairs'] = g1_pairs
     if stats['accepted']:
         patches = {p: np.flatnonzero(labels == p).tolist() for p in models}
         pm.set_partition(patches)

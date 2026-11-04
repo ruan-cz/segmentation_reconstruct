@@ -1,34 +1,38 @@
 # 项目交接摘要
 
-更新：2026-10-26。当前仓库为 `/home/ruancz/project/segmentation_reconstruct`，`HEAD=0829275`；本摘要只覆盖当前未提交的 mesh segmentation 工作。代码和 Git 状态优先于文档，以下未完成项不构成自动执行授权。
+更新：2026-11-04。按本机仓库 `C:/Users/ruan/Desktop/segmentation_reconstruct`、代码基线 `HEAD=7660185` 核实。本次执行 `resume_prompt.md` 第3节文档收尾，不扩展算法。开工时工作树与暂存区均为空；此前Linux路径、未提交源码及未跟踪测试的描述已过时。以下下一步不构成自动执行授权。
 
-## 当前入口与配置
+## 当前入口与有效配置
 
-主入口为 `mesh_segmentation.ipynb → utils.mesh_utils.read_triangle_mesh → pre_split(use_vsa=False) → mesh_segment`。Notebook 当前启用输入为 `example_data/final/ply/00023576_35c7024f831f44048104c331_trimesh_000/gt.ply`；`00023435` 仅为注释候选。`CUT_MODE=auto`，VSA 上限 50/50，VSA/part 可视化关闭，cut/selection 可视化和 verbose 开启，`WRITE_PROXY_CLUSTER/WRITE_PLY/WRITE_FINAL_RESULT` 均关闭。本轮没有执行完整 Notebook、GUI 或正式结果写出。
+- Seg：`mesh_segmentation.ipynb → read_triangle_mesh → pre_split(use_vsa=False) → mesh_segment`。当前输入为 `example_data/selected/00024082_de448e53313b4faa9dff2245_trimesh_049.obj`，本机存在。`CUT_MODE=auto`、VSA 50/50，预分割角度83°、粗拟合0.90、终末0.95；库默认分别为82.5°/0.9/0.99，Torus始终要求rate>max(调用阈值,0.99)。VSA/part图关闭，cut/selection图及verbose开启。三个写出开关均False，其中WRITE_PLY/WRITE_PROXY_CLUSTER当前没有实际写出分支；最终写出由WRITE_FINAL_RESULT控制。
+- CSG：`csg_process.ipynb → prepare_patch_graph → candidates/Boolean search → validate_csg → export_csg`。当前所有PLY候选均被注释，`ply_path=Path()` 实际为当前目录，运行前须启用有效分割PLY。`output_format=openscad`、`export_model=False`；torus/voxel验证/patch图开启。本次未修改Notebook；整理期间外部保存的改动已保留。
+- 本机存在 `D:/anaconda/envs/py39/python.exe`（Python3.9.21）；元数据为pytest8.3.4、NumPy2.0.2、SciPy1.13.1、libigl2.5.1、OpenMesh1.2.1、trimesh4.6.2、meshplot0.3.3、NetworkX3.2.1；该环境无Ruff元数据。本次未验证这些几何包实际导入。收尾时Seg内核标签为py39/3.9.21，CSG为base/3.12.3；这些元数据不证明实际内核或依赖导入。
 
-## 已完成
+## 代码已实现范围
 
-- Linux 读取带大量 `vc` 行的 OBJ 改用 `trimesh.load_mesh(process=False, maintain_order=True)`，并校验有限顶点、三角面及索引范围，避免 `igl` 逐行警告拖慢 Jupyter。`split()` 改用 SciPy 稀疏连通分量；核对样例仍为 14,182 顶点、28,360 面、108 区域，读取约 `0.129s`，`split` 约 `0.293s → 0.006s`，完整 pre-split 约 `0.355s → 0.048s`。这些只是不含完整 Notebook 的单样例局部基准。
-- VSA 修复无放回播种、代理数越界、非流形边和邻接/L2/误差批量计算；Graph Cut 增加空图、零总面积、非法面积与容量检查；Torus 终末识别和合并复用至少要求 `0.99` 接受率。活动入口冷导入、闭包绑定、不可达分支、可变默认参数和 `np.integer` 导出兼容等问题已整理。
-- 切割前先在完整 `original` part 上认证孔。轴对称盲孔/贯穿孔沿用完整孔口、底面和拓扑证书；新增平面多边形贯穿孔证书。整条聚合 concave line 只有在每段都唯一归属于同一 `blind/through` 特征时才排除；Graph Cut 保持该孔边连通，曲线切割在特殊分派和人工选择前过滤并重编号。`cut_part` 因缺少 source-face/cap 来源继续保守为 `unknown`。
-- 模型 `00023435` 的 7 条 concave line 中，4 条四边形贯穿孔线被认证并排除，剩余 3 条保留为 cutting line。
-- patch 邻接边的 concave/convex 类别改由界面底层 mesh edge 的局部有符号二面角按实际边长投票；整体边界拟合与 patch 平均法向只保留非负强度用途。模型 `00023576` 中误判的 `(1,2)`、`(2,4)` 各 154 条底层边均恢复为 convex，核对的 7 条 patch 邻接边均为 convex。
-- 边界优化新增解析曲面 G1 seam 认证：仅对 Plane/Cylinder/Sphere/Cone/Torus，在界面边中点比较两侧拟合法向，以绝对点积所得夹角的 90 分位 `≤10°` 为准；普通长度权重保持 `0.35`，仅当前 G1 pair 的二元 band 提升到 `0.5`。不读取 GT、不移动顶点、不改三角形，原有拓扑、锐边、拟合及非 VSA 标签保护保持。
-- 模型 `00023576` 的 Cylinder/Cylinder pair `(5,6)` 优化后边界 41 点完全共线，最大直线偏差和最大转角均为 `0`；边界长度 `6.4716546052 → 6.4642205099`。固定种子诊断中 ABC GT 的 `majority_area_error=0`、边界 precision/recall 均为 `1.0`；GT 仅用于离线评价，不进入生产算法。
+- 保序trimesh读取与输入校验、稀疏split、VSA无放回播种/代理及非流形检查、邻接与数值批量化、Graph minimum-cut合法性检查；局部mesh-edge有符号凸凹按实际长度投票。
+- original在切割前识别孔；轴对称与平面多边形through规则之外，已有内向Sphere过渡、圆柱盘状盲腔、平面盲腔及附着孔的平面环带规则。这些附加规则有局部启发式条件，不能概括为通用孔洞严格证明。整线唯一归属blind/through才被排除，GraphCut保持相应孔边连接；auto在过滤后没有排除孔线且有开放候选时才尝试joint，剩一条时自动选Line0，多条仍交互。显式joint直接调用JointSurfaceCut，不具备同一整线过滤路径。
+- GraphCut、统一surface/joint输出直接父面 `source_faces`，split_objects随分量重排；完整孔面面积在容差内保留的子part可继承逐面原孔标记，部分孔/无来源仍unknown。此映射不等于稳定的初始面/cap/导出契约，继承特征中的旧patch/顶点索引也不是子part当前索引。
+- 终末VSA后增加多圆柱方向组的代价分配/重拟合；解析与样条复杂度相等时偏向样条。该多圆柱分支没有独立拓扑等价证明。统一沿面会跳过仅剥出参考patch的返回路径；joint候选至少需3个有guide的参考位置，角度是否等间隔只影响排序。
+- G1二元窄带优化使用10°法向90分位阈值、0.35/0.5长度权重，保持几何、patch ID/数量及受保护拓扑。另有finish_part末尾的锯齿G1网络归并：flat/G1≤15°、至少20顶点且转角95分位>20°、至少2条候选缝，样条并集及逐原patch得分均过终末阈值才归并。后者会减少patch数量，不具有前者的全部拓扑保护，不能混为一个步骤。
+- Jupyter候选图先完整构造再display；提示前刷新stdout。补洞主链仍禁用，auto仍有人工后备。
 
-## 实际验证与未运行项
+## 实际验证与未运行
 
-- 2026-10-22 的较早代码阶段：Seg 测试 `227 passed in 42.76s`；Ruff `F821/F811/B006/B008/B023`、Notebook JSON 和当时的 `git diff --check` 通过。这不是最新孔线、局部凸凹及 G1 修改后的全量结果。
-- 孔线过滤和凸凹修复阶段：直接相关测试 `40 passed`。
-- G1 阶段：`tests/test_boundary_optimization.py tests/test_analytic_priority.py tests/test_segmentation_merge.py` 为 `38 passed in 37.64s`；随后收紧范围复测为 `5 passed, 4 deselected in 19.92s`。本次收尾后的当前工作树 `git diff --check` 通过；文档收尾没有重跑测试。
-- 未运行/未验收：最新代码全量测试、完整 Notebook/GUI、完整人工选线、正式写出、ABC 批量、全部历史模型、HoleFilling、STEP/体积组合、Seg→CSG 回读、CSG 与 DeFillet。本轮没有修改或测试 CSG、DeFillet。
+本次仅核对代码/Notebook配置/输入路径和本机依赖元数据，解析两个Notebook JSON及代码单元、对相对0829275变更的25个Python文件及11个Notebook代码单元做AST语法检查，并检查文档差异与Git状态。未运行pytest、几何诊断、Notebook/GUI、正式写出、CSG或DeFillet。
 
-## 工作区与同步范围
+既有交接记载的历史结果：较早Linux阶段227 passed；孔/凸凹相关40 passed；G1三文件38 passed，最后收紧5 passed/4 deselected。旧00023576的41点直线边界及GT离线误差0属于当时模型/参数，不适用于当前输入、终末0.95及新增分支。没有足够执行记录把这些数字认作7660185的测试结果；详细历史见Seg技术文档第13节。
 
-当前源码、Notebook、测试和三份 Seg 文档均有未提交修改；`tests/test_graph_cut.py` 仍为未跟踪源码并应保留。工作树还有来源混合的已跟踪 `__pycache__/*.pyc` 修改，未逐项确认来源，未删除或恢复。暂存区为空；未提交、未推送，也未修改 `.git` 内部文件。
+现有测试包含孔继承、孔线过滤、局部凸凹、G1法向、reference-only路径及候选显示等用例，本次均未执行。锯齿网络测试使用样条拟合替身；新增孔附加规则和多圆柱分组缺少专门真实几何回归证据。当前提交全量测试、完整人工序列、ABC批量、补洞/封口/体积、STEP和Seg→CSG回读仍未验收。
 
-本次收尾仅删除已确认可重建且未跟踪的仓库根目录 `.pytest_cache/`。未发现 `.ruff_cache/` 或明确的临时文件；仓库根目录当前没有 `.gitignore`，本轮不擅自新增。所有源码、配置、Notebook、测试、数据、结果和快照均保留，未执行 `git clean/reset`。CSG 技术文档和 DeFillet README 未受影响，因此未更新。
+## 工作区与收尾范围
+
+整理期间检测到外部Notebook修改：Seg输入由00024040切换为00024082、版本元数据改为3.9.21；CSG内核标签改为base、版本为3.12.3。本次均保留并以最终文件更新上述配置；两份Notebook差异不是文档整理写入。
+
+已同步既有PROJECT_CONTEXT、Seg技术文档/改进计划、受Notebook配置影响的CSG技术文档，以及resume_prompt中的失效引用和过时同步说明；DeFillet README与研究todo未受影响，保留。
+
+本次未发现未跟踪文件、`.pytest_cache/`、`.ruff_cache/` 或明确临时快照；没有删除文件。根目录无.gitignore，保持现状。Git已跟踪130个.pyc、8个.DS_Store及6个egg-info元数据文件：列为后续清理候选，未删除、未移除索引。源码、测试（含已跟踪test_graph_cut.py）、Notebook、配置、数据、结果和快照保留；未改暂存区、未维护.git内部数据库、未执行git clean/reset，未提交/推送。
 
 ## 未完成与下一步
 
-下一步优先在 Linux `py39` 中按当前 Notebook 配置完成一次受控端到端回放，核对实际内核、孔线过滤后的交互编号、最终分割和写出范围；若面向 ABC 批量，再单独设计无交互后备、失败分类和多模型验收。复杂相交/非轴对称孔、球面或自由曲面底、通用 source-face/generated-cap 传承仍未实现；G1 当前是解析拟合法向启发式，G2/同支持语义缝、噪声鲁棒性和广泛模型质量仍无保证。补洞、封口、体积一致性和 Seg→CSG adapter 继续作为未验收接口范围。
+先在实际内核确认当前00024082输入与83°/0.90/0.95配置，运行直接相关回归并受控回放，重点检查新增孔规则是否误排凹槽、子part完整孔继承、reference-only拒绝及过滤后的交互编号。多圆柱重分组与锯齿网络归并需真实拟合、连通/拓扑和边界语义验证；不以拟合率或patch减少替代正确性。CSG运行前启用有效PLY。全局source-face/generated-cap、封口/体积、CSG adapter、ABC无交互及多模型验收仍待单独任务。

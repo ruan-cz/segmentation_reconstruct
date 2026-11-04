@@ -15,6 +15,7 @@ V_FROM_V = 'V'
 V_FROM_E = 'E'
 
 
+@timed('visualize.selection')
 def _show_selection_plot(vertices, faces, face_colors, line_vertices):
     try:
         shell = get_ipython()

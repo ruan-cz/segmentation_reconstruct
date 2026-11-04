@@ -2,7 +2,7 @@
 
 > 本文档描述当前 CSG 重建部分的完整技术流程：从分割后的三角网格（segmented PLY）出发，到生成 OpenSCAD 或 STEP 文件的算法与技术。
 > 依据当前代码核实整理（`csg/graph_construct.py`、`primitive_fitting/fitting.py`、`primitive_fitting/geometry_primitive.py`、`csg/csg_core/`、`csg/csg_reconstruction.py`、`csg_process.ipynb`）。
-> 2026-10-13 收尾核查：CSG 算法暂不改动；本文按当前拟合器修正旧描述。segmentation 的独立主链与接口缺口见 `SEG_TECHNICAL_DOCUMENTATION.md`，逐步工作见 `SEG_IMPROVEMENT_PLAN.md`。
+> 2026-11-04 文档核对：当前 `HEAD=7660185` 相对 `0829275` 未修改CSG算法源码；本次只同步Notebook实际配置、共享代码影响和旧测试问题的状态。第10节等日期明确的验证均为历史结果，本次未运行CSG/STEP/模型导出。segmentation主链与接口缺口见 `SEG_TECHNICAL_DOCUMENTATION.md` / `SEG_IMPROVEMENT_PLAN.md`。
 
 ---
 
@@ -12,7 +12,7 @@
 segmented PLY（面片带 RGB segment 颜色）
   │
   ├─ [Step 1] 网格读取与 segment patch 提取        csg/graph_construct.py
-  ├─ [Step 2] 单 patch primitive 初步拟合           primitive_fitting.py + geometry_primitive.py
+  ├─ [Step 2] 单 patch primitive 初步拟合           primitive_fitting/fitting.py + geometry_primitive.py
   ├─ [Step 3] patch 邻接图构造                      csg/graph_construct.py
   │
   ├─ [Step 4] primitive candidate 生成              csg_core/candidates.py
@@ -680,7 +680,9 @@ export_csg(csg_ir, "example_results/model.step")  # 或 model.scad
 
 Notebook 第 4 节为独立文件导出单元（`export`）。配置单元将 `output_path` 解析为绝对路径并显示；相对目录 `example_results` 基于内核当前工作目录，从仓库根目录启动时即为仓库的 `example_results/`。导出关闭时仍显示完整目标路径和关闭提示，且不会创建目录或写文件；开启时两种格式均调用同一个 `export_csg`，成功后显示实际文件路径和字节数。已有 `csg_ir` 时，修改开关或格式后重跑配置与导出单元即可；更换输入模型后须重新执行预处理和重建。
 
-2026-10-13 保留用户当前输入 `00023435_.../gt.ply`、`visualize_patches=True`、`output_format="step"` 和 `export_model=False`。本轮以该模型实际执行 Notebook 配置、预处理、重建及导出代码（验证进程中关闭可视化，仅在内存临时启用导出），生成 `example_results/00023435_385b221a0d58490b84f3edee_trimesh_000.step`（73464 字节）及同名 SCAD（675 字节），STEP 回读为有效单实体；另核实 False 分支不创建或修改输出。Notebook 六个代码单元语法及 nbformat 结构验证通过，保存的开关仍为 False。未重跑全部模型回归；此前四模型验证与 `00140710` 已知限制见第 10.4 节。
+2026-11-04 静态核实：配置单元所有PLY候选均被注释，`ply_path=Path()`实际指向内核当前目录，尚不是可交给 `prepare_patch_graph` 的网格文件。运行前须先启用一个有效分割PLY；本次保留用户配置，不替选模型。`min_patch_faces=1`、torus/voxel验证/patch图开启，`print_patches=False`、`export_model=False`、`output_format="openscad"`、`output_options={}`。收尾时Notebook内核元数据已由外部保存为base/Python3.12.3，本次保留且未实际执行；两个Notebook的JSON/代码单元仅作静态检查。
+
+历史记录（2026-10-13，当时配置）：保留输入 `00023435_.../gt.ply`、`visualize_patches=True`、`output_format="step"` 和 `export_model=False`。本轮以该模型实际执行 Notebook 配置、预处理、重建及导出代码（验证进程中关闭可视化，仅在内存临时启用导出），生成 `example_results/00023435_385b221a0d58490b84f3edee_trimesh_000.step`（73464 字节）及同名 SCAD（675 字节），STEP 回读为有效单实体；另核实 False 分支不创建或修改输出。Notebook 六个代码单元语法及 nbformat 结构验证通过，保存的开关仍为 False。未重跑全部模型回归；此前四模型验证与 `00140710` 已知限制见第 10.4 节。
 
 ---
 
@@ -745,7 +747,7 @@ PrimitiveCandidate(
 
 `00024792_...` 含 66 个 patch：最近完整验证预处理 4.62 秒、候选生成 5.51 秒、布尔搜索 1.99 秒（重建共 12.12 秒）、IR 验证 1.06 秒；详见 10.6 的同范围分段数据。逐 patch 的 cone 拟合及多组 curved candidate 的非线性最小二乘仍是主要计算量；在无 GPU 的 CPU 环境下，大量窄小曲面 patch 会放大此成本。这个样例选择 55 个 primitive，`patch_coverage=1.0` 但 `search_score≈−0.228`，说明覆盖率优先的 beam search 可以用许多局部 primitive 拼满面片，却无法保证简洁的 CAD 结构。高体素 IoU 也不能单独证明拓扑和参数关系正确。
 
-此前出现的 `00025611` 环面候选、`00023582` extrusion 选择、`00140553` 第四盒体和 `00025183` 覆盖率断言，已在前轮修复或明确指标语义；当前不再列为待失败回归。独立基元顶点 API 的圆锥率 0.984615 仍未达到原 0.99 断言；Python 3.12 环境另缺 OpenMesh，分割现可用已安装的 py39 环境。一般失败还可能来自分割面跨 primitive、凹形轮廓被凸包填平、过渡面被错误归类，以及仅按 patch coverage 搜索而未优化几何一致性。
+此前出现的 `00025611` 环面候选、`00023582` extrusion 选择、`00140553` 第四盒体和 `00025183` 覆盖率断言，已在前轮修复或明确指标语义；当前不再列为待失败回归。独立基元顶点API圆锥率0.984615未达0.99是2026-10-13的历史失败，后续Seg文档13.4记录已修复并有83项拟合回归通过；本次未重跑，不继续列为当前已知失败。此前Python3.12缺OpenMesh也属于旧环境，本机Windows py39仅确认有安装元数据，实际导入/执行尚未验证。一般失败还可能来自分割面跨 primitive、凹形轮廓被凸包填平、过渡面被错误归类，以及仅按 patch coverage 搜索而未优化几何一致性。
 
 ### 14.3 圆角、倒角与薄壁修复的实测结果
 
@@ -765,4 +767,4 @@ PrimitiveCandidate(
 
 ## 15. 备注：与 CSG 无关的相邻代码
 
-当前分割/切割流水线位于 `cutting/`、`patch_graph/`、`patch_segment/`、`hole_filling/`、`geometry/` 等目录，入口为 `mesh_segmentation.ipynb`。CSG 主流程不直接导入这些切割类；两者共享 `primitive_fitting/`，故修改共享拟合器须双侧回归。`cutting/close_cut.py` 当前只有导入骨架。详见根目录 segmentation 技术文档与改进方案。
+当前分割/切割流水线位于 `cutting/`、`patch_graph/`、`patch_segment/`、`hole_filling/`、`geometry/` 等目录，入口为 `mesh_segmentation.ipynb`。CSG 主流程不直接导入这些切割类；两者共享 `primitive_fitting/`，故修改共享拟合器须双侧回归。本次对 `0829275..7660185` 中共享 `primitive_fitting/geometry_primitive.py` 的变更核对为移除未用导入，`spline_extrusion.py` 为标量优化闭包显式绑定当前point及空行整理；没有把Seg专用 `SurfaceFitter` 的阈值/孔/G1规则应用到CSG候选搜索。本次未执行共享拟合或CSG回归。`cutting/close_cut.py` 当前只有导入骨架。详见根目录 segmentation 技术文档与改进方案。

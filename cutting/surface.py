@@ -53,20 +53,36 @@ class ReferenceSurface:
         x = np.asarray(points, dtype=float).reshape(-1, 3)
         p, kind = self.params, self.kind
         if kind == 'Plane':
-            return (x @ p['normal']+p['offset'])/np.linalg.norm(p['normal'])
+            normal = p['normal']
+            key = (normal.dtype.str, normal.shape, normal.tobytes())
+            if getattr(self, '_normal_key', None) != key:
+                self._normal_length = np.linalg.norm(normal)
+                self._normal_key = key
+            return (x @ p['normal']+p['offset'])/self._normal_length
         if kind == 'Sphere':
             return np.linalg.norm(x-p['center'], axis=1)-p['radius']
         if kind == 'SplineExtrusion':
             return surface_residuals(p, x, signed=True, _profile=self.profile)[0]
         origin = p['apex'] if kind == 'Cone' else p.get('axis_point', p.get('center'))
         q = x-origin
-        axis = p['axis']/np.linalg.norm(p['axis'])
+        direction = p['axis']
+        key = (direction.dtype.str, direction.shape, direction.tobytes())
+        if getattr(self, '_axis_key', None) != key:
+            self._unit_axis = direction/np.linalg.norm(direction)
+            self._axis_key = key
+        axis = self._unit_axis
         z = q @ axis
         rho = np.linalg.norm(q-np.outer(z, axis), axis=1)
         if kind == 'Cylinder':
             return rho-p['radius']
         if kind == 'Cone':
-            return rho*np.cos(p['half_angle'])-z*np.sin(p['half_angle'])
+            angle = np.asarray(p['half_angle'])
+            key = (angle.dtype.str, angle.tobytes())
+            if getattr(self, '_angle_key', None) != key:
+                self._cos_angle = np.cos(p['half_angle'])
+                self._sin_angle = np.sin(p['half_angle'])
+                self._angle_key = key
+            return rho*self._cos_angle-z*self._sin_angle
         return np.hypot(rho-p['major_radius'], z)-p['minor_radius']
 
 
@@ -210,17 +226,24 @@ class SurfaceTracingCut:
         coincident_faces = set()
         original_v = np.asarray(pm.v)
         original_f = np.asarray(pm.f)
+        triangles = original_v[original_f]
+        triangle_edges = {}
         # Shared original-edge roots avoid cracks between adjacent faces.
         def register(point, fid):
             face = original_f[fid]
-            tri = original_v[face]
+            tri = triangles[fid]
             distances = np.linalg.norm(tri-point, axis=1)
             if distances.min() <= tol:
                 return int(face[np.argmin(distances)])
             owner = ('face', fid)
-            for a, b in zip(face, (face[1], face[2], face[0])):
-                d = original_v[b]-original_v[a]
-                t = np.dot(point-original_v[a], d)/np.dot(d, d)
+            if fid not in triangle_edges:
+                edges = []
+                for a, b in zip(face, (face[1], face[2], face[0])):
+                    d = original_v[b]-original_v[a]
+                    edges.append((a, b, d, np.dot(d, d)))
+                triangle_edges[fid] = edges
+            for a, b, d, squared_length in triangle_edges[fid]:
+                t = np.dot(point-original_v[a], d)/squared_length
                 if -tol <= t <= 1+tol and np.linalg.norm(point-(original_v[a]+t*d)) <= tol:
                     owner = ('edge', *sorted((int(a), int(b))))
                     break
@@ -237,6 +260,12 @@ class SurfaceTracingCut:
         field_cache, root_cache = {}, {}
         def field(points):
             points = np.asarray(points)
+            if points.shape == (1, 3):
+                key = tuple(points[0])
+                if key not in field_cache:
+                    self.stats['field_evaluations'] += 1
+                    field_cache[key] = surface.values(np.asarray([key]))[0]
+                return np.array([field_cache[key]])
             keys = [tuple(point) for point in points]
             missing = list(dict.fromkeys(key for key in keys if key not in field_cache))
             if missing:
@@ -321,7 +350,6 @@ class SurfaceTracingCut:
                 trace(np.asarray(points), np.asarray(data), fid, depth+1)
 
         vertex_values = field(original_v)
-        triangles = original_v[original_f]
         diameters = np.max(np.linalg.norm(triangles-np.roll(triangles, -1, axis=1), axis=2), axis=1)
         values = vertex_values[original_f]
         candidates = np.flatnonzero(np.min(abs(values), axis=1) <= diameters+tol)

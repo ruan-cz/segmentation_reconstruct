@@ -212,13 +212,15 @@ class Partition():
         return R, max_triangle
     
     
-    def initial_partition(self, proxy_num, norme):
+    def initial_partition(self, proxy_num, norme, *, return_furthest=False):
         seeds = [int(np.random.choice(component)) for component in self.components]
         while len(seeds) < min(proxy_num, self.f_num):
             remaining = np.setdiff1d(np.arange(self.f_num), seeds)
             seeds.append(int(np.random.choice(remaining)))
-        R, _ = self.region_growing_triangle_initialized(np.asarray(seeds), norme)
-        return R, seeds
+        R, furthest = self.region_growing_triangle_initialized(
+            np.asarray(seeds), norme, find_furthest=return_furthest
+        )
+        return (R, seeds, furthest) if return_furthest else (R, seeds)
 
     def initial_partition_furthest(self, proxy_num, norme):
         triangle = []
@@ -366,16 +368,23 @@ class VSA():
         previous = None
         for iteration in range(self.max_iters):
             if seeds is None:
-                current, seeds = self.partition.initial_partition(1, self.norme)
-            else:
-                current, seeds = self.partition.insert_proxy(seeds, self.norme)
+                current, seeds, furthest = self.partition.initial_partition(
+                    1, self.norme, return_furthest=True
+                )
+            elif furthest is not None:
+                # The previous solve already found the next seed. Reusing it
+                # avoids growing the same unchanged seed set a second time.
+                seeds = [*seeds, furthest]
+                current, furthest = self.partition.region_growing_triangle_initialized(
+                    np.asarray(seeds), self.norme, find_furthest=True
+                )
             center, normal = self.proxy.new_proxy(current, len(seeds), self.norme)
             error = float(self.distance.distance_error(current, center, normal, self.norme))
             if not np.isfinite(error):
                 raise ValueError('VSA produced a non-finite error')
             assignments.append(current.copy());errors.append(error)
             self.last_proxy_count, self.last_error = len(seeds), error
-            log(f'[Iteration {iteration+1}/{self.max_iters}] Error: {error}')
+            # log(f'[Iteration {iteration+1}/{self.max_iters}] Error: {error}')
             if visualize:
                 face_colors = colors[current % len(colors)]
                 mp.plot(self.v, self.f, c=face_colors[0] if len(face_colors) == 1 else face_colors,

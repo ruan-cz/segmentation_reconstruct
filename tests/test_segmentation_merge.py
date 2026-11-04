@@ -263,10 +263,9 @@ def test_vsa_respects_proxy_bound_on_curved_open_mesh(norme):
     np.testing.assert_array_equal(f,saved)
 
 
-@pytest.mark.parametrize('coarse_concave,new_concave,expected_vsa,expected_prompts',
-                         [(True,False,0,1),(False,False,1,0),(False,True,1,0)])
-def test_terminal_vsa_does_not_restart_cuts(coarse_concave,new_concave,
-                                                    expected_vsa,expected_prompts,monkeypatch):
+@pytest.mark.parametrize('coarse_concave,new_concave',
+                         [(True,False),(False,False),(False,True)])
+def test_terminal_vsa_does_not_restart_cuts(coarse_concave,new_concave,monkeypatch):
     v,f,patches=strips(2)
     events=[];prompts=[]
     class Borders:
@@ -283,11 +282,90 @@ def test_terminal_vsa_does_not_restart_cuts(coarse_concave,new_concave,
             assert kwargs==dict(visualize=False,max_proxies=7,max_iters=3)
             events.append('vsa-merge');self.refined=True
             return 1
-        def cut_by_concave_border(self): pytest.fail('User declined')
+        def cut_by_concave_border(self): events.append('closed-cut'); return False, []
+        def cut_by_concave_curve(self): events.append('curve-cut'); return False, []
     monkeypatch.setattr(hierarchical,'BorderType',Borders)
-    def answer(prompt): prompts.append(prompt);return 'n'
+    def answer(prompt):
+        prompts.append(prompt)
+        pytest.fail(f'Cut scheduling must not request input: {prompt}')
     parts=hierarchical.mesh_segment(v,f,patch2f=patches,visualize=False,verbose=False,
                                    input_fn=answer,vsa_max_proxies=7,vsa_max_iters=3)
-    assert events[:2]==['coarse-fit','coarse-merge']
-    assert events.count('vsa-merge')==expected_vsa and len(prompts)==expected_prompts
+    assert events == (['coarse-fit','coarse-merge']
+                      + (['closed-cut','curve-cut'] if coarse_concave else [])
+                      + ([] if coarse_concave else ['vsa-merge']))
+    assert not prompts
     np.testing.assert_array_equal(parts[0]['f'],f)
+
+
+@pytest.mark.parametrize('norme', [0, 1])
+def test_vsa_reuses_growth_without_changing_legacy_rounds(norme):
+    # Open, disconnected curved regions exercise component seeds and heap ties.
+    x, y = np.meshgrid(np.linspace(-1., 1., 7), np.linspace(-1., 1., 7), indexing='ij')
+    vertices = np.c_[x.ravel(), y.ravel(), (.7*x*y).ravel()]
+    faces = []
+    for i in range(6):
+        for j in range(6):
+            a = i*7+j
+            faces.extend([[a, a+7, a+1], [a+1, a+7, a+8]])
+    v = np.vstack([vertices, vertices + [3., 0., 1.]])
+    f = np.vstack([faces, np.asarray(faces) + len(vertices)])
+    saved_v, saved_f = v.copy(), f.copy()
+    state = np.random.get_state()
+    try:
+        np.random.seed(13)
+        replay_state = np.random.get_state()
+        reference = core.VSA(v, f, proxy_num=6, max_iters=8, norme=norme)
+        expected = []
+        seeds, previous = None, None
+        # Reference path retains the original uncached public insertion helper.
+        for _ in range(reference.max_iters):
+            if seeds is None:
+                labels, seeds = reference.partition.initial_partition(1, norme)
+            else:
+                labels, seeds = reference.partition.insert_proxy(seeds, norme)
+            centers, normals = reference.proxy.new_proxy(labels, len(seeds), norme)
+            error = reference.distance.distance_error(labels, centers, normals, norme)
+            expected.append((np.asarray(seeds).copy(), labels.copy(), centers.copy(), normals.copy(), error))
+            if error <= np.finfo(float).eps or len(seeds) >= reference.proxy_num:
+                break
+            if previous is not None:
+                delta = abs(error-previous)
+                if (delta/max(abs(previous), np.finfo(float).tiny) < reference.iter_diff_radio_threhold
+                        and delta < reference.iter_diff_threhold):
+                    break
+            previous = error
+        reference_random = np.random.get_state()
+        np.random.set_state(replay_state)
+        optimized = core.VSA(v, f, proxy_num=6, max_iters=8, norme=norme)
+        grows, rounds = [], []
+        grow = optimized.partition.region_growing_triangle_initialized
+        error_function = optimized.distance.distance_error
+
+        def record_grow(seeds, *args, **kwargs):
+            grows.append(np.asarray(seeds).copy())
+            return grow(seeds, *args, **kwargs)
+
+        def record_error(labels, centers, normals, mode):
+            error = error_function(labels, centers, normals, mode)
+            rounds.append((grows[-1].copy(), labels.copy(), centers.copy(), normals.copy(), error))
+            return error
+
+        optimized.partition.region_growing_triangle_initialized = record_grow
+        optimized.distance.distance_error = record_error
+        result, clusters = optimized.iteration(verbose=False)
+        assert len(expected) > 1 and len(grows) == len(rounds) == len(expected)
+        for actual, original in zip(rounds, expected):
+            for actual_value, original_value in zip(actual, original):
+                np.testing.assert_array_equal(actual_value, original_value)
+        best = min(expected, key=lambda item: item[-1])
+        np.testing.assert_array_equal(result, best[1])
+        assert clusters == reference.partition.partition_to_cluster(best[1])
+        assert optimized.last_error == best[-1]
+        assert optimized.last_proxy_count == len(np.unique(best[1]))
+        actual_random = np.random.get_state()
+        np.testing.assert_array_equal(actual_random[1], reference_random[1])
+        assert actual_random[0] == reference_random[0] and actual_random[2:] == reference_random[2:]
+        np.testing.assert_array_equal(v, saved_v)
+        np.testing.assert_array_equal(f, saved_f)
+    finally:
+        np.random.set_state(state)

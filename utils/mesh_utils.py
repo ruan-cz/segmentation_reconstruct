@@ -854,6 +854,7 @@ def merge_segmented_objects(objects):
             np.concatenate(faces, axis=0), np.concatenate(labels))
 
 
+@timed('export.show')
 def show_segmentation_results(objects, show_each = False):
     """Display patch geometry statistics and consistently colored object meshes.
 

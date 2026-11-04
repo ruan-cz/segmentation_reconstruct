@@ -112,7 +112,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--capture', type=Path, help='Save pre-optimization arrays/models to a new disposable .npz')
     parser.add_argument('--snapshot', type=Path, help='Evaluate an existing local diagnostic snapshot without recutting')
-    parser.add_argument('--answers', default='y,0,1', help='Recorded cutting answers, default y,line0,surface1')
+    parser.add_argument('--answers', default='0,1', help='Recorded line/reference selections, default line0,surface1 (no continue answer)')
     args = parser.parse_args()
     if args.snapshot:
         with np.load(args.snapshot, allow_pickle=False) as data:

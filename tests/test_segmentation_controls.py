@@ -100,7 +100,7 @@ def test_vsa_diagnostics_preserve_seeded_assignment(plots, capsys):
             assert text == ""
         else:
             assert plots
-            assert "Iteration" in text
+            assert text == ""  # Per-iteration diagnostics are disabled.
     np.testing.assert_array_equal(outputs[0][0], outputs[1][0])
     assert outputs[0][1] == outputs[1][1]
     assert_partition(list(outputs[0][1].values()), len(mesh.faces))
@@ -187,7 +187,7 @@ def test_part_controls_and_input_callback_are_forwarded(closed_cut, monkeypatch,
 
     def answer(prompt):
         prompts.append(prompt)
-        return "" if "Continue cutting?" in prompt else "n"
+        pytest.fail(f"Cut scheduling must not request input: {prompt}")
 
     monkeypatch.setattr(hierarchical, "BorderType", Borders)
     parts = hierarchical.mesh_segment(
@@ -195,8 +195,7 @@ def test_part_controls_and_input_callback_are_forwarded(closed_cut, monkeypatch,
         patch2f=[list(range(len(mesh.faces)))], visualize=False, verbose=False,
         visualize_selection=False, input_fn=answer,
     )
-    assert len(parts) == 2 and len(seen) == 3 and len(prompts) == 1
-    assert sum("Continue cutting?" in prompt for prompt in prompts) == 1
+    assert len(parts) == 2 and len(seen) == 3 and not prompts
     # Preserve the two existing strategies' depth-first visitation order.
     np.testing.assert_allclose([part["v"].mean() for part in parts],
                                [20, 10] if closed_cut else [10, 20])
@@ -205,7 +204,7 @@ def test_part_controls_and_input_callback_are_forwarded(closed_cut, monkeypatch,
     assert not plots and capsys.readouterr().out == ""
 
 
-def test_no_concavity_skips_cutting_confirmation(monkeypatch, plots):
+def test_no_concavity_skips_cutting_and_input(monkeypatch, plots):
     mesh = trimesh.creation.box()
     v, f = np.array(mesh.vertices), np.array(mesh.faces)
     clusters, _, _ = core.pre_split(v, f, verbose=False)
@@ -228,8 +227,7 @@ def test_no_concavity_skips_cutting_confirmation(monkeypatch, plots):
     assert not plots
 
 
-@pytest.mark.parametrize("answer,cut_calls", [("", 2), (" y ", 2), ("Y", 2), ("n", 0), (" N ", 0)])
-def test_concave_part_continuation_default_and_decline(answer, cut_calls, monkeypatch, plots):
+def test_concave_part_tries_both_cut_methods_without_confirmation(monkeypatch, plots):
     mesh = trimesh.creation.box()
     calls, prompts = [], []
 
@@ -256,34 +254,20 @@ def test_concave_part_continuation_default_and_decline(answer, cut_calls, monkey
 
     def read(prompt):
         prompts.append(prompt)
-        return answer if "Continue cutting?" in prompt else "n"
+        pytest.fail(f"Cut scheduling must not request input: {prompt}")
 
     monkeypatch.setattr(hierarchical, "BorderType", Borders)
     parts = hierarchical.mesh_segment(
         np.array(mesh.vertices), np.array(mesh.faces), patch2f=[list(range(len(mesh.faces)))],
         visualize=False, verbose=False, input_fn=read,
     )
-    assert len(parts) == 1 and len(calls) == cut_calls
-    assert sum("Continue cutting?" in prompt and "[y]" in prompt for prompt in prompts) == 1
+    assert len(parts) == 1 and calls == ["closed", "curve"] and not prompts
     assert not plots
-
-
-def test_invalid_continuation_reprompts(capsys):
-    answers = iter(["wrong", " n "])
-    prompts = []
-
-    def read(prompt):
-        prompts.append(prompt)
-        return next(answers)
-
-    assert hierarchical._continue_cutting(read) is False
-    assert len(prompts) == 2
-    assert "Please enter y or n" in capsys.readouterr().out
 
 
 def test_cutting_has_no_fixed_depth_budget(monkeypatch, plots):
     mesh = trimesh.creation.box()
-    states, confirmations = [], []
+    states, prompts = [], []
 
     class Borders:
         def __init__(self, pm, **controls):
@@ -307,17 +291,15 @@ def test_cutting_has_no_fixed_depth_budget(monkeypatch, plots):
             return True, [{"v": pm.v, "f": pm.f, "patch": list(pm.patch2f.values())}]
 
     def read(prompt):
-        if "Continue cutting?" in prompt:
-            confirmations.append(prompt)
-            return ""
-        return "n"
+        prompts.append(prompt)
+        pytest.fail(f"Automatic repeated cuts must not request input: {prompt}")
 
     monkeypatch.setattr(hierarchical, "BorderType", Borders)
     parts = hierarchical.mesh_segment(
         np.array(mesh.vertices), np.array(mesh.faces), patch2f=[list(range(len(mesh.faces)))],
         visualize=False, verbose=False, input_fn=read,
     )
-    assert len(parts) == 1 and len(states) == 5 and len(confirmations) == 4
+    assert len(parts) == 1 and len(states) == 5 and not prompts
     assert not plots
 
 
@@ -590,3 +572,22 @@ def test_cylinder_face_sampling_uses_short_arc_across_angle_wrap(scale):
     assert samples is not None and len(samples) < 10
     assert np.all(samples @ u < -.99*scale)
     np.testing.assert_allclose(np.linalg.norm(samples, axis=1), scale, rtol=1e-13)
+
+
+def test_seg_time_covers_preparation_and_finish_without_legacy_time(capsys):
+    mesh = trimesh.creation.box()
+    v, f = np.array(mesh.vertices), np.array(mesh.faces)
+    patches, _, _ = core.pre_split(v, f, verbose=False)
+    stats = {}
+    def forbidden(prompt):
+        pytest.fail(f'A fitted box must not request input: {prompt}')
+    parts = hierarchical.mesh_segment(v, f, patch2f=patches, visualize=False,
+                                      verbose=True, input_fn=forbidden, timing_stats=stats)
+    assert len(parts) == 1
+    expected = {'pipeline', 'prepare', 'mesh.patch', 'mesh.initialize', 'mesh.partition',
+                'mesh.graph', 'fit.setup', 'fit.patches', 'fit.Plane', 'fit.merge',
+                'borders', 'part.finish', 'holes', 'components'}
+    assert expected <= stats['stages'].keys()
+    assert 'vsa' not in stats['stages'] and 'boundary.regularize' not in stats['stages']
+    timing_lines = [line for line in capsys.readouterr().out.splitlines() if 'TIME' in line]
+    assert timing_lines and all(line.startswith('[SEG-TIME]') for line in timing_lines)
