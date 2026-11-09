@@ -270,10 +270,10 @@ def _project_spline_point(profile, point, index):
     if not periodic:
         lower, upper = max(lo, lower), min(hi, upper)
     optimum = scipy.optimize.minimize_scalar(
-        lambda u: np.sum((evaluate(u)-point)**2), bounds=(lower, upper),
+        lambda u: ((evaluate(u)-point)**2).sum(), bounds=(lower, upper),
         method='bounded', options={'xatol': (hi-lo)*1e-11})
     choices = [optimum.x, lower, upper]
-    u = min(choices, key=lambda value: np.sum((evaluate(value)-point)**2))
+    u = min(choices, key=lambda value: ((evaluate(value)-point)**2).sum())
     position, first = evaluate(u), evaluate(u, 1)
     distance = np.linalg.norm(position-point)
     position.flags.writeable = False
@@ -294,7 +294,8 @@ def surface_residuals(params, points, with_curvature=False, signed=False, _profi
     profile = prepare_spline_profile(params) if _profile is None else _profile
     tck, lo, hi, periodic, grid, tree, step = profile
     nearest = tree.query(local)[1]
-    distances, normals, curvatures = [], [], []
+    distances, tangents, positions, curvatures = [], [], [], []
+    tiny = np.finfo(float).tiny
     for point, index in zip(local, nearest):
         if isinstance(profile, _PreparedSplineProfile):
             u, position, distance, first = _cached_spline_projection(
@@ -302,18 +303,24 @@ def surface_residuals(params, points, with_curvature=False, signed=False, _profi
         else:
             # Honor caller-supplied legacy profile tuples as before.
             u, position, distance, first = _project_spline_point(profile, point, index)
-        tangent = params['basis'] @ first
-        normal = np.cross(tangent, params['axis'])
-        normal /= max(np.linalg.norm(normal), np.finfo(float).tiny)
-        normals.append(normal)
-        sign = np.sign((point-position) @ (params['basis'].T @ normal))
-        distances.append(distance*(sign if sign else 1.) if signed else distance)
+        tangents.append(params['basis'] @ first)
+        distances.append(distance)
+        if signed:
+            positions.append(position)
         if with_curvature:
             parameter = lo+(u-lo) % (hi-lo) if periodic else u
             second = np.asarray(scipy.interpolate.splev(parameter, tck, der=2))
             curvatures.append(abs(first[0]*second[1]-first[1]*second[0]) /
-                              max(np.linalg.norm(first)**3, np.finfo(float).tiny))
-    result = (np.asarray(distances), np.asarray(normals).reshape(-1, 3))
+                              max(np.linalg.norm(first)**3, tiny))
+    normals = np.cross(np.asarray(tangents).reshape(-1, 3), params['axis'])
+    for normal in normals:
+        normal /= max(np.linalg.norm(normal), tiny)
+    distances = np.asarray(distances)
+    if signed:
+        for i, (point, position, normal) in enumerate(zip(local, positions, normals)):
+            sign = np.sign((point-position) @ (params['basis'].T @ normal))
+            distances[i] *= sign if sign else 1.
+    result = (distances, normals)
     return (*result, np.asarray(curvatures)) if with_curvature else result
 
 def fit_spline_surface(vertices, faces, axis):

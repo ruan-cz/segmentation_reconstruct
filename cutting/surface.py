@@ -72,7 +72,7 @@ class ReferenceSurface:
             self._axis_key = key
         axis = self._unit_axis
         z = q @ axis
-        rho = np.linalg.norm(q-np.outer(z, axis), axis=1)
+        rho = np.linalg.norm(q-z[:, None]*axis, axis=1)
         if kind == 'Cylinder':
             return rho-p['radius']
         if kind == 'Cone':
@@ -257,6 +257,7 @@ class SurfaceTracingCut:
                 boundary_points[owner[1:]].add(index)
             return index
 
+        cyclic = np.array([1, 2, 0])
         field_cache, root_cache = {}, {}
         def field(points):
             points = np.asarray(points)
@@ -284,7 +285,7 @@ class SurfaceTracingCut:
             diameter = max(np.linalg.norm(tri[(i+1)%3]-tri[i]) for i in range(3))
             if (np.all(values > tol) or np.all(values < -tol)) and min(abs(values)) > diameter+tol:
                 return
-            mids = (tri+np.roll(tri, -1, axis=0))/2
+            mids = (tri+tri[cyclic])/2
             center = tri.mean(axis=0)
             probes = field(np.vstack([mids, center]))
             # A genuinely coincident face is two-dimensional, not a return path.
@@ -301,11 +302,12 @@ class SurfaceTracingCut:
                     key = tuple(sorted((tuple(tri[i]), tuple(tri[j]))))
                     if key not in root_cache:
                         a, b = tri[i], tri[j]
+                        direction = b-a
                         t = brentq(
-                            lambda t, a=a, b=b: field((a+t*(b-a))[None])[0],
+                            lambda t, a=a, direction=direction: field((a+t*direction)[None])[0],
                             0., 1., xtol=1e-13,
                         )
-                        root_cache[key] = a+t*(b-a)
+                        root_cache[key] = a+t*direction
                     root = root_cache[key]
                     if abs(field(root[None])[0]) <= 2*tol:
                         roots.append(root)
@@ -321,7 +323,7 @@ class SurfaceTracingCut:
                 if len(unique) == 2 and abs(field(((unique[0]+unique[1])/2)[None])[0]) <= self.curve_tolerance:
                     add_segment(*unique, fid)
                 return
-            linear_error = np.max(abs(probes[:3]-(values+np.roll(values, -1))/2))
+            linear_error = np.max(abs(probes[:3]-(values+values[cyclic])/2))
             # Near-linear two-crossing cells need no further refinement.
             if len(unique) == 2 and linear_error <= self.curve_tolerance:
                 add_segment(*unique, fid)

@@ -19,20 +19,27 @@ def _curvature(pm, adjacency):
     tangent = np.zeros_like(normals)
     confidence = np.zeros(len(pm.f))
     reliable = np.zeros(len(pm.f), dtype=bool)
+    sharp_cosine = np.cos(np.deg2rad(35))
+    # Keep the scalar norm and per-face column layout used by the solver.
+    # Batch only the independent cross products, avoiding tiny-array dispatch.
+    axes = np.eye(3)[np.argmin(abs(normals), axis=1)]
+    u = np.cross(normals, axes)
+    lengths = np.asarray([np.linalg.norm(vector) for vector in u])
+    valid_basis = lengths != 0
+    np.divide(u, lengths[:, None], out=u, where=valid_basis[:, None])
+    bases = np.stack((u, np.cross(normals, u)), axis=1).transpose(0, 2, 1)
     for fid in range(len(pm.f)):
         near = {fid}
         for _ in range(2):
             near |= {n for face in list(near) for n in adjacency[face]
-                     if normals[n] @ normals[fid] > np.cos(np.deg2rad(35))}
+                     if normals[n] @ normals[fid] > sharp_cosine}
         near.discard(fid)
         if len(near) < 3:
             continue
         n = normals[fid]
-        u = np.cross(n, np.eye(3)[np.argmin(abs(n))])
-        if np.linalg.norm(u) == 0:
+        if not valid_basis[fid]:
             continue
-        u /= np.linalg.norm(u)
-        basis = np.array([u, np.cross(n, u)]).T
+        basis = bases[fid]
         ids = sorted(near)
         x = (centers[ids] - centers[fid]) @ basis
         y = (normals[ids] - n) @ basis

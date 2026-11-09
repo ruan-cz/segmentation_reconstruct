@@ -1,38 +1,38 @@
 # 项目交接摘要
 
-更新：2026-11-04。按本机仓库 `C:/Users/ruan/Desktop/segmentation_reconstruct`、代码基线 `HEAD=7660185` 核实。本次执行 `resume_prompt.md` 第3节文档收尾，不扩展算法。开工时工作树与暂存区均为空；此前Linux路径、未提交源码及未跟踪测试的描述已过时。以下下一步不构成自动执行授权。
+更新：2026-11-07。本机 `C:/Users/ruan/Desktop/segmentation_reconstruct`，`HEAD=ce11806`（remove feature & debug），本轮优化尚未提交。代码事实优先；以下下一步候选不是自动执行授权。
 
-## 当前入口与有效配置
+## 当前入口与配置
 
-- Seg：`mesh_segmentation.ipynb → read_triangle_mesh → pre_split(use_vsa=False) → mesh_segment`。当前输入为 `example_data/selected/00024082_de448e53313b4faa9dff2245_trimesh_049.obj`，本机存在。`CUT_MODE=auto`、VSA 50/50，预分割角度83°、粗拟合0.90、终末0.95；库默认分别为82.5°/0.9/0.99，Torus始终要求rate>max(调用阈值,0.99)。VSA/part图关闭，cut/selection图及verbose开启。三个写出开关均False，其中WRITE_PLY/WRITE_PROXY_CLUSTER当前没有实际写出分支；最终写出由WRITE_FINAL_RESULT控制。
-- CSG：`csg_process.ipynb → prepare_patch_graph → candidates/Boolean search → validate_csg → export_csg`。当前所有PLY候选均被注释，`ply_path=Path()` 实际为当前目录，运行前须启用有效分割PLY。`output_format=openscad`、`export_model=False`；torus/voxel验证/patch图开启。本次未修改Notebook；整理期间外部保存的改动已保留。
-- 本机存在 `D:/anaconda/envs/py39/python.exe`（Python3.9.21）；元数据为pytest8.3.4、NumPy2.0.2、SciPy1.13.1、libigl2.5.1、OpenMesh1.2.1、trimesh4.6.2、meshplot0.3.3、NetworkX3.2.1；该环境无Ruff元数据。本次未验证这些几何包实际导入。收尾时Seg内核标签为py39/3.9.21，CSG为base/3.12.3；这些元数据不证明实际内核或依赖导入。
+- Seg：`mesh_segmentation.ipynb → pre_split(use_vsa=False) → mesh_segment`。输入 `example_data/selected/00024082_de448e53313b4faa9dff2245_trimesh_049.obj`；83°/粗拟合0.95/终末0.97、auto、VSA50/50。VSA/part图False、cut/selection图及verbose True，三个写出False；WRITE_PLY/WRITE_PROXY_CLUSTER当前无实际写出分支。库默认82.5°/0.9/0.99，Torus另有严格>0.99下限。
+- CSG：`csg_process.ipynb → prepare_patch_graph → candidates/Boolean → validate/export`；当前所有PLY候选仍注释，Path()不是有效输入。openscad、export_model=False；完整CSG本轮未运行。
+- Python：`D:/anaconda/envs/py39/python.exe`（3.9.21）已用于本轮回放与pytest，几何依赖已在相关路径实际导入。Notebook标签Seg为py39/3.9.21、CSG为base/3.12.3，不代表实际运行内核。
+- 当前HEAD已移除DeFillet目录/README；本轮未重建或修改该项目。
 
-## 代码已实现范围
+## 已实现与本轮修改
 
-- 保序trimesh读取与输入校验、稀疏split、VSA无放回播种/代理及非流形检查、邻接与数值批量化、Graph minimum-cut合法性检查；局部mesh-edge有符号凸凹按实际长度投票。
-- original在切割前识别孔；轴对称与平面多边形through规则之外，已有内向Sphere过渡、圆柱盘状盲腔、平面盲腔及附着孔的平面环带规则。这些附加规则有局部启发式条件，不能概括为通用孔洞严格证明。整线唯一归属blind/through才被排除，GraphCut保持相应孔边连接；auto在过滤后没有排除孔线且有开放候选时才尝试joint，剩一条时自动选Line0，多条仍交互。显式joint直接调用JointSurfaceCut，不具备同一整线过滤路径。
-- GraphCut、统一surface/joint输出直接父面 `source_faces`，split_objects随分量重排；完整孔面面积在容差内保留的子part可继承逐面原孔标记，部分孔/无来源仍unknown。此映射不等于稳定的初始面/cap/导出契约，继承特征中的旧patch/顶点索引也不是子part当前索引。
-- 终末VSA后增加多圆柱方向组的代价分配/重拟合；解析与样条复杂度相等时偏向样条。该多圆柱分支没有独立拓扑等价证明。统一沿面会跳过仅剥出参考patch的返回路径；joint候选至少需3个有guide的参考位置，角度是否等间隔只影响排序。
-- G1二元窄带优化使用10°法向90分位阈值、0.35/0.5长度权重，保持几何、patch ID/数量及受保护拓扑。另有finish_part末尾的锯齿G1网络归并：flat/G1≤15°、至少20顶点且转角95分位>20°、至少2条候选缝，样条并集及逐原patch得分均过终末阈值才归并。后者会减少patch数量，不具有前者的全部拓扑保护，不能混为一个步骤。
-- Jupyter候选图先完整构造再display；提示前刷新stdout。补洞主链仍禁用，auto仍有人工后备。
+- 每轮Continue cutting/y-n判断已删除，人工选线/参考面保留。VSA仅无凹边且存在Others时触发；已接受的解析面不因低于终末阈值进入VSA，切割失败仍有凹边则保留。细化实际改变结果后才运行边界刷新/G1网络归并。
+- 24040锯齿修复：标签优化与支持重拟合最多交替3轮，无接受移动停止；固定网格几何与原始曲率按调用缓存，模型相关校准重算。二元窄带保持几何/ID/数量/拓扑，独立G1网络归并会减少patch且没有同等语义保证。
+- 已有加速：VSA单轮生长复用最远种子；样条轮廓/精确局部点投影缓存；求交三角形边及参数缓存；边界固定几何复用。SEG-TIME统一覆盖主入口及嵌套阶段，total不可累加，输入等待单独扣除。
+- 本轮只改3个源码：`patch_segment/boundary_optimization.py` 批量构造曲率切向基/复用阈值；`primitive_fitting/spline_extrusion.py` 批量法向叉积、无符号残差跳过符号、减少sum包装；`cutting/surface.py` 复用循环索引及根求解方向。求解规则、精度和质量门控保持。
 
-## 实际验证与未运行
+## 本轮实际验证
 
-本次仅核对代码/Notebook配置/输入路径和本机依赖元数据，解析两个Notebook JSON及代码单元、对相对0829275变更的25个Python文件及11个Notebook代码单元做AST语法检查，并检查文档差异与Git状态。未运行pytest、几何诊断、Notebook/GUI、正式写出、CSG或DeFillet。
+- 直接相关已有回归201 passed，34.59秒，1条第三方traitlets警告；范围为spline_fitting/surface_cut/joint_cut/boundary_optimization/analytic_priority/segmentation_merge/segmentation_controls/primitive_fitting八文件及CSG的free_curve_spline_extrusion_candidate_parameters单项。包含真实24040 seed13、选择0,0;1的锯齿与拓扑保护回归。
+- 24082选择1、seed13、83°/0.95/0.97、单线程、无图/写出，优化前后各一次：compute49.3191→41.9551秒（约少14.9%）；求交11.8547→10.1133、样条10.6149→8.6485、曲率7.5379→3.7291秒。单组对照，不直接比较用户含绘图日志或推广所有模型。
+- 输出仍为2905v/5342f/5patch、16835v/33210f/10patch；求交图/归属、边界模型与统计、最终v/f/标签、样条快照逐项相等。曲率四数组逐项相等，有符号样条/曲率抽样与旧实现相等。
+- 较早对话的109/134/86/201等测试是历史结果，不计本轮通过。未运行全仓、独立计时专项、GUI/完整Notebook、正式导出、ABC批量、补洞/STEP/体积或完整CSG。
 
-既有交接记载的历史结果：较早Linux阶段227 passed；孔/凸凹相关40 passed；G1三文件38 passed，最后收紧5 passed/4 deselected。旧00023576的41点直线边界及GT离线误差0属于当时模型/参数，不适用于当前输入、终末0.95及新增分支。没有足够执行记录把这些数字认作7660185的测试结果；详细历史见Seg技术文档第13节。
+## 未完成与下一步候选
 
-现有测试包含孔继承、孔线过滤、局部凸凹、G1法向、reference-only路径及候选显示等用例，本次均未执行。锯齿网络测试使用样条拟合替身；新增孔附加规则和多圆柱分组缺少专门真实几何回归证据。当前提交全量测试、完整人工序列、ABC批量、补洞/封口/体积、STEP和Seg→CSG回读仍未验收。
+- 24040/24082共面跨实例问题仅分析，未修改算法。无凹线/逐面可拟合不推出残余块属于六类单实体；仍需整实体认证或实体假设下局部细分/归属，不能宣称已普遍得到一致性分割。构造历史GT与几何等价重建表示需要分别定义。
+- 后续若授权加速，优先剩余求交/样条搜索/VSA，复用快照、固定设置比较，保持精度。多圆柱分区、G1网络真实拟合与语义/孔保护、新增孔启发式仍缺专项验收；未锁随机种子的跨运行一致性无保证。
+- 原source_faces仅直接父part且不导出；全局原始来源、实例/面片归属、generated-cap、封口及Seg→CSG adapter未完成。补洞主链禁用；CSG需要先启用有效PLY。
 
-## 工作区与收尾范围
+## 工作区、快照与清理
 
-整理期间检测到外部Notebook修改：Seg输入由00024040切换为00024082、版本元数据改为3.9.21；CSG内核标签改为base、版本为3.12.3。本次均保留并以最终文件更新上述配置；两份Notebook差异不是文档整理写入。
+保留开工时唯一已有修改 `mesh_segmentation.ipynb`；本轮3个源码、Seg两份文档、CSG根技术文档、PROJECT_CONTEXT及.gitignore改动均未提交。agent/resume_prompt长期规则未变，未新增技术文档；DeFillet README不存在，未重建。
 
-已同步既有PROJECT_CONTEXT、Seg技术文档/改进计划、受Notebook配置影响的CSG技术文档，以及resume_prompt中的失效引用和过时同步说明；DeFillet README与研究todo未受影响，保留。
+实际删除113个有对应源码的.pyc及4个.DS_Store，仅工作树；新增.gitignore忽略字节码、pytest/ruff缓存和.DS_Store。暂存区未改；未触碰.git数据库、未git clean/reset、未提交/推送。源码、配置、数据、结果、用户Notebook及所有快照保留。
 
-本次未发现未跟踪文件、`.pytest_cache/`、`.ruff_cache/` 或明确临时快照；没有删除文件。根目录无.gitignore，保持现状。Git已跟踪130个.pyc、8个.DS_Store及6个egg-info元数据文件：列为后续清理候选，未删除、未移除索引。源码、测试（含已跟踪test_graph_cut.py）、Notebook、配置、数据、结果和快照保留；未改暂存区、未维护.git内部数据库、未执行git clean/reset，未提交/推送。
-
-## 未完成与下一步
-
-先在实际内核确认当前00024082输入与83°/0.90/0.95配置，运行直接相关回归并受控回放，重点检查新增孔规则是否误排凹槽、子part完整孔继承、reference-only拒绝及过滤后的交互编号。多圆柱重分组与锯齿网络归并需真实拟合、连通/拓扑和边界语义验证；不以拟合率或patch减少替代正确性。CSG运行前启用有效PLY。全局source-face/generated-cap、封口/体积、CSG adapter、ABC无交互及多模型验收仍待单独任务。
+本轮可复用对照脚本/快照/日志：`C:/Users/ruan/AppData/Local/Temp/seg-speed-ZeRXi9`（before/after、baseline源码、compare_numeric/full.py、tests.log）。原有 `seg-cache-k88uFs`、`seg-vsa-reuse-zangiM`、`seg-jagged-NH0ZE5` 等临时快照也保留；均不随Git同步，跨设备须由用户另行选择保留方式。清理未扩展至范围不明的结果/临时快照或安装元数据。
