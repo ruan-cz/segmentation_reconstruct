@@ -1,6 +1,6 @@
 # Mesh segmentation 技术文档
 
-更新：2026-11-07。以本机 `HEAD=ce11806` 与本轮未提交优化为准。现行行为见1–12节，本轮验证及历史验证边界见13节；旧对话测试不计为本轮通过。CSG 算法见根目录 `CSG_TECHNICAL_DOCUMENTATION.md`。
+更新：2026-11-09。按 `HEAD=d116a48` 核对。现行行为见第1–12节，静态交接核对和此前回归分别见第13节。CSG 见根目录 `CSG_TECHNICAL_DOCUMENTATION.md`。
 
 ## 1. 目标与范围
 
@@ -33,7 +33,7 @@ mesh_segmentation.ipynb → pre_split(use_vsa=False) → mesh_segment
 
 未传初始分区时调用非 VSA pre_split；Notebook 已有分区可以复用。子 part 不沿用旧 VSA 标签。所有切割结果按共享完整边分解，只有顶点接触的面不算连通，一刀可返回三个以上 Object，不只保留两侧大块。
 
-2026-11-04 收尾时静态核实 Notebook 启用输入为 `example_data/selected/00024082_de448e53313b4faa9dff2245_trimesh_049.obj`，该文件在本机存在；注释中的 success/not consistent 是历史分类，不是本次验收。`CUT_MODE=auto`、VSA 50/50；`VISUALIZE_VSA/PARTS=False`、`VISUALIZE_CUTS/SELECTION=True`、`VERBOSE=True`，三个写出开关均为 False。输入使用 `utils.mesh_utils.read_triangle_mesh()` 的 trimesh 保序读取；本轮使用相同输入做无绘图受控回放；未执行完整 Notebook、GUI 或正式写出。
+当前 Seg Notebook 启用 `example_data/selected/00024082_de448e53313b4faa9dff2245_trimesh_049.obj`。`CUT_MODE=auto`，VSA 上限 50/50。VSA 和 part 图关闭，cut 和 selection 图及 verbose 开启，三个写出开关均为 False。输入使用 trimesh 保序读取。Notebook 已保存的输出与此前受控性能回放分别记录于第13节。
 
 | 参数 | 库默认值 | 当前 Notebook |
 |---|---|---|
@@ -89,15 +89,15 @@ pre_split(use_vsa=False)只做凹凸特征分区；主循环先使用Plane/Cylin
 3. 完整解析分解以参数数加边界数计复杂度；成本≤15时直接优先。其余与完整样条挤出比较，解析不完整或成本≥样条成本时偏向样条；Others也可接受有用的部分分解，全部失败则保持unresolved。没有旧“弱解析整片严格重拟合”分支；统计字段analytic_refits/retained_models仅保留兼容，值为0。
 4. 有实际变化才同步分区、严格解析合并，并在本次VSA来源域内优化边界；refined_version防止同版本重复细化。随后主流程才刷新边界、尝试G1网络归并。
 
-VSA每轮区域生长同时返回下一最远种子，下一轮直接复用，不再为寻找相同种子重复生长；代理/随机数顺序、误差与停止条件保持。VSA不增删几何、不跨part，输出proxy_cluster（全局face簇）、region_cluster及显示用face_color。随机初始代理采用无放回采样，代理数超过面数或参数非正时明确报错；面邻接通过 NumPy 排序/批量填充构造，超过两个面的非流形边明确拒绝。L2 代理矩阵、总体误差和法向误差使用批量 NumPy 计算。组件内部仍保持既有 DFS 遍历顺序，以保留固定随机种子下的历史确定性；实际proxy数受面数、连通分量、迭代/零误差门控影响，不保证固定K。退化几何和噪声输入仍没有普遍质量保证。
+每轮 VSA 区域生长同时返回面标签和下一颗种子。在非种子面中，按各面本轮实际归属的代理计算误差，误差最大者成为候选种子。下一轮保留旧种子并加入该候选，所有非种子面从未分配状态重新生长。旧标签只参与选种子，分区范围可跨旧边界。此前需用同一组种子重跑一次生长来找候选，现在直接使用上一轮返回值。代理、随机数顺序、误差与停止条件保持。VSA不增删几何、不跨part，输出proxy_cluster（全局face簇）、region_cluster及显示用face_color。随机初始代理采用无放回采样，代理数超过面数或参数非正时明确报错；面邻接通过 NumPy 排序/批量填充构造，超过两个面的非流形边明确拒绝。L2 代理矩阵、总体误差和法向误差使用批量 NumPy 计算。组件内部仍保持既有 DFS 遍历顺序，以保留固定随机种子下的历史确定性；实际proxy数受面数、连通分量、迭代/零误差门控影响，不保证固定K。退化几何和噪声输入仍没有普遍质量保证。
 
 `merge_jagged_g1_components` 仅在 finish_part 获准细化且细化确实改变结果后尝试。候选边须为flat（border_type=3）、两侧均为五类解析面、接缝至少20顶点、无分支、端点数为0或2、局部转角95分位>20°，且拟合法向G1夹角90分位≤15°。仅处理包含至少2条候选接缝的连通网络；网络内所有邻接边还须flat/G1。一个SplineExtrusion须同时在并集和每个原patch上得分严格大于调用方终末阈值，才将整组归并为最小patch ID。该步骤保持v/f，但会减少patch数量、删除内部接缝；与下述保持ID/数量/拓扑的二元窄带优化是不同操作。当前没有相同的区域拓扑/孔语义保护或样条复杂度比较，不能把“锯齿且近G1”当成语义缝必为伪边界的证明。统计为 `boundary_regularization_stats` 的 candidate_seams/attempted_components/merged_components/merged_patches，计时阶段为 `boundary.regularize`。
 
-`optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=.35, g1_length_weight=.5, g1_angle_degrees=10., max_passes=2, *, max_model_passes=3)` 在现有边图上逐对相邻标签做窄带二元min-cut。标签优化后重拟合支持，默认最多3个模型轮次；本轮没有接受移动即停止。每个模型轮次内最多2遍标签优化，避免Cylinder被重拟合为Plane后仍沿用旧曲率/代价。数据项含固定解析支撑的顶点距离、法向残差、观测与解析主曲率差；长度/距离/面积按中位边长和正面积归一化。非负边代价使用曲率跳跃和主方向置信度，未实现高阶转角项。
+`optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=.35, g1_length_weight=.5, g1_angle_degrees=10., max_passes=2, *, max_model_passes=3)` 在现有边图上逐对相邻标签做窄带二元min-cut。标签优化后重拟合支持，默认最多3个模型轮次；本轮没有接受移动即停止。每个模型轮次内最多2遍标签优化。以24040为例，第一轮按旧Cylinder计算归属，换标签后重新拟合得到Plane。重拟合只更新模型，第二轮才按Plane重算接缝归属。数据项含固定解析支撑的顶点距离、法向残差、观测与解析主曲率差；长度/距离/面积按中位边长和正面积归一化。非负边代价使用曲率跳跃和主方向置信度，未实现高阶转角项。
 
 对 Plane/Cylinder/Sphere/Cone/Torus 两侧解析模型，在当前 seam 的 mesh-edge 中点计算预测法向；使用绝对点积兼容法向朝向差异，法向夹角90分位不超过 `g1_angle_degrees` 时认证为 G1。SplineExtrusion 不参与该认证。普通 seam 保持 `length_weight=.35`；G1 pair 仅在当前两个标签的二元 band 内使用 `max(length_weight, g1_length_weight)=.5`，与第三个固定 patch 的边仍用普通权重。该约束完全由拟合几何决定，生产实现不读取 ABC GT。
 
-观测曲率由排除35°尖折的两环法向变化估计；原始曲率、网格邻接/边长/保护集及归一化只在一次公开优化调用内缓存，各模型轮次复制原始曲率后重新做支持相关校准。本轮批量构造切向基并复用35°余弦常量，保留原逐面标量范数、矩阵布局、邻域顺序、lstsq(rcond=1e-6)和eigh，24082快照的曲率/方向/置信度/可靠性四数组逐项相等。2026-10-21补充平面支持校准：对允许域内已有Plane，从最接近拟合方向的原面法向取种子；要求方向差小（点积≥1−1e−4）且种子到拟合平面距离≤0.1h。以种子平面检查所有允许面：三顶点距面≤1e−6h、法向点积绝对值≥1−1e−8。当前Plane中至少3个面、且面积超过其允许面集一半支持该平面时，将所有符合条件的允许面曲率置零、方向置信度置零、标记可靠。h为中位内部边长。这纠正跨接缝估计把曲面曲率泄漏到平面的偏差，也允许错分给曲面的平面三角形返回；不只依据当前标签置零，不将整个曲面压成平面。校准只改变曲率证据，既有接受后的复拟合负责更新模型参数。
+观测曲率由排除35°尖折的两环法向变化估计；原始曲率、网格邻接/边长/保护集及归一化只在一次公开优化调用内缓存，各模型轮次复制原始曲率后重新做支持相关校准。已提交的性能改动批量构造切向基并复用35°余弦常量，保留原逐面标量范数、矩阵布局、邻域顺序、lstsq(rcond=1e-6)和eigh，24082快照的曲率/方向/置信度/可靠性四数组逐项相等。2026-10-21补充平面支持校准：对允许域内已有Plane，从最接近拟合方向的原面法向取种子；要求方向差小（点积≥1−1e−4）且种子到拟合平面距离≤0.1h。以种子平面检查所有允许面：三顶点距面≤1e−6h、法向点积绝对值≥1−1e−8。当前Plane中至少3个面、且面积超过其允许面集一半支持该平面时，将所有符合条件的允许面曲率置零、方向置信度置零、标记可靠。h为中位内部边长。这纠正跨接缝估计把曲面曲率泄漏到平面的偏差，也允许错分给曲面的平面三角形返回；不只依据当前标签置零，不将整个曲面压成平面。校准只改变曲率证据，既有接受后的复拟合负责更新模型参数。
 
 保护非VSA面、非流形邻面、窄带外核心、非空锚点、域内三标签交汇及域内锐边。物理开放边不移动，但相邻允许标签可纠正；VSA端点可沿固定外部端盖移动，受保护锐边的“是否分区边界”状态不变。两个VSA标签加固定端盖不按内部三标签交汇冻结。
 
@@ -227,13 +227,17 @@ _prepare_part中的HoleFilling提示、调用和补面追加仍注释。统一�
 
 ## 10. 与 CSG 的接口现状和目标
 
-共面跨构造实例的面片仍未解决。构造实例、最终CAD body与曲面支撑是不同概念；“无凹线且逐面拟合完成”不能推出整个残余块属于cube/cylinder/cone/torus/sphere/自由曲线extrusion之一。两个不同方向的拉伸体可组成无凹线的凸体，同时共享外部平面面片而整体不是单次拉伸。将残余块视为单一重建primitive前需整实体认证；局部面片细分、实体归属及该认证目前仅分析，未实现。
+共面面片可以跨构造实例。凹线切割与逐面拟合完成后，残余块仍可能不属于 cube、cylinder、cone、torus、sphere 或自由曲线 extrusion 中的任何一类。
 
-当前 CSG `prepare_patch_graph` 消费按面 RGB 标记的 PLY，按唯一 RGB 分组并重新拟合，产生 results 列表和普通 dict 图；segmentation 的 NetworkX 图不能直接传入。`write_ply_file` 当前通过 trimesh 默认处理构造网格，不能保证保持全部原面/顶点索引。
+反例取 `b₁ = {−1 ≤ x ≤ 0, 0 ≤ y ≤ 1, 0 ≤ z ≤ 1 − x²}` 与 `b₂ = {0 ≤ x ≤ 1, 0 ≤ z ≤ 1, 0 ≤ y ≤ 1 − x²}`。它们分别沿 y、z 拉伸，在 x=0 的单位正方形处相接。令 x₊=max(x,0)、x₋=max(−x,0)，其并集满足 `0 ≤ y,z ≤ 1, z+x₋² ≤ 1, y+x₊² ≤ 1`。这些凸约束表明并集没有凹线，z=0 上的连续底面跨两个实例。
+
+若并集可沿同一方向拉伸，该方向必须与所有非平面侧面的法向垂直。两块抛物柱面的法向分别与 (2x,0,1) 和 (2x,1,0) 平行，各自要求拉伸方向平行于 y、z，因而没有共同的非零方向。这些抛物柱面开区域也不属于其余五类的标准曲面。已按方程绘制合并、拆分和底面图，PNG 为本机产物，不随 Git 同步。 [本机渲染图](C:/Users/ruan/.codex/visualizations/2026/11/04/01a1a52c-dee2-7891-bc46-9220e27cde94/orthogonal_extrusions_counterexample.png)。
+
+下一步先确定一致性相对于原构造历史还是所选重建实例。单实体候选需要用整个封闭块的边界与占据检验共同参数。无法通过单实体检验时，可用多个候选的平面覆盖范围提出局部细分，再验证各子片归属及布尔结果。整实体认证和跨实例细分仍未接入 Seg 或 CSG。
 
 ### 10.1 合并 objects 与分离保存 PLY / SEG
 
-Notebook 最终展示/导出单元使用 `INPUT_MESH.stem` 生成 `example_results/abc/{model_name}/`。配置中保留 `WRITE_PLY=False` / `WRITE_PROXY_CLUSTER=False`，但当前Notebook没有引用二者的实际写出分支；`WRITE_FINAL_RESULT=False` 才直接控制最终两个文件保存。本轮保留用户配置，诊断脚本不执行Notebook保存分支。结果展示独立于保存开关。
+Notebook 最终展示/导出单元使用 `INPUT_MESH.stem` 生成 `example_results/abc/{model_name}/`。配置中保留 `WRITE_PLY=False` / `WRITE_PROXY_CLUSTER=False`，但当前Notebook没有引用二者的实际写出分支；`WRITE_FINAL_RESULT=False` 才直接控制最终两个文件保存。交接保留用户配置，先前诊断脚本未执行Notebook保存分支。结果展示独立于保存开关。
 
 - `merge_segmented_objects(objects) -> (v, f, face_seg_ids)`：仅合并，不写文件。按 objects 顺序拼接顶点/面，面索引增加累计顶点偏移，不焊接重合顶点、不删面、不重排面。`patch` 支持列表或字典，按列表顺序或字典插入顺序遍历非空 patch，分配连续全局 ID `0..K-1`；不同 object 的相同局部 patch_id 仍分配不同 ID。空 patch 不占编号。缺失/重复面归属、非整数及越界索引报错；不静默修复分区。
 - `write_seg_ply(v, f, face_seg_ids, ply_path)`：独立保存 `seg.ply`，通过 `trimesh.Trimesh(..., process=False)` 保留面顺序。第 i 个分块使用公用 `colors[i]`，RGB 按 `(colors[face_seg_ids] * 255).astype(uint8)` 写入面属性。当前调色板有 500 色；ID 超出颜色表时明确报错，不循环复用颜色。
@@ -281,9 +285,9 @@ Notebook分开控制VISUALIZE_VSA/PARTS/CUTS/SELECTION、VERBOSE及三个写出�
 
 已复用共享边/顶点索引、dirty与失败拟合缓存、子网格索引映射、批量边检测/圆柱分类，并减少深拷贝和静默显示开销。2026-10-22 新增稀疏 `split()`、VSA 邻接/矩阵/误差批量化及活动链冷导入清理。surface/joint继续复用求交与三角化；互补双环没有重复完整求交。当前 14,182 顶点、28,360 面样例的读取约 `0.129s`、pre-split 约 `0.048s`；优化依赖具体输入与阶段，不保证完整 Notebook、全部可达代码或所有 ABC 模型同比提速。
 
-本轮优化保留求交深度/根精度/顺序，固定三角形循环索引代替递归np.roll，复用Brent根求解中的边方向；样条投影保留256采样、KDTree、bounded搜索和原精度，只减少sum包装、批量叉积及无符号残差不需要的符号计算。已有样条轮廓LRU（4条）、精确局部点投影LRU（32768项）、参数内容失效及求交原三角形边缓存继续保留。
+已提交的性能改动保留求交深度/根精度/顺序，固定三角形循环索引代替递归np.roll，复用Brent根求解中的边方向；样条投影保留256采样、KDTree、bounded搜索和原精度，只减少sum包装、批量叉积及无符号残差不需要的符号计算。已有样条轮廓LRU（4条）、精确局部点投影LRU（32768项）、参数内容失效及求交原三角形边缓存继续保留。
 
-同设置24082回放（输入选择1、seed13、83°/0.95/0.97、auto、VSA50/50、单线程、关闭全部图/写出）单组对照如下，均为本轮运行，非用户含GUI日志的直接复现：
+同设置24082回放（输入选择1、seed13、83°/0.95/0.97、auto、VSA50/50、单线程、关闭全部图/写出）此前性能迭代的单组对照如下：
 
 | 阶段 | 优化前/s | 优化后/s |
 |---|---:|---:|
@@ -292,26 +296,22 @@ Notebook分开控制VISUALIZE_VSA/PARTS/CUTS/SELECTION、VERBOSE及三个写出�
 | fit.SplineExtrusion | 10.6149 | 8.6485 |
 | boundary.curvature | 7.5379 | 3.7291 |
 | boundary.optimize（含curvature） | 11.8439 | 8.0973 |
-| vsa（实现本轮未改，时间有波动） | 7.7587 | 8.1436 |
+| vsa（该次性能迭代未改实现） | 7.7587 | 8.1436 |
 
 compute减少约14.9%；阶段互有嵌套，不能累加。前后均输出2905v/5342f/5patch及16835v/33210f/10patch；求交顶点/有序图/分段/边界归属、最终v/f/标签、边界模型/统计及两组样条参数/残差/法向逐项完全相同。单组CPU墙钟不能保证其他模型或完整Notebook同比提速。
 
 ## 12. 环境与验证边界
 
-当前设备为Windows，仓库为 `C:/Users/ruan/Desktop/segmentation_reconstruct`。本轮使用 `D:/anaconda/envs/py39/python.exe`（Python3.9.21）运行回放和pytest，OpenMesh/NumPy/SciPy/libigl等已在这些路径实际导入；既有安装元数据为pytest8.3.4、NumPy2.0.2、SciPy1.13.1、libigl2.5.1、OpenMesh1.2.1、trimesh4.6.2、meshplot0.3.3、NetworkX3.2.1，未重查或安装依赖。Seg Notebook标签为py39/3.9.21，CSG为base/3.12.3，标签不证明实际内核。测试使用 `-B -m pytest -p no:cacheprovider`，BLAS/OpenMP线程为1，绘图缓存置于本轮临时目录；无Ruff运行。
+当前设备为Windows，仓库为 `C:/Users/ruan/Desktop/segmentation_reconstruct`。此前性能迭代使用 `D:/anaconda/envs/py39/python.exe`（Python3.9.21）运行回放和pytest，OpenMesh/NumPy/SciPy/libigl等已在这些路径实际导入；既有安装元数据为pytest8.3.4、NumPy2.0.2、SciPy1.13.1、libigl2.5.1、OpenMesh1.2.1、trimesh4.6.2、meshplot0.3.3、NetworkX3.2.1，未重查或安装依赖。Seg Notebook标签为py39/3.9.21，CSG为base/3.12.3，标签不证明实际内核。测试使用 `-B -m pytest -p no:cacheprovider`，BLAS/OpenMP线程为1，绘图缓存置于验证临时目录；无Ruff运行。
 
 验证优先使用同模型分割阶段快照，比较面积、绕向、共享边连通性、patch完整覆盖与拓扑。边界径向误差指顶点相对圆的残差；有限弦段与解析圆之间仍有离散误差，不能把顶点误差当整条折线的Hausdorff上界。最新实验不含完整Notebook/GUI、补洞/STEP或ABC批量质量验收。
 
-## 13. 当前验证与交接边界
+## 13. 验证与交接边界
 
-本轮实际运行：
+- 本次交接只静态核对工作树、相关实现、Notebook 配置及已保存输出。未运行 pytest、模型回放、Notebook/GUI、导出或完整 CSG。
+- 当前 Seg Notebook 已保存 24082 输出，显示 2 个子物体、VSA 1 次，主分割阶段 compute/input/wall 为 46.8268/2.6438/49.4706 秒。代码版本未随输出记录，这组结果保留为已有记录。
+- 此前性能迭代实跑 `201 passed, 1 warning in 34.59s`，包含 24040 锯齿及拓扑回归和 CSG 样条单项。24082 固定种子与设置的性能对照见第11节，最终网格与标签、求交图及模型快照逐项相同。此次交接未重跑这组验证。
+- 更早的 24082 局部 VSA 对照使用 13,902 面、50 轮。区域生长 99→50 次，15.52→7.78 秒。逐轮种子、标签、代理、误差及随机状态逐项相同。它与第11节的整链性能对照属于不同迭代。
+- 待专项验收：其他模型及人工选择、ABC 批量、补洞/封口/体积、STEP 和 Seg→CSG 回读。多圆柱分组、G1 网络归并和孔启发式仍需几何与语义验证。跨实体共面归属仍是分析方案。
 
-- 直接相关已有回归 `201 passed, 1 warning in 34.59s`：tests/test_spline_fitting.py、test_surface_cut.py、test_joint_cut.py、test_boundary_optimization.py、test_analytic_priority.py、test_segmentation_merge.py、test_segmentation_controls.py、test_primitive_fitting.py，及 `csg/test/test_csg_reconstruction.py::test_free_curve_spline_extrusion_candidate_parameters`。仅有第三方traitlets弃用警告；未新增测试或扩展参数组合。
-- 包含真实24040（seed13、83°/0.95/0.97、选择0,0;1）的锯齿回归：两条Plane/Cylinder接缝转角95分位<0.001°、最大直线偏差<1e-6·bbox，v/f、patch ID/数量、固定面和拓扑保护；支持由Cylinder变为Plane后继续标签优化。
-- 24082优化前后受控完整回放各一次，及同输入曲率四数组、两组样条快照的距离/法向逐项相等；有符号残差和曲率在抽样点与保存的旧实现逐项相等。性能及输出规模见11节。
-
-较早对话已完成、但本轮未独立重跑的验证：移除Continue cutting后的109项；SEG-TIME/VSA门控相关134项（跨两次调用）；VSA单轮生长复用的86项及13902面/50轮快照对照（99→50次生长、逐轮种子/标签/误差/RNG相等）；上一轮缓存优化的201项与54.75→49.01秒单组回放。更早Linux/不同参数的227/40/38等数字仅为历史记录，不计为本轮结果，也不沿用旧交互序列。
-
-未运行/未验收：全仓测试、独立SEG-TIME专项、真实Notebook/GUI、正式写出、ABC批量、其他模型完整序列、补洞/封口/STEP/体积组合、Seg→CSG回读及完整CSG重建。多圆柱分区分支、锯齿网络归并的真实样条语义/孔保护及新增孔启发式仍缺专项验收。共面跨实体一致性尚未实现，不能用高拟合率或无凹线宣称已完成。
-
-本轮阶段快照/脚本/日志位于本机临时目录 `C:/Users/ruan/AppData/Local/Temp/seg-speed-ZeRXi9`；此前seg-cache/seg-vsa-reuse/seg-jagged等快照保留，不属于Git同步内容。收尾清理113个有对应源码的.pyc及4个.DS_Store（仅工作树，暂存区未改），新增.gitignore仅排除这些缓存及pytest/ruff缓存；源码、Notebook、数据、结果、快照均保留。DeFillet目录/README在当前HEAD不存在，未重建。未提交/推送。
+快照、渲染产物与清理范围统一记录在 `PROJECT_CONTEXT.md`。

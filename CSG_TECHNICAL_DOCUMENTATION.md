@@ -2,7 +2,7 @@
 
 > 本文档描述当前 CSG 重建部分的完整技术流程：从分割后的三角网格（segmented PLY）出发，到生成 OpenSCAD 或 STEP 文件的算法与技术。
 > 依据当前代码核实整理（`csg/graph_construct.py`、`primitive_fitting/fitting.py`、`primitive_fitting/geometry_primitive.py`、`csg/csg_core/`、`csg/csg_reconstruction.py`、`csg_process.ipynb`）。
-> 2026-11-07 交接：当前基线 `HEAD=ce11806`，本轮未改CSG候选/布尔/导出代码；共享样条残差做等价性能优化，相关CSG单项与Seg/共享拟合共201项通过。第10节等整模/STEP结果均为历史验证，本轮未重新运行完整CSG、STEP或模型导出。当前Notebook没有启用有效PLY。segmentation主链与接口缺口见根目录Seg技术文档及改进计划。
+> 2026-11-09 交接：基线 `HEAD=d116a48`。共享样条残差性能改动沿用此前验证。候选、布尔和导出代码无本次改动。第10节整模与 STEP 记录均为历史验证。本次静态核对了输入配置和共面归属限制。
 
 ---
 
@@ -680,7 +680,7 @@ export_csg(csg_ir, "example_results/model.step")  # 或 model.scad
 
 Notebook 第 4 节为独立文件导出单元（`export`）。配置单元将 `output_path` 解析为绝对路径并显示；相对目录 `example_results` 基于内核当前工作目录，从仓库根目录启动时即为仓库的 `example_results/`。导出关闭时仍显示完整目标路径和关闭提示，且不会创建目录或写文件；开启时两种格式均调用同一个 `export_csg`，成功后显示实际文件路径和字节数。已有 `csg_ir` 时，修改开关或格式后重跑配置与导出单元即可；更换输入模型后须重新执行预处理和重建。
 
-2026-11-04 静态核实：配置单元所有PLY候选均被注释，`ply_path=Path()`实际指向内核当前目录，尚不是可交给 `prepare_patch_graph` 的网格文件。运行前须先启用一个有效分割PLY；本次保留用户配置，不替选模型。`min_patch_faces=1`、torus/voxel验证/patch图开启，`print_patches=False`、`export_model=False`、`output_format="openscad"`、`output_options={}`。收尾时Notebook内核元数据已由外部保存为base/Python3.12.3，本次保留且未实际执行；本轮读取了Notebook配置及内核元数据。
+当前配置单元所有 PLY 候选均被注释，`ply_path=Path()` 指向当前目录。运行前须启用有效的分割 PLY。`min_patch_faces=1`，torus、voxel 验证和 patch 图开启，`print_patches=False`、`export_model=False`、`output_format="openscad"`、`output_options={}`。Notebook 内核元数据为 base/Python 3.12.3。
 
 历史记录（2026-10-13，当时配置）：保留输入 `00023435_.../gt.ply`、`visualize_patches=True`、`output_format="step"` 和 `export_model=False`。本轮以该模型实际执行 Notebook 配置、预处理、重建及导出代码（验证进程中关闭可视化，仅在内存临时启用导出），生成 `example_results/00023435_385b221a0d58490b84f3edee_trimesh_000.step`（73464 字节）及同名 SCAD（675 字节），STEP 回读为有效单实体；另核实 False 分支不创建或修改输出。Notebook 六个代码单元语法及 nbformat 结构验证通过，保存的开关仍为 False。未重跑全部模型回归；此前四模型验证与 `00140710` 已知限制见第 10.4 节。
 
@@ -723,7 +723,7 @@ PrimitiveCandidate(
 
 ## 13. 已知限制
 
-1. **分割依赖与实体归属**：当前按RGB整片建segment，candidate.patch_ids和coverage以整patch为单位；共面面片跨多个构造实例时，端盖整片的范围/半径约束及竞争归属会导致漏认，不能仅添加两个候选就获得部分面片解释。原始构造实例不等于最终CAD body；凹线切割/VSA完成不保证残余块属于六类单实体。实例假设下的平面局部细分、三角形掩码与整实体认证仅讨论，未实现。
+1. **共面面片的实体归属**：按 RGB 提取整块 patch。候选用 `patch_ids` 关联面片，评分按关联 patch 的总面积计算。圆柱/圆锥端盖须整片通过轴向与径向约束，多个候选同时请求同一个端盖 patch 时，该请求不会被接收。一个共面 patch 的不同子区无法分别提供端盖证据或计分。后续可用候选的有界端盖覆盖细分平面片，并以子片或三角形掩码记录归属，再检查布尔边界与占据。该方案及整实体认证尚未实现。几何反例见根目录 Seg 技术文档第10节。
 2. **凹轮廓**：EXTRUSION 轮廓用凸包恢复，不支持凹多边形、带孔轮廓、多连通轮廓（spline extrusion 部分缓解了该问题）。
 3. **一般仿射变换**：primitive 支持尺寸与旋转，但无统一的非均匀 scale/shear 变换优化。
 4. **小曲面欠约束**：曲面 patch 很小或法向分布不足时，轴/中心/半径可能欠约束。
@@ -747,7 +747,7 @@ PrimitiveCandidate(
 
 `00024792_...` 含 66 个 patch：最近完整验证预处理 4.62 秒、候选生成 5.51 秒、布尔搜索 1.99 秒（重建共 12.12 秒）、IR 验证 1.06 秒；详见 10.6 的同范围分段数据。逐 patch 的 cone 拟合及多组 curved candidate 的非线性最小二乘仍是主要计算量；在无 GPU 的 CPU 环境下，大量窄小曲面 patch 会放大此成本。这个样例选择 55 个 primitive，`patch_coverage=1.0` 但 `search_score≈−0.228`，说明覆盖率优先的 beam search 可以用许多局部 primitive 拼满面片，却无法保证简洁的 CAD 结构。高体素 IoU 也不能单独证明拓扑和参数关系正确。
 
-此前出现的 `00025611` 环面候选、`00023582` extrusion 选择、`00140553` 第四盒体和 `00025183` 覆盖率断言，已在前轮修复或明确指标语义；当前不再列为待失败回归。独立基元顶点API圆锥率0.984615未达0.99是2026-10-13的历史失败，较早阶段已修复；本轮共享拟合相关测试包含在201项通过中，不继续列为当前已知失败。此前Python3.12缺OpenMesh也属于旧环境，本机Windows py39已实际用于Seg几何/共享拟合及CSG样条单项，完整CSG环境/导出链本轮未验收。一般失败还可能来自分割面跨 primitive、凹形轮廓被凸包填平、过渡面被错误归类，以及仅按 patch coverage 搜索而未优化几何一致性。
+此前出现的 `00025611` 环面候选、`00023582` extrusion 选择、`00140553` 第四盒体和 `00025183` 覆盖率断言，已在前轮修复或明确指标语义；当前不再列为待失败回归。独立基元顶点API圆锥率0.984615未达0.99是2026-10-13的历史失败，较早阶段已修复；此前性能迭代的共享拟合相关测试包含在201项通过中，不继续列为当前已知失败。此前Python3.12缺OpenMesh也属于旧环境，本机Windows py39已实际用于Seg几何/共享拟合及CSG样条单项，完整CSG环境和导出链未在该次性能迭代或本次交接中验收。一般失败还可能来自分割面跨 primitive、凹形轮廓被凸包填平、过渡面被错误归类，以及仅按 patch coverage 搜索而未优化几何一致性。
 
 ### 14.3 圆角、倒角与薄壁修复的实测结果
 
@@ -767,6 +767,6 @@ PrimitiveCandidate(
 
 ## 15. 相邻代码与共享样条影响
 
-Seg主链位于cutting/patch_graph/patch_segment等目录，CSG不直接调用这些切割类；共享 `primitive_fitting/`。当前共享样条使用内容签名的轮廓LRU（4条）和精确局部点投影LRU（32768项），参数原地修改可使缓存失效。本轮批量计算法向叉积、跳过无符号残差的符号计算、减少标量sum包装，保留投影采样/搜索/精度及公共返回结构；两组真实快照距离/法向逐项相等，有符号残差/曲率抽样也与旧实现相等。
+Seg主链位于cutting/patch_graph/patch_segment等目录，CSG不直接调用这些切割类；共享 `primitive_fitting/`。当前共享样条使用内容签名的轮廓LRU（4条）和精确局部点投影LRU（32768项），参数原地修改可使缓存失效。已提交的性能改动批量计算法向叉积、跳过无符号残差的符号计算、减少标量sum包装，保留投影采样/搜索/精度及公共返回结构；两组真实快照距离/法向逐项相等，有符号残差/曲率抽样也与旧实现相等。
 
-本轮 `test_free_curve_spline_extrusion_candidate_parameters` 已通过（包含在201项），未重新跑CSG整模、布尔体素、STEP或外部格式回读；不将Seg的VSA/阈值/孔/G1规则应用于CSG。DeFillet目录及README在当前HEAD不存在，本轮未恢复。
+此前性能迭代的 `test_free_curve_spline_extrusion_candidate_parameters` 已通过，计入201项回归。本次交接未运行测试、CSG整模、布尔体素、STEP或外部格式回读。当前工作树无 DeFillet 目录及既有 README。
