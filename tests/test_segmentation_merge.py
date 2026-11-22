@@ -212,6 +212,48 @@ def test_small_first_queue_and_unchanged_failure_cache():
     consistent(pm)
 
 
+def test_opt_in_small_concave_closure_is_detected_without_erasing_cut_line():
+    from pathlib import Path
+
+    from patch_segment.core import pre_split
+    from utils.mesh_utils import read_triangle_mesh
+
+    mesh_path = (Path(__file__).resolve().parents[1] / 'example_data' / 'selected' /
+                 '00024082_de448e53313b4faa9dff2245_trimesh_049.obj')
+    v, f = read_triangle_mesh(mesh_path)
+    patches, _, _ = pre_split(
+        v, f, use_vsa=False, verbose=False,
+        feature_angle_degrees=83, primitive_fit_threshold=.95,
+    )
+    pm = PatchMesh(v, f, patches)
+    bt = BorderType(pm, visualize=False, verbose=False, fit_threshold=.95)
+    bt.get_patch_type(); bt.get_all_borders()
+
+    graph = pm.graph
+    stats = bt.small_concave_patch_candidates(.03)
+
+    assert stats['candidates'][0]['source'] == 3
+    assert stats['candidates'][0]['target'] == 6
+    assert stats['candidates'][0]['fallback_targets'][0] == 4
+    assert stats['candidates'][0]['area_ratio'] == pytest.approx(.029990984911109048)
+    assert pm.graph is graph and 3 in pm.graph
+    assert pm.graph.edges[3, 6]['border_type'] == 1
+    consistent(pm)
+
+
+def test_fragment_label_suppression_runs_after_cut_partition_only():
+    from cutting.hierarchical import _suppress_fragment_labels
+
+    part = dict(f=np.zeros((6, 3), dtype=int), patch={2: [0, 1], 7: [2, 3, 4, 5]})
+    stats = _suppress_fragment_labels(
+        part, np.arange(10, 16),
+        (dict(source_faces=np.array([10, 11]),
+              target_faces=[np.array([99]), np.array([12, 13, 14, 15])]),),
+    )
+    assert stats == dict(candidates=1, applied=1, moved_faces=2)
+    assert part['patch'] == {7: [0, 1, 2, 3, 4, 5]}
+
+
 def test_crease_guard_retains_box_faces_and_nonadjacent_patches():
     mesh = trimesh.creation.box()
     patches, _, _ = core.pre_split(np.asarray(mesh.vertices), np.asarray(mesh.faces), verbose=False)

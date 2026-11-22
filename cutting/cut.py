@@ -1766,17 +1766,27 @@ class CylinderTracingCut:
 
 class ConcaveCurveCut:
     def __init__(self, patch_mesh, *, visualize=True, verbose=True,
-                 visualize_selection=True, input_fn=None, try_special_cases=True):
+                 visualize_selection=True, input_fn=None, try_special_cases=True,
+                 surface_cut_backend='mesh', parametric_fallback=True):
         self.patch_mesh = patch_mesh
         self.visualize = visualize
         self.verbose = verbose
         self.visualize_selection = visualize_selection
         self.input_fn = input if input_fn is None else input_fn
         self.try_special_cases = try_special_cases
+        if surface_cut_backend not in {'mesh', 'parametric'}:
+            raise ValueError("surface_cut_backend must be 'mesh' or 'parametric'")
+        self.surface_cut_backend = surface_cut_backend
+        self.parametric_fallback = bool(parametric_fallback)
 
     @timed('cut.special_cases')
     def _try_special_cases(self):
         """Dispatch supported open-guide cases before asking for a line."""
+        if self.surface_cut_backend == 'parametric':
+            self.special_case_stats = {
+                'joint': {'skipped': 'experimental parametric backend supports one guide'}
+            }
+            return False, []
         from cutting.joint import JointSurfaceCut
         self.special_case_stats = {}
         for name, factory in (('joint', JointSurfaceCut),):
@@ -1973,7 +1983,14 @@ class ConcaveCurveCut:
     
         # Open guides share one curve-graph search for every fitted support.
         if select_line_v_from != select_line_v_to:
-            cutter = SurfaceTracingCut(self.patch_mesh, verbose=self.verbose)
+            if self.surface_cut_backend == 'parametric':
+                from cutting.parametric_surface import ParametricSurfaceCut
+                cutter = ParametricSurfaceCut(
+                    self.patch_mesh, verbose=self.verbose,
+                    allow_fallback=self.parametric_fallback,
+                )
+            else:
+                cutter = SurfaceTracingCut(self.patch_mesh, verbose=self.verbose)
             objs = cutter.cut_from_to(
                 [(select_line_v_from, select_line_v_to, select_line)],
                 select_type, select_param, reference_p_id=select_patch_id,

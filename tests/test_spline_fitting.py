@@ -139,3 +139,28 @@ def test_spline_cache_reuses_exact_points_and_invalidates_changed_parameters(mon
                                       _profile=tuple(spline.prepare_spline_profile(params)))
     for actual, value in zip(moved, direct):
         np.testing.assert_array_equal(actual, value)
+
+
+def test_vectorized_spline_projection_matches_scalar_solver():
+    from primitive_fitting import spline_extrusion as spline
+
+    angle = np.linspace(0., 2*np.pi, 180, endpoint=False)
+    profile = np.c_[np.cos(angle)*(1+.15*np.cos(3*angle)), .7*np.sin(angle)]
+    params = spline.extrusion_parameters(
+        spline._fit_periodic_bspline(profile), np.zeros(3), np.array([0., 0., 1.]),
+        np.eye(3)[:, :2], np.array([0., 2.]),
+    )
+    prepared = spline.prepare_spline_profile(params)
+    points = profile + np.c_[.015*np.sin(7*angle), .01*np.cos(5*angle)]
+    nearest = prepared[5].query(points)[1]
+    _, batch_positions, batch_distances, batch_tangents = spline._project_spline_points(
+        prepared, points, nearest
+    )
+    scalar = [spline._project_spline_point(prepared, point, index)
+              for point, index in zip(points, nearest)]
+    np.testing.assert_allclose(batch_positions, [item[1] for item in scalar], atol=2e-7)
+    np.testing.assert_allclose(batch_distances, [item[2] for item in scalar], atol=2e-7)
+    scalar_tangents = np.asarray([item[3] for item in scalar])
+    alignment = abs(np.einsum('ij,ij->i', batch_tangents, scalar_tangents))
+    alignment /= np.linalg.norm(batch_tangents, axis=1)*np.linalg.norm(scalar_tangents, axis=1)
+    assert np.min(alignment) > 1-1e-10

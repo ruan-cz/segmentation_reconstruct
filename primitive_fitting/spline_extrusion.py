@@ -281,6 +281,55 @@ def _project_spline_point(profile, point, index):
     return u, position, distance, first
 
 
+def _project_spline_points(profile, points, indices, iterations=24):
+    """Vectorized local closest points from dense-sample brackets."""
+    tck, lo, hi, periodic, grid, _, step = profile
+    points = np.asarray(points, dtype=float).reshape(-1, 2)
+    indices = np.asarray(indices, dtype=int).reshape(-1)
+    left = grid[indices]-2*step
+    right = grid[indices]+2*step
+    if not periodic:
+        left = np.maximum(left, lo)
+        right = np.minimum(right, hi)
+
+    def evaluate(parameters, derivative=0):
+        parameters = np.asarray(parameters)
+        if periodic:
+            parameters = lo+(parameters-lo) % (hi-lo)
+        return np.asarray(scipy.interpolate.splev(parameters, tck, der=derivative)).T
+
+    ratio = (np.sqrt(5.)-1.)/2.
+    first = right-ratio*(right-left)
+    second = left+ratio*(right-left)
+    first_error = np.sum((evaluate(first)-points)**2, axis=1)
+    second_error = np.sum((evaluate(second)-points)**2, axis=1)
+    for _ in range(iterations):
+        choose_first = first_error <= second_error
+        old_first, old_second = first, second
+        old_first_error, old_second_error = first_error, second_error
+        right = np.where(choose_first, old_second, right)
+        left = np.where(choose_first, left, old_first)
+        first = np.where(choose_first, right-ratio*(right-left), old_second)
+        second = np.where(choose_first, old_first, left+ratio*(right-left))
+        first_error = np.where(
+            choose_first,
+            np.sum((evaluate(first)-points)**2, axis=1),
+            old_second_error,
+        )
+        second_error = np.where(
+            choose_first,
+            old_first_error,
+            np.sum((evaluate(second)-points)**2, axis=1),
+        )
+    parameters = np.where(first_error <= second_error, first, second)
+    positions = evaluate(parameters)
+    tangents = evaluate(parameters, 1)
+    distances = np.linalg.norm(positions-points, axis=1)
+    if periodic:
+        parameters = lo+(parameters-lo) % (hi-lo)
+    return parameters, positions, distances, tangents
+
+
 @lru_cache(maxsize=32768)
 def _cached_spline_projection(signature, dtype, point_bytes, index):
     point = np.frombuffer(point_bytes, dtype=dtype)
@@ -294,34 +343,40 @@ def surface_residuals(params, points, with_curvature=False, signed=False, _profi
     profile = prepare_spline_profile(params) if _profile is None else _profile
     tck, lo, hi, periodic, grid, tree, step = profile
     nearest = tree.query(local)[1]
-    distances, tangents, positions, curvatures = [], [], [], []
     tiny = np.finfo(float).tiny
-    for point, index in zip(local, nearest):
-        if isinstance(profile, _PreparedSplineProfile):
-            u, position, distance, first = _cached_spline_projection(
-                profile.signature, point.dtype.str, point.tobytes(), int(index))
-        else:
-            # Honor caller-supplied legacy profile tuples as before.
-            u, position, distance, first = _project_spline_point(profile, point, index)
-        tangents.append(params['basis'] @ first)
-        distances.append(distance)
-        if signed:
-            positions.append(position)
-        if with_curvature:
-            parameter = lo+(u-lo) % (hi-lo) if periodic else u
-            second = np.asarray(scipy.interpolate.splev(parameter, tck, der=2))
-            curvatures.append(abs(first[0]*second[1]-first[1]*second[0]) /
-                              max(np.linalg.norm(first)**3, tiny))
-    normals = np.cross(np.asarray(tangents).reshape(-1, 3), params['axis'])
-    for normal in normals:
-        normal /= max(np.linalg.norm(normal), tiny)
-    distances = np.asarray(distances)
+    if len(local) >= 64:
+        parameters, positions, distances, profile_tangents = _project_spline_points(
+            profile, local, nearest
+        )
+    else:
+        projected = []
+        for point, index in zip(local, nearest):
+            if isinstance(profile, _PreparedSplineProfile):
+                projected.append(_cached_spline_projection(
+                    profile.signature, point.dtype.str, point.tobytes(), int(index)))
+            else:
+                # Honor caller-supplied legacy profile tuples as before.
+                projected.append(_project_spline_point(profile, point, index))
+        parameters = np.asarray([item[0] for item in projected])
+        positions = np.asarray([item[1] for item in projected]).reshape(-1, 2)
+        distances = np.asarray([item[2] for item in projected])
+        profile_tangents = np.asarray([item[3] for item in projected]).reshape(-1, 2)
+    tangents = profile_tangents @ params['basis'].T
+    normals = np.cross(tangents, params['axis'])
+    lengths = np.linalg.norm(normals, axis=1)
+    np.divide(normals, np.maximum(lengths[:, None], tiny), out=normals)
+    curvatures = None
+    if with_curvature:
+        second = np.asarray(scipy.interpolate.splev(parameters, tck, der=2)).T
+        numerators = abs(profile_tangents[:, 0]*second[:, 1]
+                         - profile_tangents[:, 1]*second[:, 0])
+        curvatures = numerators/np.maximum(np.linalg.norm(profile_tangents, axis=1)**3, tiny)
     if signed:
         for i, (point, position, normal) in enumerate(zip(local, positions, normals)):
             sign = np.sign((point-position) @ (params['basis'].T @ normal))
             distances[i] *= sign if sign else 1.
     result = (distances, normals)
-    return (*result, np.asarray(curvatures)) if with_curvature else result
+    return (*result, curvatures) if with_curvature else result
 
 def fit_spline_surface(vertices, faces, axis):
     """Recover a complete extrusion surface from one connected side patch."""

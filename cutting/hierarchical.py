@@ -14,7 +14,9 @@ def mesh_segment(v, f, patch2f=None, init_patch_file=None, init_region_file=None
                  visualize_vsa=None, vsa_max_proxies=50, vsa_max_iters=50,
                  cut_mode='auto', timing_stats=None, pre_split_angle_degrees=82.5,
                  primitive_fit_threshold=.9,
-                 terminal_fit_threshold=TERMINAL_FIT_THRESHOLD):
+                 terminal_fit_threshold=TERMINAL_FIT_THRESHOLD,
+                 max_fragment_area_ratio=0., surface_cut_backend='mesh',
+                 parametric_fallback=True):
     """Cut each part while concave patch borders remain and a cut can succeed.
 
     Candidate selection is separate from automatic plots. ``input_fn`` may
@@ -23,6 +25,12 @@ def mesh_segment(v, f, patch2f=None, init_patch_file=None, init_region_file=None
     VSA and its postprocessing only refine Others patches in parts with no
     concave borders. Failed cuts retain the part without terminal refinement.
     The default open-guide entry tries special cases before manual tracing.
+    ``max_fragment_area_ratio`` identifies a small root closure whose only
+    concave seam is also its longest interface. It remains intact while cuts
+    are planned and is merged into the target label only in terminal outputs.
+    ``surface_cut_backend='parametric'`` enables the experimental signed-field
+    mesh-edge route; ``parametric_fallback`` retains the exact kernel as a
+    topology-safe fallback.
     """
     log = print if verbose else lambda *args, **kwargs: None
     if vsa_max_proxies < 1 or vsa_max_iters < 1:
@@ -35,14 +43,21 @@ def mesh_segment(v, f, patch2f=None, init_patch_file=None, init_region_file=None
         raise ValueError('primitive_fit_threshold must lie between 0 and 1')
     if not 0 < terminal_fit_threshold < 1:
         raise ValueError('terminal_fit_threshold must lie between 0 and 1')
+    if not 0 <= max_fragment_area_ratio < 1:
+        raise ValueError('max_fragment_area_ratio must lie in [0, 1)')
+    if surface_cut_backend not in {'mesh', 'parametric'}:
+        raise ValueError("surface_cut_backend must be 'mesh' or 'parametric'")
     visualize_vsa = visualize if visualize_vsa is None else visualize_vsa
     read_input = input if input_fn is None else input_fn
     controls = dict(visualize=visualize, verbose=verbose,
-                    visualize_selection=visualize_selection, input_fn=read_input)
+                    visualize_selection=visualize_selection, input_fn=read_input,
+                    surface_cut_backend=surface_cut_backend,
+                    parametric_fallback=parametric_fallback)
     objects = []
 
     @timed('part.finish')
-    def finish_part(part, border_type, hole_context, *, allow_refinement=False):
+    def finish_part(part, border_type, hole_context, source_faces, suppressions,
+                    *, allow_refinement=False):
         # A failed cut with concavity is not a terminal surface-recognition case.
         if allow_refinement and any(
             node.get('type') == 'Others'
@@ -66,19 +81,41 @@ def mesh_segment(v, f, patch2f=None, init_patch_file=None, init_region_file=None
                     part['patch'] = border_type.patch_mesh.patch2f
                     log(f"Boundary regularization: {boundary_stats}")
         annotate_holes(border_type.patch_mesh, source_context=hole_context)
+        suppression_stats = _suppress_fragment_labels(part, source_faces, suppressions)
+        if suppression_stats['moved_faces']:
+            log(f"Fragment suppression: {suppression_stats}")
         objects.append(part)
 
     # Explicit depth-first worklist avoids imposing Python's recursion limit.
-    pending = [(v, f, patch2f, init_patch_file, init_region_file, 'original', None)]
+    pending = [(v, f, patch2f, init_patch_file, init_region_file, 'original', None,
+                np.arange(len(f), dtype=int), ())]
     while pending:
-        v, f, patch2f, init_patch_file, init_region_file, hole_context, hole_provenance = pending.pop()
+        (v, f, patch2f, init_patch_file, init_region_file, hole_context,
+         hole_provenance, source_faces, suppressions) = pending.pop()
 
         part, border_type = _prepare_part(
             v, f, patch2f, init_patch_file, init_region_file, controls, log,
-            pre_split_angle_degrees, primitive_fit_threshold
+            pre_split_angle_degrees, primitive_fit_threshold,
         )
         if hole_provenance is not None:
             border_type.patch_mesh._hole_provenance = hole_provenance
+        if hole_context == 'original' and max_fragment_area_ratio:
+            fragment_stats = border_type.small_concave_patch_candidates(
+                max_fragment_area_ratio
+            )
+            root_mesh = border_type.patch_mesh
+            suppressions = tuple(
+                dict(
+                    source_faces=np.asarray(source_faces)[root_mesh.graph.nodes[item['source']]['f']],
+                    target_faces=[
+                        np.asarray(source_faces)[root_mesh.graph.nodes[target]['f']]
+                        for target in (item['target'], *item['fallback_targets'])
+                    ],
+                )
+                for item in fragment_stats['candidates']
+            )
+            if suppressions:
+                log(f"Fragment candidates: {fragment_stats}")
         concave_edges = [
             (first, second)
             for first, second, edge in border_type.patch_mesh.graph.edges(data=True)
@@ -86,7 +123,8 @@ def mesh_segment(v, f, patch2f=None, init_patch_file=None, init_region_file=None
         ]
         if not concave_edges:
             log("No concave edges; finished cutting this part.")
-            finish_part(part, border_type, hole_context, allow_refinement=True)
+            finish_part(part, border_type, hole_context, source_faces, suppressions,
+                        allow_refinement=True)
             continue
 
         # Certify on the complete original solid before either cutting method.
@@ -119,7 +157,7 @@ def mesh_segment(v, f, patch2f=None, init_patch_file=None, init_region_file=None
                 curve_cut, children = False, []
         if not circle_cut and not curve_cut:
             log("Cutting failed with concave edges remaining; preserving this part.")
-            finish_part(part, border_type, hole_context)
+            finish_part(part, border_type, hole_context, source_faces, suppressions)
             continue
 
         if not children:
@@ -129,11 +167,14 @@ def mesh_segment(v, f, patch2f=None, init_patch_file=None, init_region_file=None
             child['hole_provenance'] = propagate_hole_provenance(
                 border_type.patch_mesh, child
             )
+            local_sources = np.asarray(child.get('source_faces', np.arange(len(child['f']))),
+                                       dtype=int)
+            child['root_source_faces'] = np.asarray(source_faces)[local_sources]
         ordered = children if circle_cut else reversed(children)
         # Each cut part starts again from geometric feature regions, rather
         # than inheriting a previous VSA partition.
         pending.extend((child["v"], child["f"], None, None, None, 'cut_part',
-                        child.get('hole_provenance'))
+                        child.get('hole_provenance'), child['root_source_faces'], suppressions)
                        for child in ordered)
     return split_objects(objects)
 
@@ -173,3 +214,43 @@ def _prepare_part(v, f, patch2f, init_patch_file, init_region_file, controls, lo
     if patch2f is None:
         patch2f = []
     return {"v": v, "f": f, "patch": patch2f}, border_type
+
+
+def _suppress_fragment_labels(part, source_faces, suppressions):
+    """Merge selected source-derived faces only after geometric cutting ends."""
+    stats = dict(candidates=len(suppressions), applied=0, moved_faces=0)
+    if not suppressions:
+        return stats
+    entries = (part['patch'].items() if hasattr(part['patch'], 'items')
+               else enumerate(part['patch']))
+    owners = np.full(len(part['f']), -1, dtype=int)
+    for patch, faces in entries:
+        owners[np.asarray(faces, dtype=int)] = int(patch)
+    if np.any(owners < 0):
+        raise ValueError('Every terminal face must have a patch owner')
+    source_faces = np.asarray(source_faces, dtype=int)
+    for suppression in suppressions:
+        fragment = np.isin(source_faces, suppression['source_faces'])
+        if not fragment.any():
+            continue
+        target = None
+        for target_faces in suppression['target_faces']:
+            candidate = np.isin(source_faces, target_faces)
+            if candidate.any():
+                target = candidate
+                break
+        if target is None:
+            continue
+        target_labels, counts = np.unique(owners[target], return_counts=True)
+        target_label = int(target_labels[np.argmax(counts)])
+        moved = fragment & (owners != target_label)
+        if not moved.any():
+            continue
+        owners[moved] = target_label
+        stats['applied'] += 1
+        stats['moved_faces'] += int(moved.sum())
+    part['patch'] = {
+        int(patch): np.flatnonzero(owners == patch).tolist()
+        for patch in np.unique(owners)
+    }
+    return stats

@@ -200,7 +200,8 @@ def test_part_controls_and_input_callback_are_forwarded(closed_cut, monkeypatch,
     np.testing.assert_allclose([part["v"].mean() for part in parts],
                                [20, 10] if closed_cut else [10, 20])
     assert all(c == dict(visualize=False, verbose=False, visualize_selection=False,
-                         input_fn=answer) for c in seen)
+                         input_fn=answer, surface_cut_backend='mesh',
+                         parametric_fallback=True) for c in seen)
     assert not plots and capsys.readouterr().out == ""
 
 

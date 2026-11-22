@@ -159,12 +159,17 @@ class BorderType:
                 - connectivity of mesh
     '''
     def __init__(self, patch_mesh, *, visualize=True, verbose=True,
-                 visualize_selection=True, input_fn=None, fit_threshold=.9):
+                 visualize_selection=True, input_fn=None, fit_threshold=.9,
+                 surface_cut_backend='mesh', parametric_fallback=True):
         self.patch_mesh = patch_mesh
         self.visualize = visualize
         self.verbose = verbose
         self.visualize_selection = visualize_selection
         self.input_fn = input_fn
+        if surface_cut_backend not in {'mesh', 'parametric'}:
+            raise ValueError("surface_cut_backend must be 'mesh' or 'parametric'")
+        self.surface_cut_backend = surface_cut_backend
+        self.parametric_fallback = bool(parametric_fallback)
         if not 0 < fit_threshold < 1:
             raise ValueError('fit_threshold must lie between 0 and 1')
         self.fit_threshold = fit_threshold
@@ -1122,6 +1127,51 @@ class BorderType:
             self.show_patch()
         return G
 
+    def small_concave_patch_candidates(self, max_area_ratio):
+        """Find opt-in small closures without changing the cutting graph."""
+        if not 0 <= max_area_ratio < 1:
+            raise ValueError('max_area_ratio must lie in [0, 1)')
+        stats = dict(considered=0, candidates=[])
+        if max_area_ratio == 0:
+            return stats
+        mesh, graph = self.patch_mesh, self.patch_mesh.graph
+        total_area = float(mesh.f_area.sum())
+        if total_area <= 0:
+            return stats
+        candidates = sorted(
+            graph,
+            key=lambda patch: (float(mesh.f_area[graph.nodes[patch]['f']].sum()), patch),
+        )
+        for patch in candidates:
+            if patch not in graph:
+                continue
+            faces = graph.nodes[patch]['f']
+            area = float(mesh.f_area[faces].sum())
+            if area / total_area > max_area_ratio:
+                continue
+            stats['considered'] += 1
+            interfaces = []
+            for neighbor in graph.neighbors(patch):
+                edge = graph.edges[patch, neighbor]
+                length = sum(
+                    np.linalg.norm(mesh.v[first] - mesh.v[second])
+                    for first, second in edge.get('mesh_edges', ())
+                )
+                interfaces.append((float(length), int(neighbor), edge.get('border_type')))
+            concave = [item for item in interfaces if item[2] == 1]
+            if len(concave) != 1:
+                continue
+            seam_length, target, _ = concave[0]
+            if (not interfaces or seam_length < max(item[0] for item in interfaces)
+                    or float(mesh.f_area[graph.nodes[target]['f']].sum()) <= area):
+                continue
+            fallbacks = [neighbor for _, neighbor, _ in
+                         sorted(interfaces, reverse=True) if neighbor != target]
+            stats['candidates'].append(dict(source=int(patch), target=int(target),
+                                             fallback_targets=fallbacks,
+                                             area_ratio=area / total_area))
+        return stats
+
     def _interface_edges(self, first, second):
         edge = self.patch_mesh.graph.edges[first, second]
         if 'mesh_edges' not in edge:
@@ -1147,5 +1197,7 @@ class BorderType:
             self.patch_mesh, visualize=self.visualize, verbose=self.verbose,
             visualize_selection=self.visualize_selection, input_fn=self.input_fn,
             try_special_cases=try_special_cases,
+            surface_cut_backend=self.surface_cut_backend,
+            parametric_fallback=self.parametric_fallback,
         )
         return concave_curve_cut.aggrete_all_borders()
