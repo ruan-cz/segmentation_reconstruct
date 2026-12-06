@@ -1,0 +1,162 @@
+{
+  "cohort_size": 1000,
+  "reference_scoreable": 999,
+  "baseline": {
+    "status": {
+      "ok": 873,
+      "timeout": 122,
+      "failed": 5
+    },
+    "scoreable_outputs": 872,
+    "nonempty_on_grid": 870,
+    "mean_iou": 0.7331982293072591,
+    "median_iou": 0.9313746614134449,
+    "mean_boundary": 0.8060528598686358,
+    "mean_iou_failed_as_zero": 0.6399888448007299,
+    "mean_boundary_failed_as_zero": 0.7011610963221665,
+    "iou_below_0_5": 232,
+    "iou_and_boundary_at_least_0_95": 394
+  },
+  "combined": {
+    "status": {
+      "ok": 884,
+      "timeout": 112,
+      "failed": 4
+    },
+    "scoreable_outputs": 883,
+    "nonempty_on_grid": 883,
+    "mean_iou": 0.8290144186508289,
+    "median_iou": 0.980849358974359,
+    "mean_boundary": 0.8813031444855082,
+    "mean_iou_failed_as_zero": 0.7327524841528351,
+    "mean_boundary_failed_as_zero": 0.7763230902374846,
+    "iou_below_0_5": 135,
+    "iou_and_boundary_at_least_0_95": 512
+  },
+  "paired_original_scoreable": {
+    "count": 872,
+    "mean_iou_before": 0.7331982293072591,
+    "mean_iou_after": 0.829506325078897
+  },
+  "baseline_timeout_stage": {
+    "csg": 33,
+    "segmentation": 73,
+    "unclassified_hard_timeout": 16
+  },
+  "intermediate_budget_reserve_trial": {
+    "cases": 141,
+    "status": {
+      "timeout": 119,
+      "ok": 18,
+      "failed": 4
+    },
+    "original_completion_not_reproduced": [
+      "00006925_5434c72be4b04a159d9063e9_052",
+      "00003213_7bec57689ee04fb4aecca452_018",
+      "00008107_e8e13b789a2d4b20805d944d_003",
+      "00004446_50a5c011c1d44d7ca5c90fbf_000"
+    ]
+  },
+  "final_validation": {
+    "cases": 24,
+    "status": {
+      "ok": 19,
+      "failed": 4,
+      "timeout": 1
+    },
+    "additional_segmentation_reconstructions": [
+      "00000302_39b08d62a677414f86fdae52_000",
+      "00005599_64f8481ba1f246f8a9ba51ad_000",
+      "00008255_e9b6c4027505446c9fa5cb24_001"
+    ],
+    "invalid_cones_retested": [
+      "00003872_29a72d867dcb4b8ca6aa51eb_000",
+      "00000812_36e6258346004cabb4c091b2_000"
+    ],
+    "original_completion_not_reproduced": []
+  },
+  "separate_source_profile_recovery": {
+    "cases": 127,
+    "additional_completed": [
+      "00006887_5434c72be4b04a159d9063e9_014",
+      "00003073_a7d9266fc0a542148831dbb5_002",
+      "00004514_3c257db02f65455d94c5ebe9_000",
+      "00003205_7bec57689ee04fb4aecca452_010",
+      "00009556_1571c6ef7ea44ad09511a0bc_008",
+      "00008104_e8e13b789a2d4b20805d944d_000",
+      "00004515_3c257db02f65455d94c5ebe9_001",
+      "00008111_e8e13b789a2d4b20805d944d_007"
+    ]
+  },
+  "original_tree_refinements": 309,
+  "reuse_status": {
+    "ok": 866,
+    "timeout": 7
+  },
+  "refinement_decreases": {
+    "voxel_iou": {
+      "count": 0,
+      "above_one_percentage_point": []
+    },
+    "boundary_accuracy": {
+      "count": 1,
+      "above_one_percentage_point": [
+        [
+          "00004950_d6f9da33017048c683ac514f_014",
+          -0.01857282502443791
+        ]
+      ]
+    }
+  },
+  "direct_source_diagnostic_original_failures": {
+    "00006887_5434c72be4b04a159d9063e9_014": {
+      "iou": 0.9952725933202358,
+      "boundary": 1.0
+    },
+    "00003073_a7d9266fc0a542148831dbb5_002": {
+      "iou": 1.0,
+      "boundary": 1.0
+    },
+    "00004514_3c257db02f65455d94c5ebe9_000": {
+      "iou": 0.9736787421209393,
+      "boundary": 0.9726295210166178
+    },
+    "00003205_7bec57689ee04fb4aecca452_010": {
+      "iou": 1.0,
+      "boundary": 1.0
+    },
+    "00009556_1571c6ef7ea44ad09511a0bc_008": {
+      "iou": 0.9922803577992892,
+      "boundary": 0.9938587512794268
+    },
+    "00008104_e8e13b789a2d4b20805d944d_000": {
+      "iou": 0.9979779411764705,
+      "boundary": 0.998997995991984
+    },
+    "00004515_3c257db02f65455d94c5ebe9_001": {
+      "iou": 0.999653667659486,
+      "boundary": 1.0
+    },
+    "00008111_e8e13b789a2d4b20805d944d_007": {
+      "iou": 1.0,
+      "boundary": 0.999000999000999
+    }
+  },
+  "provenance": {
+    "head": "64cc88c191a96c9acd8e3c425f1049cd94a73691",
+    "includes_uncommitted_sources": true,
+    "manifest_sha256": "41df423c1c64d88d54e74fcc316fba3542d9906479adabb937ecaa754904eaa4",
+    "python_packages": {
+      "numpy": "2.0.2",
+      "scipy": "1.13.1",
+      "trimesh": "4.12.2",
+      "rtree": "1.0.1",
+      "python": "3.9.23"
+    },
+    "baseline_worker_count": 48,
+    "final_targeted_worker_count": 28,
+    "reconstruction_time_budget_seconds": 120,
+    "full_cohort_reconstruction_after_all_changes": false,
+    "raw_artifacts": "/tmp/abc-ours-20261206.9SvvOB"
+  }
+}

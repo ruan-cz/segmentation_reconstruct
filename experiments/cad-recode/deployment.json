@@ -1,0 +1,59 @@
+{
+  "method": "cad-recode",
+  "deployment_status": "test_complete",
+  "project": "/pub/data/ruancz/cad-recode",
+  "source_commit": "03e3262119b38939feaa44b8368ad8db99243d47",
+  "environment": "/pub/data/ruancz/.notebook-baselines-20261130/cad-python",
+  "runtime": "PyTorch 2.5.1+cu121 on NVIDIA V100",
+  "checkpoint": "filapro/cad-recode-v1.5",
+  "checkpoint_revision": "765e8cc315a1a77bd8c69ccd0b403bad20ce35e8",
+  "checkpoint_file": "/pub/data/ruancz/cad-recode/checkpoints/v1.5/model.safetensors",
+  "checkpoint_bytes": 3087786824,
+  "checkpoint_sha256": "6fe6acab9baf5ce03cc529750ea0adba14d0e25df642d8642993952061a05d6c",
+  "case_manifest": "/home/ruancz/project/segmentation_reconstruct/experiments/point2cyl/test/manifest.json",
+  "cases": 32,
+  "status_counts": {
+    "ok": 31,
+    "failed": 1
+  },
+  "generated_programs": 32,
+  "meshes": 31,
+  "watertight": 26,
+  "median_success_seconds": 6.657050114823505,
+  "parameters": {
+    "point_count": 256,
+    "random_seed": 0,
+    "precision": "float16",
+    "attention": "sdpa",
+    "max_new_tokens": 768,
+    "sampling": "greedy"
+  },
+  "path": "/home/ruancz/project/segmentation_reconstruct/experiments/cad-recode/test",
+  "results_csv": "/home/ruancz/project/segmentation_reconstruct/experiments/cad-recode/results.csv",
+  "failures": [
+    {
+      "id": "00023576",
+      "status": "failed",
+      "error": "StdFail_NotDone: GC_MakeArcOfCircle::Value() - no result"
+    }
+  ],
+  "previous_attempt": {
+    "method": "cad-recode",
+    "source": "/pub/data/ruancz/cad-recode",
+    "deployment_status": "weights_incomplete",
+    "checkpoint": "filapro/cad-recode-v1.5",
+    "checkpoint_revision": "765e8cc315a1a77bd8c69ccd0b403bad20ce35e8",
+    "expected_checkpoint_bytes": 3087786824,
+    "partial_checkpoint_bytes": {
+      "model.safetensors": 50337646
+    },
+    "samples": 32,
+    "attempted": 0,
+    "meshes": 0,
+    "reason": "Official weights download timed out or returned a truncated archive. Full-size and checksum checks did not pass.",
+    "environment": "V100; no GPU inference completed for this method.",
+    "deployment_log": "/pub/data/ruancz/.notebook-baselines-20261130/cad-recode-weights.log",
+    "adapter": "/home/ruancz/project/segmentation_reconstruct/experiments/notebook_baselines/cad_programs.py"
+  },
+  "batch_log": "/pub/data/ruancz/.notebook-baselines-20261130/resume-20261130/recode-batch.log"
+}

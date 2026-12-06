@@ -7,10 +7,14 @@ guide is a simple closed cycle that separates the refined face adjacency.
 from utils.seg_timing import timed
 
 from collections import defaultdict
+from copy import deepcopy
+from dataclasses import dataclass
 
 import networkx as nx
 import numpy as np
 from scipy.optimize import brentq
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 
 from primitive_fitting.parameters import named_parameters, parameters_valid
 from primitive_fitting.spline_extrusion import surface_residuals, prepare_spline_profile
@@ -50,78 +54,162 @@ class ReferenceSurface:
             raise SurfaceCutError('invalid_surface', 'Incomplete spline reference') from error
 
     def values(self, points):
-        x = np.asarray(points, dtype=float).reshape(-1, 3)
+        return self._evaluator()(np.asarray(points, dtype=float).reshape(-1, 3))
+
+    def _evaluator(self):
+        """Freeze field constants for one intersection search."""
         p, kind = self.params, self.kind
         if kind == 'Plane':
-            normal = p['normal']
-            key = (normal.dtype.str, normal.shape, normal.tobytes())
-            if getattr(self, '_normal_key', None) != key:
-                self._normal_length = np.linalg.norm(normal)
-                self._normal_key = key
-            return (x @ p['normal']+p['offset'])/self._normal_length
+            normal, offset = p['normal'], p['offset']
+            length = np.linalg.norm(normal)
+            return lambda x: (x @ normal + offset) / length
         if kind == 'Sphere':
-            return np.linalg.norm(x-p['center'], axis=1)-p['radius']
+            center, radius = p['center'], p['radius']
+            return lambda x: np.linalg.norm(x-center, axis=1) - radius
         if kind == 'SplineExtrusion':
-            return surface_residuals(p, x, signed=True, _profile=self.profile)[0]
+            return lambda x: surface_residuals(p, x, signed=True, _profile=self.profile)[0]
         origin = p['apex'] if kind == 'Cone' else p.get('axis_point', p.get('center'))
-        q = x-origin
-        direction = p['axis']
-        key = (direction.dtype.str, direction.shape, direction.tobytes())
-        if getattr(self, '_axis_key', None) != key:
-            self._unit_axis = direction/np.linalg.norm(direction)
-            self._axis_key = key
-        axis = self._unit_axis
-        z = q @ axis
-        rho = np.linalg.norm(q-z[:, None]*axis, axis=1)
+        axis = p['axis'] / np.linalg.norm(p['axis'])
+
+        def coordinates(x):
+            q = x - origin
+            z = q @ axis
+            return np.linalg.norm(q-z[:, None]*axis, axis=1), z
+
         if kind == 'Cylinder':
-            return rho-p['radius']
+            radius = p['radius']
+            return lambda x: coordinates(x)[0] - radius
         if kind == 'Cone':
-            angle = np.asarray(p['half_angle'])
-            key = (angle.dtype.str, angle.tobytes())
-            if getattr(self, '_angle_key', None) != key:
-                self._cos_angle = np.cos(p['half_angle'])
-                self._sin_angle = np.sin(p['half_angle'])
-                self._angle_key = key
-            return rho*self._cos_angle-z*self._sin_angle
-        return np.hypot(rho-p['major_radius'], z)-p['minor_radius']
+            cosine, sine = np.cos(p['half_angle']), np.sin(p['half_angle'])
+
+            def cone(x):
+                rho, z = coordinates(x)
+                return rho*cosine - z*sine
+
+            return cone
+        major, minor = p['major_radius'], p['minor_radius']
+
+        def torus(x):
+            rho, z = coordinates(x)
+            return np.hypot(rho-major, z) - minor
+
+        return torus
+
+    def excludes_zero(self, triangles, tolerance):
+        """Conservatively exclude a zero using interval bounds on analytic fields."""
+        p, kind = self.params, self.kind
+        origin = p['apex'] if kind == 'Cone' else p.get('axis_point', p.get('center'))
+        local = np.asarray(triangles, dtype=float) - origin
+        if kind == 'Sphere':
+            radial = local
+        else:
+            axis = p['axis'] / np.linalg.norm(p['axis'])
+            axial = local @ axis
+            radial = local - axial[:, :, None] * axis
+        center = radial.mean(axis=1)
+        norm = np.linalg.norm(center, axis=1)
+        direction = np.divide(center, norm[:, None], out=np.zeros_like(center), where=norm[:, None] > 0)
+        tangent = np.einsum('ijk,ik->ij', radial, direction)
+        if kind == 'Cone':
+            lower = np.min(np.cos(p['half_angle'])*tangent - np.sin(p['half_angle'])*axial, axis=1)
+            threshold = tolerance
+        elif kind == 'Torus':
+            radial_lower = np.maximum(0., tangent.min(axis=1))
+            radial_upper = np.linalg.norm(radial, axis=2).max(axis=1)
+            axial_lower, axial_upper = axial.min(axis=1), axial.max(axis=1)
+            radial_gap = np.maximum(0., np.maximum(radial_lower-p['major_radius'], p['major_radius']-radial_upper))
+            axial_gap = np.maximum(0., np.maximum(axial_lower, -axial_upper))
+            lower = np.hypot(radial_gap, axial_gap)
+            threshold = p['minor_radius'] + tolerance
+            # The whole (rho, z) rectangle must fit inside the tube to
+            # exclude interior cells. Vertex signs alone miss the inner rim.
+            radial_max = np.maximum(abs(radial_lower-p['major_radius']), abs(radial_upper-p['major_radius']))
+            axial_max = np.maximum(abs(axial_lower), abs(axial_upper))
+            upper = np.hypot(radial_max, axial_max)
+        else:
+            lower = tangent.min(axis=1)
+            threshold = p['radius'] + tolerance
+        roundoff = 64*np.finfo(float).eps * (np.max(abs(local), axis=(1, 2)) + abs(threshold))
+        exterior = lower > threshold + roundoff
+        if kind == 'Torus':
+            return exterior | (upper < p['minor_radius'] - tolerance - roundoff)
+        return exterior
+
+
+class _FacePartition:
+    """Immutable adjacency reused for all path trials on one triangulation."""
+
+    def __init__(self, faces):
+        self.size = len(faces)
+        edges = np.sort(faces[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2), axis=1)
+        order = np.lexsort((edges[:, 1], edges[:, 0]))
+        ordered = edges[order]
+        shared = np.all(ordered[:-1] == ordered[1:], axis=1)
+        if np.any(shared[:-1] & shared[1:]):
+            raise SurfaceCutError('non_manifold_result', 'An edge has more than two incident faces')
+        shared = np.flatnonzero(shared)
+        self.edge_ids = {tuple(edge): i for i, edge in enumerate(ordered[shared])}
+        self.first = order[shared] // 3
+        self.second = order[shared + 1] // 3
+
+    def separate(self, cuts, required_cuts):
+        required = [self.edge_ids[edge] for edge in required_cuts if edge in self.edge_ids]
+        cut = [self.edge_ids[edge] for edge in cuts if edge in self.edge_ids]
+        if not required or not cut:
+            return None
+        active = np.ones(len(self.first), dtype=bool)
+        active[cut] = False
+        left, right = self.first[active], self.second[active]
+        graph = coo_matrix((np.ones(len(left), dtype=np.uint8), (left, right)),
+                           shape=(self.size, self.size)).tocsr()
+        count, labels = connected_components(graph, directed=False)
+        if (count < 2 or np.any(labels[self.first[required]] == labels[self.second[required]])
+                or not np.any(labels[self.first[cut]] != labels[self.second[cut]])):
+            return None
+        order = np.argsort(labels, kind='stable')
+        groups = np.split(order, np.cumsum(np.bincount(labels, minlength=count))[:-1])
+        return sorted(groups, key=lambda ids: ids[0])
 
 
 @timed('cut.separate')
-def split_face_components(vertices, faces, source_faces, pm, cuts, required_cuts=()):
+def split_face_components(vertices, faces, source_faces, pm, cuts, required_cuts=(), *, partition=None):
     """Shared topology partition: cut edges, retain source patch ownership."""
-    edge_faces = defaultdict(list)
-    for fid, face in enumerate(faces):
-        for a, b in zip(face, (face[1], face[2], face[0])):
-            edge_faces[tuple(sorted((int(a), int(b))))].append(fid)
-    graph = nx.Graph()
-    graph.add_nodes_from(range(len(faces)))
-    for edge, owners in edge_faces.items():
-        if len(owners) > 2:
-            raise SurfaceCutError('non_manifold_result', 'An edge has more than two incident faces')
-        if len(owners) == 2 and edge not in cuts:
-            graph.add_edge(*owners)
-    components = list(nx.connected_components(graph))
-    if len(components) < 2:
+    faces = np.asarray(faces, dtype=int)
+    if partition is None:
+        partition = _FacePartition(faces)
+    components = partition.separate(cuts, required_cuts)
+    if components is None:
         return None
-    membership = {fid: i for i, group in enumerate(components) for fid in group}
-    required = [edge_faces[edge] for edge in required_cuts if len(edge_faces[edge]) == 2]
-    if not required or any(membership[a] == membership[b] for a, b in required):
-        return None
-    if not any(len(owners) == 2 and membership[owners[0]] != membership[owners[1]]
-               for edge, owners in edge_faces.items() if edge in cuts):
-        return None
+    source_faces = np.asarray(source_faces, dtype=int)
     objects = []
-    for group in components:
-        ids = np.asarray(sorted(group), dtype=int)
+    for ids in components:
         selected = faces[ids]
         used, inverse = np.unique(selected, return_inverse=True)
         patches = defaultdict(list)
-        for local, fid in enumerate(ids):
-            patches[int(pm.f2patch[source_faces[fid]])].append(local)
+        sources = source_faces[ids]
+        for local, patch in enumerate(pm.f2patch[sources]):
+            patches[int(patch)].append(local)
         objects.append(dict(v=vertices[used].copy(), f=inverse.reshape(-1, 3),
                             patch=list(patches.values()),
-                            source_faces=np.asarray(source_faces)[ids].copy()))
+                            source_faces=sources.copy()))
     return objects
+
+
+@dataclass
+class _PreparedIntersection:
+    vertices: list
+    graph: nx.Graph
+    segments: dict
+    boundary: dict
+    stats: dict
+    refined: tuple = None
+    partition: _FacePartition = None
+
+    def triangulate(self, cutter):
+        if self.refined is None:
+            self.refined = cutter._triangulate(self.vertices, self.segments, self.boundary)
+            self.partition = _FacePartition(self.refined[0])
+        return self.refined
 
 
 class SurfaceTracingCut:
@@ -145,8 +233,34 @@ class SurfaceTracingCut:
         self.max_depth, self.max_paths = max_depth, max_paths
         self.stats = {}
 
+    @staticmethod
+    def _intersection_key(surface, reference_p_ids):
+        if surface.kind == 'SplineExtrusion':
+            return None
+        if surface.kind == 'PlaneEnvelope':
+            parameters = surface.normals.tobytes(), surface.offsets.tobytes()
+        else:
+            parameters = (np.asarray(surface.params, dtype=float).tobytes(),)
+        return surface.kind, tuple(reference_p_ids), parameters
+
+    def _prepare_intersection(self, surface, reference_p_ids, cache):
+        key = self._intersection_key(surface, reference_p_ids) if cache is not None else None
+        prepared = cache.get(key) if key is not None else None
+        reused = prepared is not None
+        if prepared is None:
+            vertices, graph, segments, boundary = self._intersection_graph(surface, reference_p_ids)
+            prepared = _PreparedIntersection(vertices, graph, segments, boundary, dict(self.stats))
+            if key is not None:
+                if len(cache) >= 4:
+                    del cache[next(iter(cache))]
+                cache[key] = prepared
+        self.stats = dict(prepared.stats)
+        self.stats['intersection_reused'] = reused
+        return prepared, deepcopy(prepared.graph) if key is not None else prepared.graph
+
     @timed('cut.surface')
-    def cut_from_to(self, operations, surface_type, parameters, reference_p_id=None, viz=False):
+    def cut_from_to(self, operations, surface_type, parameters, reference_p_id=None, viz=False,
+                    *, intersection_cache=None):
         if len(operations) != 1:
             raise SurfaceCutError('invalid_guide', 'One nonclosed guide is required per cut')
         start, end, guide = operations[0]
@@ -155,20 +269,20 @@ class SurfaceTracingCut:
             raise SurfaceCutError('invalid_guide', 'Guide must be a simple open mesh-edge chain')
         pm, tol = self.pm, self.tolerance
         source_owners = pm._edge_faces
-        source_edges = set(source_owners)
         guide_edges = [tuple(sorted((a, b))) for a, b in zip(guide, guide[1:])]
-        if any(edge not in source_edges for edge in guide_edges):
+        if any(edge not in source_owners for edge in guide_edges):
             raise SurfaceCutError('invalid_guide', 'Guide contains a non-mesh edge')
         surface = ReferenceSurface(surface_type, parameters)
         if np.any(abs(surface.values(pm.v[[start, end]])) > tol):
             raise SurfaceCutError('endpoints_off_surface', 'Both endpoints must lie on the reference surface')
-        vertices, graph, segments, boundary_points = self._intersection_graph(
-            surface, () if reference_p_id is None else (reference_p_id,))
+        prepared, graph = self._prepare_intersection(
+            surface, () if reference_p_id is None else (reference_p_id,), intersection_cache)
+        vertices, boundary_points = prepared.vertices, prepared.boundary
         original_v = np.asarray(pm.v)
         expanded = [guide[0]]
         for a, b in zip(guide, guide[1:]):
             d = original_v[b]-original_v[a]
-            points = sorted(boundary_points[tuple(sorted((a, b)))],
+            points = sorted(boundary_points.get(tuple(sorted((a, b))), ()),
                             key=lambda i: np.dot(vertices[i]-original_v[a], d))
             expanded.extend([*points, b])
         blocked = set(expanded[1:-1])
@@ -178,7 +292,7 @@ class SurfaceTracingCut:
         if start not in graph or end not in graph or not nx.has_path(graph, start, end):
             raise SurfaceCutError('no_return_path', 'No return path closes this guide at the current resolution')
         # All surface segments are inserted once, reused across alternative paths.
-        new_faces, source_faces = self._triangulate(vertices, segments, boundary_points)
+        new_faces, source_faces = prepared.triangulate(self)
         vertices = np.asarray(vertices)
         guide_cut = {tuple(sorted(edge)) for edge in zip(expanded, expanded[1:])}
         paths = nx.shortest_simple_paths(graph, start, end, weight='weight')
@@ -192,7 +306,8 @@ class SurfaceTracingCut:
             if not nx.is_connected(cycle) or any(degree != 2 for _, degree in cycle.degree):
                 continue
             cuts = guide_cut | {tuple(sorted(edge)) for edge in zip(path, path[1:])}
-            objects = split_face_components(vertices, new_faces, source_faces, pm, cuts, guide_cut)
+            objects = split_face_components(vertices, new_faces, source_faces, pm, cuts, guide_cut,
+                                            partition=prepared.partition)
             if objects is not None:
                 if reference_p_id is not None:
                     reference_faces = set(map(int, pm.patch2f[reference_p_id]))
@@ -228,6 +343,9 @@ class SurfaceTracingCut:
         original_f = np.asarray(pm.f)
         triangles = original_v[original_f]
         triangle_edges = {}
+        analytic_bounds = surface_type in {'Cylinder', 'Sphere', 'Cone', 'Torus', 'PlaneEnvelope'}
+        convex_inside = surface_type in {'Sphere', 'Cylinder', 'Cone', 'PlaneEnvelope'}
+        evaluate = surface._evaluator() if isinstance(surface, ReferenceSurface) else surface.values
         # Shared original-edge roots avoid cracks between adjacent faces.
         def register(point, fid):
             face = original_f[fid]
@@ -259,19 +377,22 @@ class SurfaceTracingCut:
 
         cyclic = np.array([1, 2, 0])
         field_cache, root_cache = {}, {}
+
+        def point_value(point):
+            key = tuple(point)
+            if key not in field_cache:
+                self.stats['field_evaluations'] += 1
+                field_cache[key] = evaluate(point[None])[0]
+            return field_cache[key]
+
         def field(points):
-            points = np.asarray(points)
             if points.shape == (1, 3):
-                key = tuple(points[0])
-                if key not in field_cache:
-                    self.stats['field_evaluations'] += 1
-                    field_cache[key] = surface.values(np.asarray([key]))[0]
-                return np.array([field_cache[key]])
+                return np.array([point_value(points[0])])
             keys = [tuple(point) for point in points]
             missing = list(dict.fromkeys(key for key in keys if key not in field_cache))
             if missing:
                 self.stats['field_evaluations'] += len(missing)
-                field_cache.update(zip(missing, surface.values(np.asarray(missing))))
+                field_cache.update(zip(missing, evaluate(np.asarray(missing))))
             return np.array([field_cache[key] for key in keys])
 
         def add_segment(a, b, fid, limited=False):
@@ -282,9 +403,14 @@ class SurfaceTracingCut:
                 graph.add_edge(*edge, weight=float(np.linalg.norm(vertices[first]-vertices[second])), limited=limited)
 
         def trace(tri, values, fid, depth):
-            diameter = max(np.linalg.norm(tri[(i+1)%3]-tri[i]) for i in range(3))
-            if (np.all(values > tol) or np.all(values < -tol)) and min(abs(values)) > diameter+tol:
+            strictly_inside = np.all(values < -tol)
+            if strictly_inside and convex_inside:
                 return
+            if strictly_inside or np.all(values > tol):
+                diameter = np.linalg.norm(tri[cyclic]-tri, axis=1).max()
+                distance = min(abs(values)) if surface_type == 'SplineExtrusion' else max(abs(values))
+                if distance > diameter+tol:
+                    return
             mids = (tri+tri[cyclic])/2
             center = tri.mean(axis=0)
             probes = field(np.vstack([mids, center]))
@@ -304,12 +430,12 @@ class SurfaceTracingCut:
                         a, b = tri[i], tri[j]
                         direction = b-a
                         t = brentq(
-                            lambda t, a=a, direction=direction: field((a+t*direction)[None])[0],
+                            lambda t, a=a, direction=direction: point_value(a+t*direction),
                             0., 1., xtol=1e-13,
                         )
                         root_cache[key] = a+t*direction
                     root = root_cache[key]
-                    if abs(field(root[None])[0]) <= 2*tol:
+                    if abs(point_value(root)) <= 2*tol:
                         roots.append(root)
             unique = []
             for point in roots:
@@ -319,8 +445,8 @@ class SurfaceTracingCut:
             # vertices are all inside cannot hide an interior intersection
             # loop; only zero-valued boundary contacts remain. This avoids
             # recursively sampling the interior of fitted cylinders/spheres.
-            if surface_type in {'Sphere', 'Cylinder', 'Cone', 'PlaneEnvelope'} and np.all(values <= tol):
-                if len(unique) == 2 and abs(field(((unique[0]+unique[1])/2)[None])[0]) <= self.curve_tolerance:
+            if convex_inside and np.all(values <= tol):
+                if len(unique) == 2 and abs(point_value((unique[0]+unique[1])/2)) <= self.curve_tolerance:
                     add_segment(*unique, fid)
                 return
             linear_error = np.max(abs(probes[:3]-(values+values[cyclic])/2))
@@ -344,17 +470,36 @@ class SurfaceTracingCut:
             if surface_type == 'Plane' and len(unique) < 2:
                 return
             midvalues = probes[:3]
-            children = [([tri[0], mids[0], mids[2]], [values[0], midvalues[0], midvalues[2]]),
-                        ([mids[0], tri[1], mids[1]], [midvalues[0], values[1], midvalues[1]]),
-                        ([mids[2], mids[1], tri[2]], [midvalues[2], midvalues[1], values[2]]),
-                        ([mids[0], mids[1], mids[2]], list(midvalues))]
-            for points, data in children:
-                trace(np.asarray(points), np.asarray(data), fid, depth+1)
+            children = np.array([[tri[0], mids[0], mids[2]], [mids[0], tri[1], mids[1]],
+                                 [mids[2], mids[1], tri[2]], [mids[0], mids[1], mids[2]]])
+            child_values = np.array([[values[0], midvalues[0], midvalues[2]],
+                                     [midvalues[0], values[1], midvalues[1]],
+                                     [midvalues[2], midvalues[1], values[2]], midvalues])
+            uniform = np.all(child_values > tol, axis=1)
+            if surface_type == 'Torus':
+                uniform |= np.all(child_values < -tol, axis=1)
+            if analytic_bounds and uniform.any():
+                uniform[uniform] = surface.excludes_zero(children[uniform], tol)
+            else:
+                uniform[:] = False
+            for points, data in zip(children[~uniform], child_values[~uniform]):
+                trace(points, data, fid, depth+1)
 
         vertex_values = field(original_v)
-        diameters = np.max(np.linalg.norm(triangles-np.roll(triangles, -1, axis=1), axis=2), axis=1)
         values = vertex_values[original_f]
-        candidates = np.flatnonzero(np.min(abs(values), axis=1) <= diameters+tol)
+        if surface_type == 'Plane':
+            candidates = np.flatnonzero((values.min(axis=1) <= tol) & (values.max(axis=1) >= -tol))
+        else:
+            diameters = np.max(np.linalg.norm(triangles-np.roll(triangles, -1, axis=1), axis=2), axis=1)
+            candidates = np.flatnonzero(np.min(abs(values), axis=1) <= diameters+tol)
+        if analytic_bounds:
+            uniform = np.all(values[candidates] > tol, axis=1)
+            if surface_type == 'Torus':
+                uniform |= np.all(values[candidates] < -tol, axis=1)
+            selected = candidates[uniform]
+            excluded = np.zeros(len(triangles), dtype=bool)
+            excluded[selected] = surface.excludes_zero(triangles[selected], tol)
+            candidates = candidates[~excluded[candidates]]
         for fid in candidates:
             self.stats['faces_examined'] += 1
             # Existing edges are valid polygonal representations when their
@@ -368,7 +513,7 @@ class SurfaceTracingCut:
             if len(source_owners[(a, b)]) == 2 and all(fid in coincident_faces for fid in source_owners[(a, b)]):
                 continue
             if abs(vertex_values[a]) <= tol and abs(vertex_values[b]) <= tol:
-                if abs(field(((original_v[a]+original_v[b])/2)[None])[0]) <= self.curve_tolerance:
+                if abs(point_value((original_v[a]+original_v[b])/2)) <= self.curve_tolerance:
                     d = original_v[b]-original_v[a]
                     points = sorted(boundary_points[(a, b)], key=lambda i: np.dot(vertices[i]-original_v[a], d))
                     if graph.has_edge(a, b):
@@ -395,7 +540,18 @@ class SurfaceTracingCut:
                 d = pm.v[b]-pm.v[a]
                 ids = sorted(boundary_points[tuple(sorted((int(a), int(b))))],
                              key=lambda i: np.dot(vertices[i]-pm.v[a], d))
-                constraints.update(tuple(sorted(edge)) for edge in zip([int(a), *ids], [*ids, int(b)]))
+                chain = [int(a), *ids, int(b)]
+                links = [tuple(sorted(edge)) for edge in zip(chain, chain[1:])]
+                if ids:
+                    # The original triangle edge and any longer trace on it
+                    # are already represented by this chain. Passing both to
+                    # Triangle can stall on nearly collinear overlaps.
+                    on_edge = set(chain)
+                    atomic = set(links)
+                    overlapping = {edge for edge in constraints if edge not in atomic
+                                   and edge[0] in on_edge and edge[1] in on_edge}
+                    constraints.difference_update(overlapping)
+                constraints.update(links)
             if not segments.get(fid) and len(constraints) == 3:
                 result.append(list(face)); sources.append(fid)
                 continue
@@ -408,8 +564,16 @@ class SurfaceTracingCut:
             normal /= np.linalg.norm(normal)
             basis = np.column_stack((u, np.cross(normal, u)))
             points = (np.asarray([vertices[i] for i in ids])-origin) @ basis
+            # Distinct constraint vertices can project to the same point
+            # where adaptive segments meet a split triangle boundary.
+            # Triangle can crash on these inputs before returning a mesh.
+            if not np.isfinite(points).all() or len(np.unique(points, axis=0)) != len(points):
+                raise SurfaceCutError('triangulation_failed', 'Invalid projected constraint vertices')
             data = dict(vertices=points, segments=np.asarray([[local[a], local[b]] for a, b in constraints]))
-            triangulated = triangle.triangulate(data, 'pQ')
+            try:
+                triangulated = triangle.triangulate(data, 'pQ')
+            except RuntimeError as error:
+                raise SurfaceCutError('triangulation_failed', 'Triangle rejected the cut constraints') from error
             if 'triangles' not in triangulated or len(triangulated['vertices']) != len(ids):
                 raise SurfaceCutError('triangulation_failed', 'Intersecting or inconsistent constraints')
             for tri in triangulated['triangles']:

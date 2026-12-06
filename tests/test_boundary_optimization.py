@@ -9,6 +9,7 @@ from patch_segment.boundary_optimization import (
     _is_g1_pair,
     merge_jagged_g1_components,
     optimize_boundaries,
+    reconcile_surface_labels,
 )
 
 
@@ -69,6 +70,34 @@ def test_g1_constraint_uses_fitted_normals_and_rejects_a_sharp_seam():
     sharp = {p: dict(node) for p, node in models.items()}
     sharp[20] = dict(sharp[20], params=np.array([0., 0., 2., 1., 0., 0., 2.]))
     assert not _is_g1_pair(sharp, 10, 20, points, 10.)
+
+
+@pytest.mark.parametrize('rise, expected', [(0., [0, 0, 0, 0]), (.2, [0, 0, 1, 1])])
+def test_cut_interface_reconciliation_requires_shared_surface_support(rise, expected):
+    vertices = np.array([
+        [0., 0., 0.], [1., 0., 0.], [1., 1., 0.], [0., 1., 0.],
+        [1., 0., 0.], [2., 0., rise], [2., 1., rise], [1., 1., 0.],
+    ])
+    faces = np.array([[0, 1, 2], [0, 2, 3], [4, 5, 6], [4, 6, 7]])
+    labels = np.array([0, 0, 1, 1])
+    np.testing.assert_array_equal(reconcile_surface_labels(vertices, faces, labels, labels),
+                                  expected)
+    np.testing.assert_array_equal(labels, [0, 0, 1, 1])
+
+
+def test_enclosed_triangle_at_a_cone_apex_keeps_the_cone_label():
+    count = 12
+    angle = np.arange(count) * (2*np.pi/count)
+    ring = np.c_[np.cos(angle), np.sin(angle), np.ones(count)]
+    vertices = np.vstack(([0., 0., 0.], ring, 2*ring))
+    faces = []
+    for i in range(count):
+        a, b = i+1, (i+1) % count+1
+        faces.extend([[0, b, a], [a, b, a+count], [b, b+count, a+count]])
+    labels = np.ones(len(faces), dtype=int)
+    labels[0] = 0
+    fixed = reconcile_surface_labels(vertices, np.asarray(faces), labels, np.zeros_like(labels))
+    np.testing.assert_array_equal(fixed, np.zeros_like(labels))
 
 
 def test_connected_jagged_g1_seams_fall_back_to_one_spline(monkeypatch):

@@ -1,0 +1,173 @@
+{
+  "success": [
+    {
+      "model": "00025710",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00023435",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00024036",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00024448",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00023471",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00025063",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00023792",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00140553",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00025183",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00140400",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00140750",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00140919",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00140936",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00140710",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00140982",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00141097",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00025728",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00023582",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00025611",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    },
+    {
+      "model": "00024792",
+      "same_csg": true,
+      "input_watertight": true,
+      "trial_accepted": false
+    }
+  ],
+  "torus": {
+    "id": "00000383_239bbf0e92974a32bd214366_004",
+    "before_op": "EMPTY",
+    "after_op": "TORUS",
+    "scores48": [
+      {
+        "voxel_iou": 0.0,
+        "missing_volume_ratio": 1.0,
+        "extra_volume_ratio": 0.0,
+        "volume_consistency": 9.281603861147207e-05,
+        "voxel_pitch": 0.021961612694509813,
+        "surface_iou": 0.0,
+        "resolution": 48,
+        "boundary_accuracy": 0.0
+      },
+      {
+        "voxel_iou": 0.9957486136783734,
+        "missing_volume_ratio": 0.0,
+        "extra_volume_ratio": 0.0042695377761277145,
+        "volume_consistency": 0.9957486136783734,
+        "voxel_pitch": 0.021961612694509813,
+        "surface_iou": 0.9821131447587355,
+        "resolution": 48,
+        "boundary_accuracy": 1.0
+      }
+    ],
+    "scores96": [
+      {
+        "voxel_iou": 0.0,
+        "missing_volume_ratio": 1.0,
+        "extra_volume_ratio": 0.0,
+        "volume_consistency": 1.169645363525779e-05,
+        "voxel_pitch": 0.010980806347254906,
+        "surface_iou": 0.0,
+        "resolution": 96,
+        "boundary_accuracy": 0.0
+      },
+      {
+        "voxel_iou": 0.9965032519756626,
+        "missing_volume_ratio": 2.339290727051558e-05,
+        "extra_volume_ratio": 0.0034855431833068213,
+        "volume_consistency": 0.9965497948526669,
+        "voxel_pitch": 0.010980806347254906,
+        "surface_iou": 0.9713709677419354,
+        "resolution": 96,
+        "boundary_accuracy": 1.0
+      }
+    ]
+  }
+}

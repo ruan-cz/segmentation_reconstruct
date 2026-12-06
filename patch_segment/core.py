@@ -3,9 +3,8 @@ import numpy as np
 import igl
 import heapq
 import meshplot as mp
-import openmesh as om
 
-from utils.mesh_utils import colors, get_border_edge, get_submesh, split
+from utils.mesh_utils import colors, get_submesh, split_feature_regions
 from utils.mesh_utils import write_proxy_cluster as _write_proxy_cluster
 from patch_segment.surface_fitting import SurfaceFitter
 
@@ -89,6 +88,8 @@ class Partition():
         self.distance = _distance
         
         self.compute_f_f_adjacency()
+        self._seed_costs = {}
+        self._seed_cost_norme = None
         
         self.n_colors = colors
         self.cur_colors = np.ones((self.f_num, 3), dtype=float)
@@ -137,7 +138,8 @@ class Partition():
             self.components.append(component)
         return self.f_f_adjacency
 
-    def region_growing(self, proxy_on_face, proxy_center, proxy_normal, norme, find_furthest=False):
+    def region_growing(self, proxy_on_face, proxy_center, proxy_normal, norme,
+                       find_furthest=False, *, seed_costs=None):
         seeds = np.asarray(proxy_on_face, dtype=int)
         if len(np.unique(seeds)) != len(seeds):
             raise ValueError('VSA seeds must be distinct')
@@ -146,9 +148,14 @@ class Partition():
         for proxy_id, face_id in enumerate(seeds):
             R[face_id] = proxy_id
         def push_neighbors(face_id, proxy_id):
+            cached = seed_costs[proxy_id] if seed_costs is not None else None
             for neighbor in self.f_f_adjacency[face_id]:
                 if neighbor >= 0 and R[neighbor] < 0:
-                    cost = self.distance.distance(neighbor, proxy_center[proxy_id], proxy_normal[proxy_id], norme)
+                    cost = cached.get(neighbor) if cached is not None else None
+                    if cost is None:
+                        cost = self.distance.distance(neighbor, proxy_center[proxy_id], proxy_normal[proxy_id], norme)
+                        if cached is not None:
+                            cached[neighbor] = cost
                     heapq.heappush(queue, (cost, int(neighbor), proxy_id))
         for proxy_id, face_id in enumerate(seeds):
             push_neighbors(face_id, proxy_id)
@@ -198,16 +205,22 @@ class Partition():
         
     def region_growing_proxy_initialized(self, pre_R, proxy_center, proxy_normal, norme):
         proxy_on_face = self.find_closest_triangle(pre_R, proxy_center, proxy_normal, norme)
-        proxy_center = self.distance.face_center[proxy_on_face]
-        proxy_normal = self.distance.face_normal[proxy_on_face]
-        R, _ = self.region_growing(proxy_on_face, proxy_center, proxy_normal, norme)
+        R, _ = self.region_growing_triangle_initialized(proxy_on_face, norme)
         return R
     
     
     def region_growing_triangle_initialized(self, proxy_on_face, norme, find_furthest = False):
         proxy_center = self.distance.face_center[proxy_on_face]
         proxy_normal = self.distance.face_normal[proxy_on_face]
-        R, max_triangle = self.region_growing(proxy_on_face, proxy_center, proxy_normal, norme, find_furthest)
+        # A face seed always uses the original triangle center and normal.
+        # Existing seeds keep their costs as subsequent iterations add seeds.
+        previous = self._seed_costs if self._seed_cost_norme == norme else {}
+        self._seed_costs = {seed: previous.get(seed, {}) for seed in proxy_on_face}
+        self._seed_cost_norme = norme
+        R, max_triangle = self.region_growing(
+            proxy_on_face, proxy_center, proxy_normal, norme, find_furthest,
+            seed_costs=[self._seed_costs[seed] for seed in proxy_on_face],
+        )
         
         return R, max_triangle
     
@@ -414,7 +427,6 @@ def pre_split(v, f, use_vsa=False, visualize=False, visualize_part=False, *, ver
               feature_angle_degrees=82.5, primitive_fit_threshold=.9):
     """Feature regions; optional standalone fitting/VSA, with gated diagnostics."""
     log = print if verbose else lambda *args, **kwargs: None
-    mesh = om.TriMesh(v, f)
     f_center = np.mean(v[f], axis=1)
     f_normal = igl.per_face_normals(v, f, np.array([1., 0., 0.]))
     f_normal = np.asarray(f_normal).reshape(-1, 3)
@@ -428,22 +440,10 @@ def pre_split(v, f, use_vsa=False, visualize=False, visualize_part=False, *, ver
     threshold_convexity = np.cos(feature_angle_degrees * np.pi / 180)
 
 
-    convex_edge, concave_edge = get_border_edge(
-        mesh, f_center, f_normal, threshold_convexity, get_boundary=False, visualize=visualize
+    splited_f, convex_count, concave_count = split_feature_regions(
+        v, f, f_center, f_normal, threshold_convexity, visualize=visualize
     )
-    # convex_edge, concave_edge, boundary_edge = get_border_edge(mesh, f_center, f_normal, threshold_convexity, get_boundary=True)
-
-    log(f'convex edges: {len(convex_edge)}, concave edges: {len(concave_edge)}')
-    
-    edge = []
-    if len(convex_edge) > 0:
-        edge.extend(convex_edge[:, 0])
-    if len(concave_edge) > 0:
-        edge.extend(concave_edge[:, 0])
-    # if len(boundary_edge) > 0:
-    #     edge.extend(boundary_edge[:, 0])
-    
-    splited_f = split(mesh, edge)
+    log(f'convex edges: {convex_count}, concave edges: {concave_count}')
     log(f'{len(splited_f)} regions')
 
     if not use_vsa:

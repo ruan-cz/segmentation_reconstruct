@@ -1,0 +1,87 @@
+{
+  "surface_coverage": 0.9889610191415847,
+  "missing_patch_ids": [
+    18
+  ],
+  "mean_fitting_error": 0.000745602099084191,
+  "voxel_iou": null,
+  "missing_volume_ratio": null,
+  "extra_volume_ratio": null,
+  "volume_consistency": null,
+  "model": "00025183",
+  "input_mode": "auto",
+  "input_sha256": "ec80b251195f5e9a4bde587d89ee9bfbe6854a43ad24820a400237e3da7ae4c8",
+  "patches": 20,
+  "candidates": 11,
+  "primitives": 4,
+  "edges": 1397,
+  "watertight": true,
+  "primitive_types": {
+    "CUBE": 1,
+    "EXTRUSION": 2,
+    "SPLINE_EXTRUSION": 1
+  },
+  "input": "experiments/our_auto/test/00025183/seg.ply",
+  "search": {
+    "search_score": 1.019836627226725,
+    "patch_coverage": 0.9889610191415847
+  },
+  "selected_variant": "planar",
+  "selection_reason": "localized support split on archived auto geometry",
+  "validation": {
+    "48": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.014839168936014176,
+      "target": "ray",
+      "occupied_cells": 24825,
+      "target_cells": 24825
+    },
+    "96": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.007419584468007088,
+      "target": "ray",
+      "occupied_cells": 190470,
+      "target_cells": 190470
+    },
+    "boundary_correctness": 0.999267578125,
+    "csg_bounds": [
+      [
+        -0.27401846647262573,
+        -0.23022450506687164,
+        -0.34915691614151
+      ],
+      [
+        0.27401846647262573,
+        0.23022450506687164,
+        0.34915691620997896
+      ]
+    ],
+    "bounds_overshoot": 9.804897105627835e-11,
+    "outside_reference_volume_ratio": 0.0
+  },
+  "exact_vertex_weld": true,
+  "comparison_file": "experiments/our_auto_vs_gt/summary.json",
+  "coplanar_spline_contact": {
+    "shared_plane_y": -0.23022450506687164,
+    "line_z_range": [
+      -0.19927839934825897,
+      -0.049579232931137085
+    ],
+    "old_polygon_deviation_range": [
+      -0.0016079778241641363,
+      0.004698563798449323
+    ],
+    "maximum_exact_span_deviation": 2.7755575615628914e-17,
+    "maximum_polygon_span_deviation": 0.0,
+    "axial_overlap": 9.5367431640625e-07,
+    "targeted_boundary_correctness_before": 0.42913385826771655,
+    "targeted_boundary_correctness_after": 1.0,
+    "targeted_boundary_sample_points": 762
+  }
+}

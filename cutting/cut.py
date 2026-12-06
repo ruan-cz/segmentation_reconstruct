@@ -2,12 +2,12 @@ from utils.seg_timing import timed, read_answer
 import numpy as np
 import networkx as nx
 import meshplot as mp
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from geometry.geometry_computation import *
 # from utils.vtk_render import *
 from utils.mesh_utils import *
-from cutting.surface import SurfaceTracingCut
+from cutting.surface import SurfaceCutError, SurfaceTracingCut
 from cutting.components import split_objects
 
 
@@ -48,8 +48,9 @@ def _show_selection_plot(vertices, faces, face_colors, line_vertices):
 
 
 class GraphCut:
-    def __init__(self, patch_mesh):
+    def __init__(self, patch_mesh, *, verbose=False):
         self.patch_mesh = patch_mesh
+        self.verbose = verbose
         
         
     @timed('cut.graph')
@@ -96,6 +97,18 @@ class GraphCut:
                 'patch': new_patch2f,
                 'source_faces': all_f.copy(),
             })
+
+        sub_models = split_objects(sub_models)
+        if len(sub_models) < 2:
+            return False, sub_models
+        from cutting.auto_selection import validate_graph_cut
+
+        try:
+            validate_graph_cut(patch_mesh, sub_models)
+        except SurfaceCutError as error:
+            if self.verbose:
+                print(f"Reject graph cut: {error}")
+            return False, []
 
         if viz:
             # get edges cause separation
@@ -155,10 +168,37 @@ class GraphCut:
             
                 
         
-        sub_models = split_objects(sub_models)
-        return len(sub_models) > 1, sub_models
+        return True, sub_models
 
             
+def _split_crossed_triangles(patch_mesh, edge_vertices):
+    """Split incident source triangles at the inserted edge vertices."""
+    crossed_faces = defaultdict(list)
+    for edge, new_vertex in edge_vertices.items():
+        for face_id in patch_mesh._edge_faces[edge]:
+            triangle = patch_mesh.f[face_id]
+            opposite, = [i for i, vertex in enumerate(triangle) if vertex not in edge]
+            crossed_faces[face_id].append((opposite, new_vertex))
+
+    new_faces = {}
+    for face_id, crossings in crossed_faces.items():
+        triangle = patch_mesh.f[face_id]
+        if len(crossings) == 1:
+            (i, new_vertex), = crossings
+            a, b, c = triangle[[i, (i + 1) % 3, (i + 2) % 3]]
+            new_faces[face_id] = np.array([[a, b, new_vertex], [c, a, new_vertex]])
+        elif len(crossings) == 2:
+            (i, first), (j, second) = crossings
+            a, b, c = triangle[[i, (i + 1) % 3, (i + 2) % 3]]
+            if j == (i + 1) % 3:
+                new_faces[face_id] = np.array([[a, b, first], [first, c, second], [a, first, second]])
+            else:
+                new_faces[face_id] = np.array([[c, a, first], [first, a, second], [b, first, second]])
+        else:
+            raise SurfaceCutError('ambiguous_face_crossing', 'All three edges of a face cross the surface')
+    return new_faces
+
+
 class PlaneCut:
     def __init__(self, patch_mesh, *, visualize=True, verbose=True):
         self.patch_mesh = patch_mesh
@@ -169,153 +209,22 @@ class PlaneCut:
     @timed('cut.plane')
     def cut_by_plane(self, plane_param):
         plane_param = np.asarray(plane_param, dtype=float)
-        e_cut = {}
-        mesh = self.patch_mesh.om_mesh
-        insert_v = []
-        insert_v_num = 0
-        raw_v_num = self.patch_mesh.v.shape[0]
-        for e_h in mesh.edges():
-            v0, v1 = e_h2v_p(mesh, e_h)
-            
-            d0 = np.dot(plane_param[:3], v0) + plane_param[3]
-            d1 = np.dot(plane_param[:3], v1) + plane_param[3]
-            
-
-            epsilon = 1e-10
-            # if (d0 * d1 < 0):
-            if (d0 * d1 < 0) and (abs(d0) > epsilon) and (abs(d1) > epsilon):
-                x0, y0, z0 = v0
-                x1, y1, z1 = v1
-                a, b, c, d = plane_param
-                
-                denominator = a * (x1 - x0) + b * (y1 - y0) + c * (z1 - z0)
-                numerator = -(a * x0 + b * y0 + c * z0 + d)
-                
-                
-                if abs(denominator) > epsilon:
-                    t = numerator / denominator
-                    # intersection in line segment
-                    # if -epsilon <= t <= 1 + epsilon:
-                        # t_clamped = np.clip(t, 0, 1)
-                        # x_new = x0 + t_clamped * (x1 - x0)
-                        # y_new = y0 + t_clamped * (y1 - y0)
-                        # z_new = z0 + t_clamped * (z1 - z0)
-                    t = np.clip(t, 0, 1)
-                    in_v = v0 + t * (v1 - v0)
-                    insert_v.append(in_v)
-                    e_cut[e_h.idx()] = raw_v_num + insert_v_num
-                    insert_v_num += 1
-
-                        # v_new_id = self.patch_mesh.v.shape[0]
-                        # self.patch_mesh.v = np.concatenate((self.patch_mesh.v, np.array([x_new, y_new, z_new])[np.newaxis, :]))
-                        # e_cut[e_h.idx()] = v_new_id
-                    # else:
-                        # print(e_h.idx())
-                        # print("Intersection out of line segment, but points on different sides")
-                else:
-                    # parallel or on plane, has been covered
-                    # print(e_h.idx())
-                    if self.verbose:
-                        print("Parallel or on plane, but points on different sides")
-
-        insert_v = np.asarray(insert_v).reshape(-1, 3)
-        new_mesh_v = np.concatenate((self.patch_mesh.v, insert_v), axis=0)
-
-        # show
-        # plot = mp.plot(self.patch_mesh.v, self.patch_mesh.f, np.ones((self.patch_mesh.f_num, 3)), shading={"wireframe": True})
-        # plot.add_points(
-        #     insert_v,
-        #     shading={
-        #         "point_color": "red",
-        #         "point_size": 3
-        #     }
-        # )
-        # f_center = np.mean(self.patch_mesh.v[self.patch_mesh.f], axis=1)
-        # f_normal = np.cross(self.patch_mesh.v[self.patch_mesh.f[:, 1]] - self.patch_mesh.v[self.patch_mesh.f[:, 0]], self.patch_mesh.v[self.patch_mesh.f[:, 2]] - self.patch_mesh.v[self.patch_mesh.f[:, 1]])
-        # f_normal = f_normal / np.linalg.norm(f_normal, axis=1)[:, np.newaxis]
-        # # draw normal direction
-        # plot.add_lines(
-        #     f_center,
-        #     f_center + f_normal,
-        #     shading={
-        #         "line_color": "red",
-        #         "line_width": 1
-        #     }
-        # )
-        
-        # triangulate
-        # cut and remove faces
-        f_cut = {}
-        for e in e_cut:
-            e_h = mesh.edge_handle(e)
-            nf0, nf1 = e_h2nf(mesh, e_h)
-            # he_h0, he_h1 = mesh.halfedge_handle(e_h, 0), mesh.halfedge_handle(e_h, 1)
-            # f0, f1 = mesh.face_handle(he_h0), mesh.face_handle(he_h1)
-
-            if nf0 not in f_cut:
-                f_cut[nf0] = []
-            if nf1 not in f_cut:
-                f_cut[nf1] = []
-            f_cut[nf0].append(e)
-            f_cut[nf1].append(e)
-            # if (f0.idx() != -1) & (f0.idx() not in f_cut):
-            #     f_cut[f0.idx()] = []
-            # if (f1.idx() != -1) & (f1.idx() not in f_cut):
-            #     f_cut[f1.idx()] = []
-            # if f0.idx() != -1:
-            #     f_cut[f0.idx()].append(e)
-            # if f1.idx() != -1:
-            #     f_cut[f1.idx()].append(e)
-
-        
-        # insert faces
-        # insert new_f[f] in face f
-        new_f = {}
-        for f in f_cut.keys():
-            v_new_id = [e_cut[e] for e in f_cut[f]]
-            new_f[f] = []
-            ''' 
-                insert one
-            '''
-            if len(v_new_id) == 1:
-                v_new_id = v_new_id[0]
-
-                # find opposite vertex
-                e = f_cut[f][0]
-                op_v_id = e_h2ov_in_face(mesh, mesh.edge_handle(e), self.patch_mesh.f[f])
-                v_raw = self.patch_mesh.f[f]
-                op_v_index = np.where(v_raw == op_v_id)[0][0]
-                
-                # insert
-                new_f[f].append([v_raw[op_v_index], v_raw[(op_v_index + 1)%3], v_new_id])
-                new_f[f].append([v_raw[(op_v_index - 1)%3], v_raw[op_v_index], v_new_id])
-                
-            elif len(v_new_id) == 2:
-                # find first opposite vertex
-                v_new_id0 = v_new_id[0]
-                e = f_cut[f][0]
-                op_v_id0 = e_h2ov_in_face(mesh, mesh.edge_handle(e), self.patch_mesh.f[f])
-                v_raw = self.patch_mesh.f[f]
-                op_v_index0 = np.where(v_raw == op_v_id0)[0][0]
-                
-                # find second opposite vertex
-                v_new_id1 = v_new_id[1]
-                e = f_cut[f][1]
-                op_v_id1 = e_h2ov_in_face(mesh, mesh.edge_handle(e), self.patch_mesh.f[f])
-                op_v_index1 = np.where(v_raw == op_v_id1)[0][0]
-                
-                if op_v_index1 == (op_v_index0 + 1)%3:
-                    new_f[f].append([v_raw[op_v_index0], v_raw[(op_v_index0 + 1)%3], v_new_id0])
-                    new_f[f].append([v_new_id0, v_raw[(op_v_index0 - 1)%3], v_new_id1])
-                    new_f[f].append([v_raw[op_v_index0], v_new_id0, v_new_id1])
-                else:
-                    new_f[f].append([v_raw[(op_v_index0 - 1)%3], v_raw[op_v_index0], v_new_id0])
-                    new_f[f].append([v_new_id0, v_raw[op_v_index0], v_new_id1])
-                    new_f[f].append([v_raw[(op_v_index0 + 1)%3], v_new_id0, v_new_id1])
-            new_f[f] = np.array(new_f[f])
+        pm = self.patch_mesh
+        edges = np.asarray(list(pm._edge_faces), dtype=int).reshape(-1, 2)
+        distances = pm.v @ plane_param[:3] + plane_param[3]
+        d0, d1 = distances[edges].T
+        eps = 1e-10
+        crossed = ((d0 > eps) & (d1 < -eps)) | ((d0 < -eps) & (d1 > eps))
+        edges = edges[crossed]
+        t = d0[crossed] / (d0[crossed] - d1[crossed])
+        v0, v1 = pm.v[edges].transpose(1, 0, 2)
+        insert_v = v0 + t[:, None] * (v1 - v0)
+        new_mesh_v = np.concatenate((pm.v, insert_v))
+        edge_vertices = {tuple(edge): len(pm.v) + i for i, edge in enumerate(edges)}
+        new_f = _split_crossed_triangles(pm, edge_vertices)
 
         # cleanup duplicated faces
-        f_cut_id = set(f_cut)
+        f_cut_id = set(new_f)
         new_mesh_f = np.delete(self.patch_mesh.f, list(f_cut_id), axis=0)
         new_f_id2raw_f_id = [i for i in range(len(self.patch_mesh.f)) if i not in f_cut_id]
         raw_f_len = new_mesh_f.shape[0]
@@ -330,11 +239,12 @@ class PlaneCut:
                 new_f_p_id[new_f_id] = self.patch_mesh.f2patch[f]
                 new_f_id += 1
             additions.append(new_f[f])
+            new_f_id2raw_f_id.extend([f] * len(new_f[f]))
         if additions:
             new_mesh_f = np.concatenate([new_mesh_f, *additions])
         
         if self.visualize:
-            owners = [self.patch_mesh.f2patch[face] for face in new_f_id2raw_f_id]
+            owners = [self.patch_mesh.f2patch[face] for face in new_f_id2raw_f_id[:raw_f_len]]
             owners.extend(new_f_p_id[i] for i in range(raw_f_len, len(new_mesh_f)))
             f_colors = colors[np.asarray(owners, dtype=int)]
             mp.plot(new_mesh_v, new_mesh_f, f_colors)
@@ -401,7 +311,11 @@ class PlaneCut:
             mp.plot(v1, f1, np.ones((f1.shape[0], 3)), shading={"wireframe": True})
         
         
-        return split_objects([{"v": v0, "f": f0, "patch": patch2f_in}, {"v": v1, "f": f1, "patch": patch2f_out}])
+        sources = np.asarray(new_f_id2raw_f_id, dtype=int)
+        return split_objects([
+            {"v": v0, "f": f0, "patch": patch2f_in, "source_faces": sources[f_in]},
+            {"v": v1, "f": f1, "patch": patch2f_out, "source_faces": sources[f_out]},
+        ])
 
 
 class CylinderCut:
@@ -417,11 +331,9 @@ class CylinderCut:
         cylinder_n = cylinder_param[3:6]
         cylinder_r = cylinder_param[6]
 
-        e_cut = {}
-        mesh = self.patch_mesh.om_mesh
+        pm = self.patch_mesh
+        edge_vertices = {}
         insert_v = []
-        insert_v_num = 0
-        raw_v_num = self.patch_mesh.v.shape[0]
         def point_in_cylinder(p):
             p = np.asarray(p, dtype=float)
             c = np.asarray(cylinder_c, dtype=float)
@@ -443,7 +355,7 @@ class CylinderCut:
 
             nn = np.linalg.norm(n)
             if nn < eps:
-                raise ValueError("cylinder_n is near zero.")
+                raise SurfaceCutError('invalid_surface', "Cylinder axis is near zero")
             n = n / nn  # normalize
 
             d = v1 - v0              # segment direction (not unit)
@@ -462,13 +374,13 @@ class CylinderCut:
                 # Then distance to axis is constant along the segment.
                 if abs(C) < 1e-9:
                     # Segment lies on the cylinder surface (infinitely many intersections) -> violates assumption
-                    raise ValueError("Segment lies on cylinder surface (infinite intersections).")
+                    raise SurfaceCutError('ambiguous_intersection', "Segment lies on cylinder surface")
                 else:
-                    raise ValueError("Segment parallel to cylinder axis: no side-surface intersection.")
+                    raise SurfaceCutError('no_intersection', "Segment is parallel to cylinder axis")
 
             disc = B*B - 4*A*C
             if disc < -1e-12:
-                raise ValueError("No real intersection (discriminant < 0).")
+                raise SurfaceCutError('no_intersection', "No real cylinder intersection")
             disc = max(disc, 0.0)
             sqrt_disc = np.sqrt(disc)
 
@@ -491,7 +403,7 @@ class CylinderCut:
                 # None in [0,1]; pick the closer one (if you still want a point on the infinite line)
                 t = min((t1, t2), key=lambda x: min(abs(x), abs(x-1)))
                 # but this violates segment intersection, so better to error:
-                raise ValueError(f"Intersections are outside segment: t1={t1}, t2={t2}")
+                raise SurfaceCutError('no_intersection', "Cylinder intersections lie outside segment")
 
             p = v0 + t * d
             return p
@@ -499,17 +411,16 @@ class CylinderCut:
         axis = cylinder_n / np.linalg.norm(cylinder_n)
         delta = self.patch_mesh.v-cylinder_c
         vertex_radii = np.linalg.norm(delta-np.outer(delta @ axis, axis), axis=1)
-        edge_radii = vertex_radii[np.asarray(mesh.ev_indices(), dtype=int)]
+        edges = np.asarray(list(pm._edge_faces), dtype=int).reshape(-1, 2)
+        edge_radii = vertex_radii[edges]
         eps = 1e-4
         crossed = ((edge_radii[:, 0] > cylinder_r+eps) & (edge_radii[:, 1] < cylinder_r-eps)
                    | (edge_radii[:, 0] < cylinder_r-eps) & (edge_radii[:, 1] > cylinder_r+eps))
-        for edge_id in np.flatnonzero(crossed):
-            e_h = mesh.edge_handle(int(edge_id))
-            v0, v1 = e_h2v_p(mesh, e_h)
+        for edge in edges[crossed]:
+            v0, v1 = pm.v[edge]
             in_v = segment_cylinder_intersection_one(v0, v1, cylinder_r, cylinder_c, cylinder_n, eps=1e-5)
+            edge_vertices[tuple(edge)] = len(pm.v) + len(insert_v)
             insert_v.append(in_v)
-            e_cut[e_h.idx()] = raw_v_num + insert_v_num
-            insert_v_num += 1
 
         insert_v = np.asarray(insert_v).reshape(-1, 3)
         if self.verbose:
@@ -537,87 +448,10 @@ class CylinderCut:
         #     }
         # )
         
-        # triangulate
-        # cut and remove faces
-        f_cut = {}
-        for e in e_cut:
-            e_h = mesh.edge_handle(e)
-            nf0, nf1 = e_h2nf(mesh, e_h)
-            # he_h0, he_h1 = mesh.halfedge_handle(e_h, 0), mesh.halfedge_handle(e_h, 1)
-            # f0, f1 = mesh.face_handle(he_h0), mesh.face_handle(he_h1)
-
-            if nf0 not in f_cut:
-                f_cut[nf0] = []
-            if nf1 not in f_cut:
-                f_cut[nf1] = []
-            f_cut[nf0].append(e)
-            f_cut[nf1].append(e)
-            # if (f0.idx() != -1) & (f0.idx() not in f_cut):
-            #     f_cut[f0.idx()] = []
-            # if (f1.idx() != -1) & (f1.idx() not in f_cut):
-            #     f_cut[f1.idx()] = []
-            # if f0.idx() != -1:
-            #     f_cut[f0.idx()].append(e)
-            # if f1.idx() != -1:
-            #     f_cut[f1.idx()].append(e)
-
-        
-        # insert faces
-        # insert new_f[f] in face f
-        new_f = {}
-        for f in f_cut.keys():
-            v_new_id = [e_cut[e] for e in f_cut[f]]
-            new_f[f] = []
-            ''' 
-                insert one
-            '''
-            if len(v_new_id) == 1:
-                v_new_id = v_new_id[0]
-
-                # find opposite vertex
-                e = f_cut[f][0]
-                op_v_id = e_h2ov_in_face(mesh, mesh.edge_handle(e), self.patch_mesh.f[f])
-                v_raw = self.patch_mesh.f[f]
-                op_v_index = np.where(v_raw == op_v_id)[0][0]
-                
-                # insert
-                new_f[f].append([v_raw[op_v_index], v_raw[(op_v_index + 1)%3], v_new_id])
-                new_f[f].append([v_raw[(op_v_index - 1)%3], v_raw[op_v_index], v_new_id])
-                
-            elif len(v_new_id) == 2:
-                # find first opposite vertex
-                v_new_id0 = v_new_id[0]
-                e = f_cut[f][0]
-                op_v_id0 = e_h2ov_in_face(mesh, mesh.edge_handle(e), self.patch_mesh.f[f])
-                v_raw = self.patch_mesh.f[f]
-                op_v_index0 = np.where(v_raw == op_v_id0)[0][0]
-                
-                # find second opposite vertex
-                v_new_id1 = v_new_id[1]
-                e = f_cut[f][1]
-                op_v_id1 = e_h2ov_in_face(mesh, mesh.edge_handle(e), self.patch_mesh.f[f])
-                # if op_v_id1 == -1:
-                #     f_colors = np.ones((self.patch_mesh.f.shape[0], 3))
-                #     f_colors[f] = np.array([1, 0, 0])
-                #     plot.update_object(colors=f_colors)
-                #     a = 1
-                #     continue
-
-
-                op_v_index1 = np.where(v_raw == op_v_id1)[0][0]
-                
-                if op_v_index1 == (op_v_index0 + 1)%3:
-                    new_f[f].append([v_raw[op_v_index0], v_raw[(op_v_index0 + 1)%3], v_new_id0])
-                    new_f[f].append([v_new_id0, v_raw[(op_v_index0 - 1)%3], v_new_id1])
-                    new_f[f].append([v_raw[op_v_index0], v_new_id0, v_new_id1])
-                else:
-                    new_f[f].append([v_raw[(op_v_index0 - 1)%3], v_raw[op_v_index0], v_new_id0])
-                    new_f[f].append([v_new_id0, v_raw[op_v_index0], v_new_id1])
-                    new_f[f].append([v_raw[(op_v_index0 + 1)%3], v_new_id0, v_new_id1])
-            new_f[f] = np.array(new_f[f])
+        new_f = _split_crossed_triangles(pm, edge_vertices)
 
         # cleanup duplicated faces
-        f_cut_id = set(f_cut)
+        f_cut_id = set(new_f)
         new_mesh_f = np.delete(self.patch_mesh.f, list(f_cut_id), axis=0)
         new_f_id2raw_f_id = [i for i in range(len(self.patch_mesh.f)) if i not in f_cut_id]
         raw_f_len = new_mesh_f.shape[0]
@@ -632,11 +466,12 @@ class CylinderCut:
                 new_f_p_id[new_f_id] = self.patch_mesh.f2patch[f]
                 new_f_id += 1
             additions.append(new_f[f])
+            new_f_id2raw_f_id.extend([f] * len(new_f[f]))
         if additions:
             new_mesh_f = np.concatenate([new_mesh_f, *additions])
         
         if self.visualize:
-            owners = [self.patch_mesh.f2patch[face] for face in new_f_id2raw_f_id]
+            owners = [self.patch_mesh.f2patch[face] for face in new_f_id2raw_f_id[:raw_f_len]]
             owners.extend(new_f_p_id[i] for i in range(raw_f_len, len(new_mesh_f)))
             f_colors = colors[np.asarray(owners, dtype=int)]
             mp.plot(new_mesh_v, new_mesh_f, f_colors)
@@ -658,7 +493,7 @@ class CylinderCut:
 
             na = np.linalg.norm(a)
             if na < eps:
-                raise ValueError("cylinder_axis is zero vector")
+                raise SurfaceCutError('invalid_surface', "Cylinder axis is zero")
             a = a / na
 
             # radial direction (axis -> p)
@@ -750,7 +585,11 @@ class CylinderCut:
             mp.plot(v1, f1, np.ones((f1.shape[0], 3)), shading={"wireframe": True})
         
         
-        return split_objects([{"v": v0, "f": f0, "patch": patch2f_in}, {"v": v1, "f": f1, "patch": patch2f_out}])
+        sources = np.asarray(new_f_id2raw_f_id, dtype=int)
+        return split_objects([
+            {"v": v0, "f": f0, "patch": patch2f_in, "source_faces": sources[f_in]},
+            {"v": v1, "f": f1, "patch": patch2f_out, "source_faces": sources[f_out]},
+        ])
 
 class PlaneTracingCut:
     def __init__(self, patch_mesh, verbose=True):
@@ -1767,13 +1606,14 @@ class CylinderTracingCut:
 class ConcaveCurveCut:
     def __init__(self, patch_mesh, *, visualize=True, verbose=True,
                  visualize_selection=True, input_fn=None, try_special_cases=True,
-                 surface_cut_backend='mesh', parametric_fallback=True):
+                 surface_cut_backend='mesh', parametric_fallback=True, automatic=False):
         self.patch_mesh = patch_mesh
         self.visualize = visualize
         self.verbose = verbose
         self.visualize_selection = visualize_selection
         self.input_fn = input if input_fn is None else input_fn
         self.try_special_cases = try_special_cases
+        self.automatic = automatic
         if surface_cut_backend not in {'mesh', 'parametric'}:
             raise ValueError("surface_cut_backend must be 'mesh' or 'parametric'")
         self.surface_cut_backend = surface_cut_backend
@@ -1861,7 +1701,7 @@ class ConcaveCurveCut:
                 if self.verbose:
                     print(f'Skip concave line {original_id}: certified hole={hole["type"]}; '
                           f'hole_id={hole["hole_id"]}; ' + '; '.join(hole['evidence']))
-            elif (lines_vert[original_id][0] == lines_vert[original_id][-1]
+            elif (not self.automatic and lines_vert[original_id][0] == lines_vert[original_id][-1]
                   and len(border_id_ordered[original_id]) > 1):
                 if self.verbose:
                     print(f'Skip concave line {original_id}: closed multi-border loop '
@@ -1875,7 +1715,7 @@ class ConcaveCurveCut:
             return False, []
 
         # JointSurfaceCut scans the whole patch graph.  If certified hole lines
-        # coexist with cutting candidates, use the already filtered manual
+        # coexist with cutting candidates, use the already filtered tracing
         # candidates instead of allowing the special case to consume a hole.
         if (self.try_special_cases and not self.excluded_hole_lines
                 and any(lines_vert[i][0] != lines_vert[i][-1] for i in cutting_indices)):
@@ -1886,6 +1726,10 @@ class ConcaveCurveCut:
         lines_vert = [lines_vert[i] for i in cutting_indices]
         border_id_ordered = [border_id_ordered[i] for i in cutting_indices]
         self.cutting_line_hole_features = [self.line_hole_features[i] for i in cutting_indices]
+        if self.automatic:
+            owners = [[{border_info[i]['p0'][0], border_info[i]['p1'][0]} for i in segments]
+                      for segments in border_id_ordered]
+            return self._select_automatically(lines_vert, owners)
 
         # show and select; candidate IDs are dense after hole lines are removed
         for i, hole in enumerate(self.cutting_line_hole_features):
@@ -1911,13 +1755,7 @@ class ConcaveCurveCut:
         if select_line_id < 0 or select_line_id >= len(lines_vert):
             raise ValueError(f'unsupported line index: {select_line_id}')
         select_line = lines_vert[select_line_id]
-        select_line_v_from, select_line_v_to = select_line[0], select_line[-1]
         
-        # # case 3.1: closed
-        # if select_line_v_from == select_line_v_to:
-        #     raise ValueError('closed line detected')
-    
-
         def show_candidate_reference(patches, patches_type):
             for index in range(len(patches)):
                 print(f'[{index}]: {patches_type[index]} patch {patches[index]}', flush=True)
@@ -1981,40 +1819,80 @@ class ConcaveCurveCut:
             select_type = patches_type[select_patch_index]
          
     
-        # Open guides share one curve-graph search for every fitted support.
-        if select_line_v_from != select_line_v_to:
+        objects, self.surface_cut_stats = self._cut_candidate(
+            select_line, select_patch_id, select_type, select_param,
+            visualize=self.visualize, verbose=self.verbose,
+        )
+        return True, objects
+
+    @timed('cut.auto_selection')
+    def _select_automatically(self, guides, segment_owners):
+        from cutting.auto_selection import MAX_TRIALS, concave_face_pairs, rank_references, score_cut
+
+        pm = self.patch_mesh
+        pairs = concave_face_pairs(pm, guides)
+        candidates = rank_references(pm, guides, segment_owners)
+        trials = candidates[:MAX_TRIALS]
+        uses = Counter(patch for line_id, patch, _ in trials if guides[line_id][0] != guides[line_id][-1])
+        intersection_cache = {}
+        best = None
+        failures = defaultdict(int)
+        for line_id, patch, shared in trials:
+            line = guides[line_id]
+            node = pm.graph.nodes[patch]
+            try:
+                objects, stats = self._cut_candidate(line, patch, node['type'], node['params'],
+                                                     visualize=False, verbose=False,
+                                                     intersection_cache=intersection_cache if uses[patch] > 1 else None)
+                score = score_cut(pm, objects, patch, pairs, concave_face_pairs(pm, [line]))
+            except SurfaceCutError as error:
+                failures[error.reason] += 1
+                continue
+            rank = (*score, not shared, line_id, patch)
+            if best is None or rank < best[0]:
+                best = (rank, objects, stats)
+        self.auto_selection_stats = dict(candidates=len(candidates),
+                                         trials=min(MAX_TRIALS, len(candidates)),
+                                         rejected=dict(failures))
+        if best is None:
+            if self.verbose:
+                print(f'Auto cut found no admissible candidate: {self.auto_selection_stats}')
+            return False, []
+        rank, objects, self.surface_cut_stats = best
+        self.auto_selection_stats.update(score=rank[:-3], split_supports=rank[2],
+                                         shared_reference=not rank[-3],
+                                         line=rank[-2], reference_patch=rank[-1])
+        if self.verbose:
+            print(f'Auto cut: {self.auto_selection_stats}')
+        if self.visualize:
+            for obj in objects:
+                mp.plot(obj['v'], obj['f'], np.ones(3), shading={"wireframe": False})
+        return True, objects
+
+    def _cut_candidate(self, line, patch, kind, params, *, visualize, verbose,
+                       intersection_cache=None):
+        start, end = line[0], line[-1]
+        if start != end:
             if self.surface_cut_backend == 'parametric':
                 from cutting.parametric_surface import ParametricSurfaceCut
                 cutter = ParametricSurfaceCut(
-                    self.patch_mesh, verbose=self.verbose,
+                    self.patch_mesh, verbose=verbose,
                     allow_fallback=self.parametric_fallback,
                 )
             else:
-                cutter = SurfaceTracingCut(self.patch_mesh, verbose=self.verbose)
-            objs = cutter.cut_from_to(
-                [(select_line_v_from, select_line_v_to, select_line)],
-                select_type, select_param, reference_p_id=select_patch_id,
-                viz=self.visualize,
+                cutter = SurfaceTracingCut(self.patch_mesh, verbose=verbose)
+            options = (dict(intersection_cache=intersection_cache)
+                       if self.surface_cut_backend == 'mesh' and intersection_cache is not None else {})
+            objects = cutter.cut_from_to(
+                [(start, end, line)], kind, params, reference_p_id=patch, viz=visualize, **options,
             )
-            self.surface_cut_stats = getattr(cutter, 'stats', {})
-            return True, objs
-
-        # Closed guides retain the existing parameter-cut strategies.
-        if select_type == 'Plane':
-            if self.verbose:
-                print(f'cut by plane: {select_param}')
-            planar_cut = PlaneCut(self.patch_mesh, visualize=self.visualize, verbose=self.verbose)
-            objs = planar_cut.cut_by_plane(select_param)
-            return True, objs
-        
-        elif select_type == 'Cylinder':
-            if self.verbose:
-                print(f'cut by cylinder: {select_param}')
-            cylinder_cut = CylinderCut(self.patch_mesh, visualize=self.visualize, verbose=self.verbose)
-            objs = cylinder_cut.cut_by_cylinder(select_param)
-            return True, objs
-            
-        else:
-            raise ValueError(f'unsupported reference surface type: {select_type}')
+            return objects, getattr(cutter, 'stats', {})
+        if kind == 'Plane':
+            cutter = PlaneCut(self.patch_mesh, visualize=visualize, verbose=verbose)
+            return cutter.cut_by_plane(params), {}
+        if kind == 'Cylinder':
+            cutter = CylinderCut(self.patch_mesh, visualize=visualize, verbose=verbose)
+            return cutter.cut_by_cylinder(params), {}
+        raise ValueError(f'unsupported reference surface type: {kind}')
         
         

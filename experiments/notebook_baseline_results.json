@@ -1,0 +1,261 @@
+{
+  "notebook": "/home/ruancz/project/segmentation_reconstruct/mesh_segmentation.ipynb",
+  "case_manifest": "/home/ruancz/project/segmentation_reconstruct/experiments/point2cyl/test/manifest.json",
+  "case_count": 32,
+  "methods": {
+    "point2cyl": {
+      "status": "existing_results_published",
+      "cases": 32,
+      "meshes": 32,
+      "watertight": 32,
+      "path": "/home/ruancz/project/segmentation_reconstruct/experiments/point2cyl/test",
+      "geometry_diagnosis": "/home/ruancz/project/segmentation_reconstruct/experiments/point2cyl/geometry_diagnosis.json"
+    },
+    "secad-net": {
+      "status": "tested",
+      "project": "/pub/data/ruancz/secad-net",
+      "commit": "29a9d4e12e18cb88adb72e6e55afaa15f4ee3842",
+      "cases": 32,
+      "meshes": 32,
+      "status_counts": {
+        "ok": 32
+      },
+      "watertight": 0,
+      "path": "/home/ruancz/project/segmentation_reconstruct/experiments/secad-net/test",
+      "storage": "/pub/data/ruancz/secad-net/test",
+      "obj_bytes": 259106256,
+      "parameters": {
+        "input_resolution": 64,
+        "grid_resolution": 128,
+        "threshold": 0.5,
+        "per_shape_finetuning_steps": 0
+      },
+      "results_csv": "/home/ruancz/project/segmentation_reconstruct/experiments/secad-net/results.csv",
+      "failed": [],
+      "checkpoint": "/pub/data/ruancz/secad-net/exp_log/notebook_pretrained/ModelParameters/best.pth",
+      "checkpoint_sha256": "69dcd2dd477aa4e54d199522735a15d29ba8d9e2846bcfc4d6977862bf51aced",
+      "boundary_diagnostics": [
+        {
+          "id": "00023435",
+          "base_boundary_edges": 1460,
+          "base_edges_on_sampling_boundary": 1460,
+          "expanded_domain_padding_per_side": 0.25,
+          "expanded_resolution": 192,
+          "expanded_watertight": false,
+          "expanded_report": "/pub/data/ruancz/secad-net/padded_domain_smoke/00023435/report.json"
+        },
+        {
+          "id": "00025063",
+          "base_boundary_edges": 1304,
+          "base_edges_on_sampling_boundary": 1304,
+          "expanded_domain_padding_per_side": 0.25,
+          "expanded_resolution": 192,
+          "expanded_watertight": false,
+          "expanded_report": "/pub/data/ruancz/secad-net/padded_domain_smoke/00025063/report.json"
+        }
+      ],
+      "quality_note": "The pretrained meshes are open. Both diagnostic examples have boundary edges on the sampling box and remain open when that box is expanded."
+    },
+    "neurcadrecon": {
+      "status": "tested",
+      "project": "/pub/data/ruancz/NeurCADRecon",
+      "commit": "794a102b544694a30413fd7ff1444bc9ac67f18b",
+      "cases": 32,
+      "meshes": 32,
+      "status_counts": {
+        "ok": 32
+      },
+      "watertight": 31,
+      "path": "/home/ruancz/project/segmentation_reconstruct/experiments/neurcadrecon/test",
+      "storage": "/pub/data/ruancz/NeurCADRecon/test",
+      "obj_bytes": 196063387,
+      "parameters": {
+        "iterations": 600,
+        "surface_samples": 20000,
+        "batch_points": 2048,
+        "grid_resolution": 128,
+        "official_default_iterations": 10000
+      },
+      "results_csv": "/home/ruancz/project/segmentation_reconstruct/experiments/neurcadrecon/results.csv",
+      "failed": [],
+      "geometry_quality_status": "diagnostic_only",
+      "geometry_recheck": "/home/ruancz/project/segmentation_reconstruct/experiments/neurcadrecon/geometry_recheck.json",
+      "eligible_for_main_comparison": false,
+      "geometry_summary": {
+        "meshes": 32,
+        "watertight": 31,
+        "voxel_iou_count": 31,
+        "voxel_iou_median": 0.9395698190508706,
+        "voxel_iou_min": 0.22228634081597323,
+        "voxel_iou_max": 0.9952652743546504,
+        "below_iou_threshold": {
+          "0.25": 1,
+          "0.5": 3,
+          "0.75": 10
+        },
+        "sampled_surface_distance_mean_median": 0.006550347915548015,
+        "open_ids": [
+          "00024036"
+        ]
+      },
+      "targeted_budget_runs": 3,
+      "targeted_extraction_runs": 1
+    },
+    "cad-recode": {
+      "method": "cad-recode",
+      "deployment_status": "test_complete",
+      "project": "/pub/data/ruancz/cad-recode",
+      "source_commit": "03e3262119b38939feaa44b8368ad8db99243d47",
+      "environment": "/pub/data/ruancz/.notebook-baselines-20261130/cad-python",
+      "runtime": "PyTorch 2.5.1+cu121 on NVIDIA V100",
+      "checkpoint": "filapro/cad-recode-v1.5",
+      "checkpoint_revision": "765e8cc315a1a77bd8c69ccd0b403bad20ce35e8",
+      "checkpoint_file": "/pub/data/ruancz/cad-recode/checkpoints/v1.5/model.safetensors",
+      "checkpoint_bytes": 3087786824,
+      "checkpoint_sha256": "6fe6acab9baf5ce03cc529750ea0adba14d0e25df642d8642993952061a05d6c",
+      "case_manifest": "/home/ruancz/project/segmentation_reconstruct/experiments/point2cyl/test/manifest.json",
+      "cases": 32,
+      "status_counts": {
+        "ok": 31,
+        "failed": 1
+      },
+      "generated_programs": 32,
+      "meshes": 31,
+      "watertight": 26,
+      "median_success_seconds": 6.657050114823505,
+      "parameters": {
+        "point_count": 256,
+        "random_seed": 0,
+        "precision": "float16",
+        "attention": "sdpa",
+        "max_new_tokens": 768,
+        "sampling": "greedy"
+      },
+      "path": "/home/ruancz/project/segmentation_reconstruct/experiments/cad-recode/test",
+      "results_csv": "/home/ruancz/project/segmentation_reconstruct/experiments/cad-recode/results.csv",
+      "failures": [
+        {
+          "id": "00023576",
+          "status": "failed",
+          "error": "StdFail_NotDone: GC_MakeArcOfCircle::Value() - no result"
+        }
+      ],
+      "previous_attempt": {
+        "method": "cad-recode",
+        "source": "/pub/data/ruancz/cad-recode",
+        "deployment_status": "weights_incomplete",
+        "checkpoint": "filapro/cad-recode-v1.5",
+        "checkpoint_revision": "765e8cc315a1a77bd8c69ccd0b403bad20ce35e8",
+        "expected_checkpoint_bytes": 3087786824,
+        "partial_checkpoint_bytes": {
+          "model.safetensors": 50337646
+        },
+        "samples": 32,
+        "attempted": 0,
+        "meshes": 0,
+        "reason": "Official weights download timed out or returned a truncated archive. Full-size and checksum checks did not pass.",
+        "environment": "V100; no GPU inference completed for this method.",
+        "deployment_log": "/pub/data/ruancz/.notebook-baselines-20261130/cad-recode-weights.log",
+        "adapter": "/home/ruancz/project/segmentation_reconstruct/experiments/notebook_baselines/cad_programs.py"
+      },
+      "batch_log": "/pub/data/ruancz/.notebook-baselines-20261130/resume-20261130/recode-batch.log"
+    },
+    "cadrille": {
+      "method": "cadrille",
+      "deployment_status": "test_complete",
+      "project": "/pub/data/ruancz/cadrille",
+      "source_commit": "d72acc687273d31d62afe62eb9ded8b66b835321",
+      "environment": "/pub/data/ruancz/.notebook-baselines-20261130/cad-python",
+      "runtime": "PyTorch 2.5.1+cu121 on NVIDIA V100",
+      "checkpoint": "maksimko123/cadrille-rl",
+      "checkpoint_revision": "712489b5890a0ce81b18cf441e14b2ed2eadc02a",
+      "checkpoint_file": "/pub/data/ruancz/cadrille/checkpoints/rl/model.safetensors",
+      "checkpoint_bytes": 4418370528,
+      "checkpoint_sha256": "f4e9e8873cfde47084b8d2f26e95822b64664537147ee3188a85cfdd5d17553f",
+      "case_manifest": "/home/ruancz/project/segmentation_reconstruct/experiments/point2cyl/test/manifest.json",
+      "cases": 32,
+      "status_counts": {
+        "ok": 32
+      },
+      "generated_programs": 32,
+      "meshes": 32,
+      "watertight": 32,
+      "median_success_seconds": 6.550475139520131,
+      "parameters": {
+        "point_count": 256,
+        "random_seed": 0,
+        "precision": "float16",
+        "attention": "sdpa",
+        "max_new_tokens": 768,
+        "sampling": "greedy"
+      },
+      "path": "/home/ruancz/project/segmentation_reconstruct/experiments/cadrille/test",
+      "results_csv": "/home/ruancz/project/segmentation_reconstruct/experiments/cadrille/results.csv",
+      "failures": [],
+      "previous_attempt": {
+        "method": "cadrille",
+        "source": "/pub/data/ruancz/cadrille",
+        "deployment_status": "weights_incomplete",
+        "checkpoint": "maksimko123/cadrille-rl",
+        "checkpoint_revision": "712489b5890a0ce81b18cf441e14b2ed2eadc02a",
+        "expected_checkpoint_bytes": 4418370528,
+        "partial_checkpoint_bytes": {
+          "model.safetensors.incomplete": 50347460
+        },
+        "samples": 32,
+        "attempted": 0,
+        "meshes": 0,
+        "reason": "Official weights download timed out or returned a truncated archive. Full-size and checksum checks did not pass.",
+        "environment": "V100; no GPU inference completed for this method.",
+        "deployment_log": "/pub/data/ruancz/.notebook-baselines-20261130/cadrille-weights.log",
+        "adapter": "/home/ruancz/project/segmentation_reconstruct/experiments/notebook_baselines/cad_programs.py"
+      },
+      "batch_log": "/pub/data/ruancz/.notebook-baselines-20261130/resume-20261130/cadrille-batch.log"
+    },
+    "ours": {
+      "status": "tested",
+      "cases": 32,
+      "native_csg": 32,
+      "meshes": 32,
+      "exact_brep_step": 30,
+      "watertight": 22,
+      "archived_auto": 27,
+      "automatic_reruns": 5,
+      "recovery_parameters": {
+        "00140923": {
+          "terminal_boundary_optimization": false,
+          "surface_cut_backend": "parametric",
+          "parametric_fallback": false
+        },
+        "00140967": {
+          "surface_cut_backend": "parametric",
+          "parametric_fallback": false
+        }
+      },
+      "occupancy_mesh_fallbacks": [
+        "00025183",
+        "00024961"
+      ],
+      "path": "/pub/data/ruancz/Ours/notebook_20261130/test",
+      "storage": "/pub/data/ruancz/Ours/notebook_20261130/test",
+      "manifest": "/pub/data/ruancz/Ours/notebook_20261130/manifest.json",
+      "scad_render": {
+        "renderer": "OpenSCAD 2021.01",
+        "source": "csg.scad",
+        "mesh": "csg.obj",
+        "mesh_frame": "source",
+        "rendered": 32,
+        "watertight": 29,
+        "non_watertight_ids": [
+          "00140400",
+          "00140750",
+          "00141097"
+        ]
+      }
+    }
+  },
+  "d2csg": {
+    "matching_preexisting_notebook_results": 0,
+    "execution": "No new D2CSG run was requested."
+  }
+}

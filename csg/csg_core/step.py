@@ -162,7 +162,7 @@ def _axis_frame(api, point, axis, seam_angle):
 
 
 def _bspline_wire(api, parameters, origin, axis, basis, start):
-    """Translate SciPy's extended periodic spline to a bounded OCCT curve.
+    """Translate a spline profile to a bounded OCCT wire.
 
     The nonperiodic OCCT representation uses the full extended knot/control
     arrays. Its active interval [knots[degree], knots[-degree-1]] is exactly
@@ -186,17 +186,27 @@ def _bspline_wire(api, parameters, origin, axis, basis, start):
         knot_array.SetValue(index, float(knot))
         multiplicities.SetValue(index, int(count))
     curve = api.Geom_BSplineCurve(poles, knot_array, multiplicities, degree, False)
+    first = float(knots[degree])
+    last = float(knots[-degree-1])
+    straight = parameters.get("spline_straight_span_start")
+    if straight is not None and not first < straight < last:
+        raise ValueError("spline straight span must start inside its active interval")
+    curved_end = last if straight is None else float(straight)
     # Exact knot insertion/clamping keeps the active curve unchanged and
     # avoids inconsistent planar-cap integration on extended knot domains.
-    curve.Segment(float(knots[degree]), float(knots[-degree - 1]))
-    edge = api.BRepBuilderAPI_MakeEdge(
-        curve, float(knots[degree]), float(knots[-degree - 1])
-    )
+    curve.Segment(first, curved_end)
+    edge = api.BRepBuilderAPI_MakeEdge(curve, first, curved_end)
     if not edge.IsDone():
-        raise ValueError("could not construct a closed B-spline profile edge")
+        raise ValueError("could not construct a B-spline profile edge")
     wire = api.BRepBuilderAPI_MakeWire(edge.Edge())
+    if straight is not None:
+        # Preserve the supported side as an analytic plane when extruded.
+        segment = api.BRepBuilderAPI_MakeEdge(curve.Value(curved_end), curve.Value(first))
+        if not segment.IsDone():
+            raise ValueError("could not construct the straight spline profile edge")
+        wire.Add(segment.Edge())
     if not wire.IsDone():
-        raise ValueError("could not construct a closed B-spline profile wire")
+        raise ValueError("could not construct a closed spline profile wire")
     return wire.Wire()
 
 
@@ -256,6 +266,19 @@ def _build_brep(node, *, spline_mode, tolerance, seam_angle):
                 shape = _boolean(api, operation, shape, build(child), tolerance)
             return shape
         p = current["parameters"]
+        if operation == "DRAFTED_EXTRUSION":
+            from .candidates import _drafted_extrusion_planes, _drafted_extrusion_rings
+
+            vertices = np.vstack(_drafted_extrusion_rings(p))
+            lower, upper = vertices.min(axis=0), vertices.max(axis=0)
+            margin = max(10.0 * tolerance, 1e-6 * np.linalg.norm(upper - lower))
+            normals, origins = _drafted_extrusion_planes(p)
+            return build({"op": "CUBE", "parameters": {
+                "center": (lower + upper) / 2.0, "size": upper - lower + 2.0 * margin,
+                "rotation": np.eye(3),
+                "clip_planes": [{"normal": normal, "point": point}
+                                for normal, point in zip(normals, origins)],
+            }})
         if operation == "CUBE":
             size = _vector(p["size"], "size")
             if np.any(size <= 0):
@@ -340,7 +363,7 @@ def _validation_samples(node):
     def check(current):
         if current["op"] not in {"EMPTY", "UNION", "DIFFERENCE", "INTERSECTION", "CUBE",
                                  "SPHERE", "CYLINDER", "CONE", "TORUS", "INNER_TORUS",
-                                 "EXTRUSION", "SPLINE_EXTRUSION"}:
+                                 "EXTRUSION", "SPLINE_EXTRUSION", "DRAFTED_EXTRUSION"}:
             raise ValueError(f"unsupported CSG operation: {current['op']}")
         if current["op"] == "CUBE" and "rotation" not in current["parameters"]:
             from scipy.spatial.transform import Rotation

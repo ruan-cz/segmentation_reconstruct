@@ -1,0 +1,57 @@
+{
+  "method": "Point2Cyl + IGR, union-only",
+  "surface_distance_units": "target_bounding_box_diagonal",
+  "run_directory": "/home/ruancz/project/csg/point2cyl/reconstruction_repo_mesh_20261129",
+  "samples": [
+    {
+      "sample_id": "00023435",
+      "target_path": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023435_385b221a0d58490b84f3edee_trimesh_000.obj",
+      "prediction_path": "/home/ruancz/project/csg/point2cyl/reconstruction_repo_mesh_20261129/00023435/reconstruction.obj",
+      "extrusion_count": 2,
+      "reconstruction_seconds": 4.795065350132063,
+      "prediction_watertight": true,
+      "target_watertight": true,
+      "surface": {
+        "surface_distance_mean": 0.06371953655879359,
+        "surface_distance_p95": 0.2698673525716167,
+        "normal_consistency": 0.4712618525536868,
+        "sample_count_per_mesh": 8192,
+        "seed": 0
+      },
+      "voxel": {
+        "voxel_iou": 0.16916044849005743,
+        "missing_volume_ratio": 0.10091362126245847,
+        "extra_volume_ratio": 4.31499169435216,
+        "volume_consistency": 0.1917884592409701,
+        "voxel_pitch": 0.01659422729833583
+      }
+    },
+    {
+      "sample_id": "00025063",
+      "target_path": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025063_9347be1a9dad4e70852dcce2_trimesh_000.obj",
+      "prediction_path": "/home/ruancz/project/csg/point2cyl/reconstruction_repo_mesh_20261129/00025063/reconstruction.obj",
+      "extrusion_count": 3,
+      "reconstruction_seconds": 2.7558859549462795,
+      "prediction_watertight": true,
+      "target_watertight": true,
+      "surface": {
+        "surface_distance_mean": 0.0241158540141091,
+        "surface_distance_p95": 0.10997134437248347,
+        "normal_consistency": 0.7696520128459725,
+        "sample_count_per_mesh": 8192,
+        "seed": 0
+      },
+      "voxel": {
+        "voxel_iou": 0.572295429248501,
+        "missing_volume_ratio": 0.008028379387602688,
+        "extra_volume_ratio": 0.7333208862335076,
+        "volume_consistency": 0.5796118606161171,
+        "voxel_pitch": 0.015175022184848785
+      },
+      "axial_ray_intersections": {
+        "target": 0,
+        "prediction": 2
+      }
+    }
+  ]
+}

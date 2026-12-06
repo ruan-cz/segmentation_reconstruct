@@ -43,6 +43,44 @@ def reference_case(kind, scale=1.):
     return (*disk(profile), params)
 
 
+def test_rejects_duplicate_projected_constraint_vertices(monkeypatch):
+    import triangle
+
+    vertices = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.],
+                         [.25, .25, 0.], [.25, .25, 0.]])
+    pm = PatchMesh(vertices[:3], np.array([[0, 1, 2]]), {0: [0]})
+    cutter = SurfaceTracingCut(pm, verbose=False)
+    monkeypatch.setattr(triangle, 'triangulate', lambda *_: pytest.fail('Invalid native input'))
+    from collections import defaultdict
+
+    with pytest.raises(SurfaceCutError, match='Invalid projected constraint vertices'):
+        cutter._triangulate(list(vertices), {0: {(0, 3), (1, 4)}}, defaultdict(set))
+
+
+def test_triangulates_split_edge_without_overlapping_boundary_constraints(monkeypatch):
+    from collections import defaultdict
+
+    import triangle
+
+    vertices = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.],
+                         [.25, 0., 0.], [.5, 0., 0.], [.75, 0., 0.]])
+    pm = PatchMesh(vertices[:3], np.array([[0, 1, 2]]), {0: [0]})
+    cutter = SurfaceTracingCut(pm, verbose=False)
+    triangulate = triangle.triangulate
+
+    def verify(data, options):
+        assert set(map(tuple, data['segments'])) == {
+            (0, 2), (1, 2), (0, 3), (3, 4), (4, 5), (1, 5),
+        }
+        return triangulate(data, options)
+
+    monkeypatch.setattr(triangle, 'triangulate', verify)
+    faces, sources = cutter._triangulate(
+        list(vertices), {0: {(0, 1), (0, 4), (1, 4)}}, defaultdict(set, {(0, 1): {3, 4, 5}}),
+    )
+    assert len(faces) == 4 and np.all(sources == 0)
+
+
 @pytest.mark.parametrize('kind', ['Plane', 'Cylinder', 'Sphere', 'Cone', 'Torus', 'SplineExtrusion'])
 def test_every_surface_type_closes_and_separates_without_changing_source_geometry(kind):
     v, f, guide, params = reference_case(kind)
@@ -173,3 +211,61 @@ def test_reference_constant_cache_tracks_mutated_plane_cylinder_and_cone_paramet
     np.testing.assert_allclose(cone.values([[1., 0., 1.]]), [0.], atol=1e-15)
     cone.params['half_angle'] = np.pi/6
     np.testing.assert_array_equal(cone.values([[1., 0., 1.]]), [np.cos(np.pi/6)-np.sin(np.pi/6)])
+
+
+def test_cylinder_pruning_keeps_intersection_hidden_from_vertex_signs():
+    from cutting.surface import ReferenceSurface
+
+    cylinder = ReferenceSurface('Cylinder', [0., 0., 0., 0., 0., 1., 1.])
+    exterior = [[1.01, -0.4, 0.], [1.01, 0.4, 0.], [1.03, 0., 0.5]]
+    crossing = [[-1.1, 0., 0.], [1.1, 0., 0.], [0., 1.1, 0.5]]
+    triangles = np.array([exterior, crossing])
+    assert np.all(cylinder.values(triangles) > 0)
+    np.testing.assert_array_equal(cylinder.excludes_zero(triangles, 1e-8), [True, False])
+
+
+def test_torus_pruning_distinguishes_tube_interior_from_crossing_the_hole():
+    from cutting.surface import ReferenceSurface
+
+    torus = ReferenceSurface('Torus', [0., 0., 0., 0., 0., 1., 2., .5])
+    interior = [[2., 0., 0.], [2.05, .02, .05], [1.95, -.01, -.05]]
+    crossing = [[1.8, .1, 0.], [-1.8, .1, 0.], [0., 1.8, 0.]]
+    triangles = np.array([interior, crossing])
+    assert np.all(torus.values(triangles) < 0)
+    np.testing.assert_array_equal(torus.excludes_zero(triangles, 1e-8), [True, False])
+
+
+def test_triangle_backend_rejection_is_a_rejected_cut(monkeypatch):
+    from collections import defaultdict
+
+    import triangle
+
+    vertices = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]])
+    pm = PatchMesh(vertices, np.array([[0, 1, 2]]), {0: [0]})
+
+    def reject(*args):
+        raise RuntimeError('Triangulation failed')
+
+    monkeypatch.setattr(triangle, 'triangulate', reject)
+    cutter = SurfaceTracingCut(pm, verbose=False)
+    points = [*vertices, np.array([0.5, 0., 0.])]
+    with pytest.raises(SurfaceCutError) as failure:
+        cutter._triangulate(points, {0: {(2, 3)}}, defaultdict(set, {(0, 1): {3}}))
+    assert failure.value.reason == 'triangulation_failed'
+    np.testing.assert_array_equal(pm.f, [[0, 1, 2]])
+
+
+def test_shared_reference_reuses_geometry_without_reusing_guide():
+    vertices, faces, first, params = reference_case('Cylinder')
+    pm = PatchMesh(vertices, faces, {0: list(range(len(faces)))})
+    cutter = SurfaceTracingCut(pm, verbose=False, curve_tolerance=.01, max_depth=5)
+    cache = {}
+    cutter.cut_from_to([(first[0], first[-1], first)], 'Cylinder', params, intersection_cache=cache)
+    second = [*range(first[-1], 17), first[0]]
+    operation = [(second[0], second[-1], second)]
+    shared = cutter.cut_from_to(operation, 'Cylinder', params, intersection_cache=cache)
+    assert cutter.stats['intersection_reused'] and len(cache) == 1
+    fresh = cutter.cut_from_to(operation, 'Cylinder', params)
+    for cached_part, fresh_part in zip(shared, fresh):
+        for key in ('v', 'f', 'source_faces'):
+            np.testing.assert_array_equal(cached_part[key], fresh_part[key])

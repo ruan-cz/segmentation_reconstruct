@@ -1,0 +1,198 @@
+{
+  "manifest": {
+    "dataset": "ABC v00",
+    "chunk": "0000",
+    "catalog": "/pub/data/ruancz/ABC/reports/0000.jsonl",
+    "seed": 20261130,
+    "target_sample_count": 1000,
+    "maximum_faces": 20000,
+    "input_filter": "finite positive-volume watertight single-component triangle mesh after coincident vertex weld ignoring normal/texture seams",
+    "number_face_eligible": 1198,
+    "number_geometry_eligible": 1102,
+    "number_selected": 1000,
+    "number_documents": 541,
+    "segmentation": {
+      "cut_mode": "auto",
+      "pre_split_angle_degrees": 83,
+      "primitive_fit_threshold": 0.95,
+      "terminal_fit_threshold": 0.97,
+      "vsa_max_proxies": 50,
+      "vsa_max_iters": 50,
+      "max_fragment_area_ratio": 0.03,
+      "surface_cut_backend": "mesh",
+      "parametric_fallback": true,
+      "visualize": false,
+      "verbose": false,
+      "visualize_selection": false,
+      "visualize_vsa": false
+    },
+    "per_case_timeout_seconds": 120,
+    "voxel_resolution": 48,
+    "boundary_samples": 1024,
+    "boundary_normal_offset_in_gt_diagonals": 0.005
+  },
+  "requested_prefix_count": 1000,
+  "raw_root": "/home/ruancz/project/csg/abc0000_pair_20261130",
+  "scored_pairs": 999,
+  "paired_valid_count": 746,
+  "score_domain": "reference bounding box padded by 25% per side per axis",
+  "score_status": {
+    "ok": 999,
+    "failed": 1
+  },
+  "paired_iou_improvement": {
+    "mean": 0.32012072215311377,
+    "ci95": [
+      0.2936072722850731,
+      0.34437175949724075
+    ],
+    "number_documents": 425
+  },
+  "methods": {
+    "ours": {
+      "reconstruction_status": {
+        "ok": 764,
+        "timeout": 224,
+        "failed": 12
+      },
+      "valid_geometry_count": 763,
+      "valid_fraction_of_scored": 0.7637637637637638,
+      "valid_only": {
+        "voxel_iou": {
+          "n": 763,
+          "mean": 0.7618436477380042,
+          "median": 0.9571865443425076,
+          "sd": 0.31613717471945574
+        },
+        "missing_volume_ratio": {
+          "n": 763,
+          "mean": 0.06498143053097188,
+          "median": 0.0001232134056185313,
+          "sd": 0.17207982693012583
+        },
+        "extra_volume_ratio": {
+          "n": 763,
+          "mean": 1.3980735669487663,
+          "median": 0.027279196647426267,
+          "sd": 9.331316988200953
+        },
+        "boundary_accuracy": {
+          "n": 760,
+          "mean": 0.8254893079281043,
+          "median": 0.9818643885334646,
+          "sd": 0.2701588636528655
+        }
+      },
+      "paired_valid": {
+        "voxel_iou": {
+          "n": 746,
+          "mean": 0.761853324137368,
+          "median": 0.9548810155352466,
+          "sd": 0.31568100362642587
+        },
+        "missing_volume_ratio": {
+          "n": 746,
+          "mean": 0.06455692929499465,
+          "median": 0.0001237571067868915,
+          "sd": 0.1710419339793424
+        },
+        "extra_volume_ratio": {
+          "n": 746,
+          "mean": 1.3930396262962816,
+          "median": 0.02848748365897608,
+          "sd": 9.411522111241164
+        },
+        "boundary_accuracy": {
+          "n": 743,
+          "mean": 0.825430066897298,
+          "median": 0.9814453125,
+          "sd": 0.26994955716866165
+        }
+      },
+      "failure_as_zero_iou": {
+        "n": 999,
+        "mean": 0.5818685717958931,
+        "median": 0.7614889705882353,
+        "sd": 0.4256004435154083
+      },
+      "successful_wall_seconds": {
+        "n": 763,
+        "mean": 27.258182922767556,
+        "median": 15.276445001130924,
+        "sd": 30.013507015111003
+      }
+    },
+    "point2cyl": {
+      "reconstruction_status": {
+        "ok": 995,
+        "failed": 5
+      },
+      "valid_geometry_count": 972,
+      "valid_fraction_of_scored": 0.972972972972973,
+      "valid_only": {
+        "voxel_iou": {
+          "n": 972,
+          "mean": 0.40836794642626156,
+          "median": 0.3970601228088195,
+          "sd": 0.24363043998529058
+        },
+        "missing_volume_ratio": {
+          "n": 972,
+          "mean": 0.09519769972344547,
+          "median": 0.057182436993103464,
+          "sd": 0.13169482743621877
+        },
+        "extra_volume_ratio": {
+          "n": 972,
+          "mean": 5.441286337286248,
+          "median": 1.2624525678074727,
+          "sd": 39.929903606519204
+        },
+        "boundary_accuracy": {
+          "n": 969,
+          "mean": 0.3346022422996816,
+          "median": 0.2666015625,
+          "sd": 0.2636308261577015
+        }
+      },
+      "paired_valid": {
+        "voxel_iou": {
+          "n": 746,
+          "mean": 0.44173260198425424,
+          "median": 0.4378041192984052,
+          "sd": 0.24570978175537875
+        },
+        "missing_volume_ratio": {
+          "n": 746,
+          "mean": 0.09325138908161988,
+          "median": 0.05456438996970332,
+          "sd": 0.13029283042653975
+        },
+        "extra_volume_ratio": {
+          "n": 746,
+          "mean": 4.863905417170555,
+          "median": 1.0818799440251086,
+          "sd": 44.004632498249705
+        },
+        "boundary_accuracy": {
+          "n": 743,
+          "mean": 0.3719181574930922,
+          "median": 0.3203125,
+          "sd": 0.26807071470899463
+        }
+      },
+      "failure_as_zero_iou": {
+        "n": 999,
+        "mean": 0.3973309749012275,
+        "median": 0.3873260290198401,
+        "sd": 0.2492783545788862
+      },
+      "successful_wall_seconds": {
+        "n": 972,
+        "mean": 3.404567124250914,
+        "median": 3.536876233993098,
+        "sd": 0.6765767190935739
+      }
+    }
+  }
+}

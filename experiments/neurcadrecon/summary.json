@@ -1,0 +1,45 @@
+{
+  "status": "tested",
+  "project": "/pub/data/ruancz/NeurCADRecon",
+  "commit": "794a102b544694a30413fd7ff1444bc9ac67f18b",
+  "cases": 32,
+  "meshes": 32,
+  "status_counts": {
+    "ok": 32
+  },
+  "watertight": 31,
+  "path": "/home/ruancz/project/segmentation_reconstruct/experiments/neurcadrecon/test",
+  "storage": "/pub/data/ruancz/NeurCADRecon/test",
+  "obj_bytes": 196063387,
+  "parameters": {
+    "iterations": 600,
+    "surface_samples": 20000,
+    "batch_points": 2048,
+    "grid_resolution": 128,
+    "official_default_iterations": 10000
+  },
+  "results_csv": "/home/ruancz/project/segmentation_reconstruct/experiments/neurcadrecon/results.csv",
+  "failed": [],
+  "geometry_quality_status": "diagnostic_only",
+  "geometry_recheck": "/home/ruancz/project/segmentation_reconstruct/experiments/neurcadrecon/geometry_recheck.json",
+  "eligible_for_main_comparison": false,
+  "geometry_summary": {
+    "meshes": 32,
+    "watertight": 31,
+    "voxel_iou_count": 31,
+    "voxel_iou_median": 0.9395698190508706,
+    "voxel_iou_min": 0.22228634081597323,
+    "voxel_iou_max": 0.9952652743546504,
+    "below_iou_threshold": {
+      "0.25": 1,
+      "0.5": 3,
+      "0.75": 10
+    },
+    "sampled_surface_distance_mean_median": 0.006550347915548015,
+    "open_ids": [
+      "00024036"
+    ]
+  },
+  "targeted_budget_runs": 3,
+  "targeted_extraction_runs": 1
+}

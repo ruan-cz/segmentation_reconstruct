@@ -5,6 +5,7 @@ import pytest
 import trimesh
 
 from csg.graph_construct import prepare_patch_graph
+from csg.csg_core.boolean import _build_additive_ir, _candidate_to_ir
 from csg.csg_reconstruction import (
     BooleanCSGReconstructor,
     CSGValidator,
@@ -28,6 +29,38 @@ from csg.csg_reconstruction import (
     reconstruct_csg_tree,
     validate_csg,
 )
+
+
+def test_closed_torus_is_not_discarded_as_a_transition_without_support():
+    mesh = trimesh.creation.torus(major_radius=2.0, minor_radius=0.4)
+    candidate = PrimitiveCandidate(
+        "TORUS", {"center": [0, 0, 0], "axis": [0, 0, 1],
+                  "major_radius": 2.0, "minor_radius": 0.4},
+        [0], 0.0, 1.0, operation="ADD",
+        metadata={"transition": True, "orientation_score": 1.0},
+    )
+    nodes = [(candidate, _candidate_to_ir(candidate))]
+    assert _build_additive_ir(nodes, [{"mesh": mesh}], 0.85)["op"] == "TORUS"
+    mesh.update_faces(np.arange(len(mesh.faces) - 1))
+    assert _build_additive_ir(nodes, [{"mesh": mesh}], 0.85)["op"] == "EMPTY"
+
+
+def test_thin_annulus_keeps_outer_wall_and_bore_as_distinct_cylinders():
+    mesh = trimesh.creation.annulus(r_min=0.98, r_max=1.0, height=0.2, sections=64)
+    axial = mesh.face_normals[:, 2]
+    radial = np.linalg.norm(mesh.triangles_center[:, :2], axis=1)
+    labels = np.where(axial > .5, 0, np.where(axial < -.5, 1, np.where(radial > .99, 2, 3)))
+    mesh.visual.face_colors = np.column_stack((labels, np.zeros((len(labels), 2)))).astype(np.uint8)
+    _, _, results, graph = prepare_patch_graph(mesh, min_faces=1)
+    candidates = generate_primitive_candidates(results, graph)
+    classify_boolean_operations(candidates, results)
+    ir, selected, _ = reconstruct_csg_tree(candidates, results)
+    assert {(c.primitive_type, c.operation) for c in selected} == {
+        ("CYLINDER", "ADD"), ("CYLINDER", "SUBTRACT"),
+    }
+    assert csg_contains(ir, [[0., 0., 0.], [.99, 0., 0.], [1.01, 0., 0.]]).tolist() == [
+        False, True, False,
+    ]
 
 
 def _prepare_example_graph(ply_path):
@@ -597,6 +630,26 @@ def test_00025063_both_end_rounds_trim_the_hexagonal_nut():
     assert report["voxel_iou"] > 0.999
 
 
+def test_00140936_countersinks_render_as_continuous_radial_profiles():
+    _, _, results, graph = _prepare_example_graph(
+        "example_data/final/ply/00140936_9a2b76f7e489ea90f5e41ef8_trimesh_007/gt.ply"
+    )
+    candidates = generate_primitive_candidates(results, graph)
+    classify_boolean_operations(candidates, results)
+    ir, _, _ = reconstruct_csg_tree(candidates, results)
+    cuts = [item for item in ir["children"][1]["children"] if "revolved_cutter" in item]
+    assert len(cuts) == 2
+    for cutter in cuts:
+        cylinder, cone = cutter["children"]
+        radius, throat = cutter["revolved_cutter"]["profile"][2]
+        assert cylinder["op"] == "CYLINDER" and cone["op"] == "CONE"
+        assert cylinder["parameters"]["extent"][1] > throat
+        assert np.isclose(cone["parameters"]["extent"][0], throat)
+        assert np.isclose(radius, throat * np.tan(cone["parameters"]["angle"]))
+    scad = csg_to_openscad(ir)
+    assert scad.count("rotate_extrude(") == 2
+
+
 def test_00141097_stepped_hole_cutters_overlap_at_seam():
     ply_path = Path(
         "example_data/final/ply/"
@@ -916,6 +969,39 @@ def test_free_curve_spline_extrusion_candidate_parameters():
     )
 
 
+def test_00025183_spline_boss_shares_the_cube_side_plane():
+    from scipy.interpolate import BSpline
+
+    _, _, results, graph = _prepare_example_graph(
+        "example_data/final/ply/00025183_021c990acfc648618a49bd47_trimesh_000/gt.ply"
+    )
+    candidates = generate_primitive_candidates(results, graph)
+    classify_boolean_operations(candidates, results)
+    ir, _, _ = reconstruct_csg_tree(candidates, results)
+    body = ir["children"][0]["children"]
+    box = next(node["parameters"] for node in body if node["op"] == "CUBE")
+    spline = next(node["parameters"] for node in body if node["op"] == "SPLINE_EXTRUSION")
+    curve = BSpline(spline["spline_knots"], spline["spline_control_points"], spline["spline_degree"])
+    u = np.linspace(spline["spline_straight_span_start"], curve.t[-curve.k-1], 17)
+    axis, basis, origin = (np.asarray(spline[key]) for key in ("axis", "basis", "axis_point"))
+    lower, upper = spline["extent"]
+    rotation = np.asarray(box["rotation"])
+    cube_radius = np.abs(rotation) @ (np.asarray(box["size"]) / 2.)
+    cube_upper_x = box["center"][0] + cube_radius[0]
+    cube_lower_y = box["center"][1] - cube_radius[1]
+    wall = origin + curve(u) @ basis.T
+    np.testing.assert_allclose((wall + lower*axis)[:, 1], cube_lower_y, rtol=0., atol=1e-13)
+    np.testing.assert_allclose((wall + upper*axis)[:, 1], cube_lower_y, rtol=0., atol=1e-13)
+    assert origin[0] + lower*axis[0] < cube_upper_x - 1e-7
+    assert origin[0] + upper*axis[0] > cube_upper_x
+
+    x, z = np.meshgrid(cube_upper_x + np.array([-1e-4, 1e-4, 0.05]), wall[1:-1, 2])
+    points = np.column_stack((x.ravel(), np.full(x.size, cube_lower_y), z.ravel()))
+    offset = np.array([0., 5e-6, 0.])
+    assert csg_contains(ir, points + offset).all()
+    assert not csg_contains(ir, points - offset).any()
+
+
 def test_curved_primitive_fitting():
     theta = np.linspace(0.0, 1.6 * np.pi, 60)
     height = np.linspace(-2.0, 3.0, 25)
@@ -1059,6 +1145,52 @@ def test_polygonal_extrusion_candidate_and_openscad_output():
     )
     assert "linear_extrude" in openscad
     assert "polygon(points=" in openscad
+
+
+def test_drafted_extrusion_from_noncongruent_caps():
+    count = 5
+    angles = np.arange(count) * (2 * np.pi / count)
+    base = np.column_stack((np.cos(angles), np.sin(angles)))
+    drift = np.array([0.01, -0.005])
+    vertices = np.vstack((
+        np.column_stack((base, np.zeros(count))),
+        np.column_stack((0.97 * base + drift, np.full(count, 0.01))),
+    ))
+    faces = [(0, index + 1, index) for index in range(1, count - 1)]
+    faces += [(count, count + index, count + index + 1) for index in range(1, count - 1)]
+    labels = [0] * (count - 2) + [1] * (count - 2)
+    for index in range(count):
+        following = (index + 1) % count
+        faces += [(index, following, count + following), (index, count + following, count + index)]
+        labels += [index + 2] * 2
+    mesh = trimesh.Trimesh(vertices=vertices, faces=faces, process=False)
+    mesh.visual.face_colors = [(40 * label, 0, 0, 255) for label in labels]
+    target, _, results, graph = prepare_patch_graph(mesh)
+
+    (drafted,) = [item for item in generate_extrusion_candidates(results, graph)
+                  if item.metadata.get("drafted_extrusion")]
+    assert set(drafted.patch_ids) == set(range(count + 2))
+    candidates = generate_primitive_candidates(results, graph)
+    classify_boolean_operations(candidates, results)
+    ir, selected, report = reconstruct_csg_tree(candidates, results)
+    assert selected[0].metadata["drafted_extrusion"]
+    assert ir["op"] == "DRAFTED_EXTRUSION"
+    assert len(ir["parameters"]["polygon"]) == count
+    assert ir["parameters"]["top_scale"] == pytest.approx(0.97)
+    assert report["patch_coverage"] == pytest.approx(1.0)
+    face_points = target.triangles_center
+    offsets = 1e-5 * target.face_normals
+    assert np.all(csg_contains(ir, face_points - offsets))
+    assert not np.any(csg_contains(ir, face_points + offsets))
+    scad = csg_to_openscad(ir)
+    assert "linear_extrude(height=0.01, scale=0.97, slices=1" in scad
+    assert "polygon(points=" in scad
+    assert "intersection()" not in scad and "cube(" not in scad
+
+    mesh.update_faces(np.arange(len(mesh.faces) - 1))
+    _, _, open_results, open_graph = prepare_patch_graph(mesh)
+    assert not any(item.metadata.get("drafted_extrusion")
+                   for item in generate_extrusion_candidates(open_results, open_graph))
 
 
 def test_difference_hole_csg():

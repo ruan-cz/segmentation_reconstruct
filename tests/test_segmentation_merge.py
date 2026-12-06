@@ -39,6 +39,21 @@ def consistent(pm):
         assert edge['border_v'] and not edge['dirty']
 
 
+def test_pre_split_preserves_faces_at_a_welded_disconnected_vertex_fan():
+    vertices = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.],
+                         [-1., 0., 0.], [0., -1., 0.], [0., 0., -1.]])
+    first = np.array([[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]])
+    second = np.array([0, 4, 5, 6])[first[:, ::-1]]
+    faces = np.concatenate((first, second))
+    patches, _, _ = core.pre_split(vertices, faces, verbose=False)
+    pm = PatchMesh(vertices, faces, patches)
+    np.testing.assert_array_equal(np.sort(np.concatenate(patches)), np.arange(len(faces)))
+    assert all(np.all(ids < 4) or np.all(ids >= 4) for ids in patches)
+    bt = BorderType(pm, visualize=False, verbose=False)
+    bt.get_all_borders()
+    consistent(pm)
+
+
 def test_border_type_uses_local_dihedral_sign_when_patch_average_disagrees(monkeypatch):
     mesh = trimesh.creation.box()
     _, labels = np.unique(np.round(mesh.face_normals), axis=0, return_inverse=True)
@@ -154,6 +169,22 @@ def test_seam_precheck_allows_different_outliers_on_each_side():
     assert fitter.accepts_seam(samples, 'Plane', np.array([0., 0., 1., 0.]))
 
 
+def test_coherent_crease_is_preserved_within_the_joint_fit_normal_tolerance():
+    angle = np.deg2rad(34.)
+    theta = np.arange(24) * (2 * np.pi / 24)
+    radial = np.c_[np.cos(theta), np.sin(theta), np.zeros_like(theta)]
+    axis = np.array([0., 0., 1.])
+    points = radial + axis
+    cylinder = dict(type='Cylinder', params=np.r_[0., 0., 0., axis, 1.])
+    cone = dict(type='Cone', params=np.r_[0., 0., 1. - 1. / np.tan(angle), axis, angle])
+    samples = (points, radial, radial * np.cos(angle) - axis * np.sin(angle))
+
+    v, f, _ = strips(2)
+    assert SurfaceFitter(v, f).accepts_seam(samples)
+    assert SurfaceFitter.has_supported_crease(samples, cylinder, cone)
+    assert not SurfaceFitter.has_supported_crease(samples, cylinder, cylinder)
+
+
 def test_small_constituent_is_not_hidden_by_union_inlier_rate():
     v, f, _ = strips(40)
     # Last strip bends slightly; its tiny face count must not be swallowed.
@@ -241,7 +272,8 @@ def test_opt_in_small_concave_closure_is_detected_without_erasing_cut_line():
     consistent(pm)
 
 
-def test_fragment_label_suppression_runs_after_cut_partition_only():
+@pytest.mark.parametrize('protected', [False, True])
+def test_fragment_label_suppression_runs_after_cut_partition_only(protected):
     from cutting.hierarchical import _suppress_fragment_labels
 
     part = dict(f=np.zeros((6, 3), dtype=int), patch={2: [0, 1], 7: [2, 3, 4, 5]})
@@ -249,9 +281,32 @@ def test_fragment_label_suppression_runs_after_cut_partition_only():
         part, np.arange(10, 16),
         (dict(source_faces=np.array([10, 11]),
               target_faces=[np.array([99]), np.array([12, 13, 14, 15])]),),
+        protected_faces=np.array([protected, False, False, False, False, False]),
     )
-    assert stats == dict(candidates=1, applied=1, moved_faces=2)
-    assert part['patch'] == {7: [0, 1, 2, 3, 4, 5]}
+    if protected:
+        assert stats == dict(candidates=1, applied=0, moved_faces=0)
+        assert part['patch'] == {2: [0, 1], 7: [2, 3, 4, 5]}
+    else:
+        assert stats == dict(candidates=1, applied=1, moved_faces=2)
+        assert part['patch'] == {7: [0, 1, 2, 3, 4, 5]}
+
+
+def test_00023792_keeps_convex_cylinder_wall_and_cap_separate():
+    from pathlib import Path
+    from utils.mesh_utils import read_triangle_mesh
+
+    path = (Path(__file__).resolve().parents[1] / 'example_data' / 'selected' /
+            '00023792_30c31f050d2c40139e9b36ca_trimesh_001.obj')
+    v, f = read_triangle_mesh(path)
+    parts = hierarchical.mesh_segment(
+        v, f, visualize=False, visualize_selection=False, verbose=False,
+        pre_split_angle_degrees=83, primitive_fit_threshold=.95,
+        terminal_fit_threshold=.97, max_fragment_area_ratio=.03,
+    )
+    assert sorted(len(part['patch']) for part in parts) == [1, 1, 2, 2, 5]
+    assert sorted(len(faces) for part in parts for faces in part['patch'].values()) == [
+        919, 932, 933, 1034, 2404, 3188, 3591, 3591, 5445, 5445, 12650,
+    ]
 
 
 def test_crease_guard_retains_box_faces_and_nonadjacent_patches():

@@ -6,6 +6,7 @@ Rotated planar supports use a convex plane envelope.
 """
 from utils.seg_timing import timed
 
+from collections import Counter
 import time
 
 import networkx as nx
@@ -36,6 +37,14 @@ class PlaneEnvelope:
 
     def values(self, points):
         return np.max(np.asarray(points) @ self.normals.T + self.offsets, axis=1)
+
+    def excludes_zero(self, triangles, tolerance):
+        values = np.asarray(triangles) @ self.normals.T + self.offsets
+        lower = values.min(axis=1).max(axis=1)
+        roundoff = 64*np.finfo(float).eps * (
+            np.max(np.abs(triangles), axis=(1, 2)) + np.max(np.abs(self.offsets))
+        )
+        return lower > tolerance + roundoff
 
 
 class JointSurfaceCut:
@@ -262,11 +271,23 @@ class JointSurfaceCut:
     @timed('cut.joint')
     def cut(self, candidate=None):
         candidates = self.candidates() if candidate is None else [candidate]
+        uses = Counter(tuple(proposal['reference_patches']) for proposal in candidates)
+        intersection_cache = {}
+        failed_geometry = {}
         failures = []
         for proposal in candidates:
+            references = tuple(proposal['reference_patches'])
+            support = SurfaceTracingCut._intersection_key(proposal['support'], references)
+            key = (support, tuple(map(tuple, proposal['guides']))) if support is not None else None
+            if key in failed_geometry:
+                failures.append(dict(reference_patches=proposal['reference_patches'], reason=failed_geometry[key]))
+                continue
             try:
-                return self._cut(proposal)
+                cache = intersection_cache if uses[references] > 1 else None
+                return self._cut(proposal, intersection_cache=cache)
             except SurfaceCutError as error:
+                if key is not None:
+                    failed_geometry[key] = error.reason
                 failures.append(dict(reference_patches=proposal['reference_patches'], reason=error.reason))
         self.stats = dict(candidates=len(candidates), failures=failures)
         return False, []
@@ -351,17 +372,20 @@ class JointSurfaceCut:
             return None
         return cuts
 
-    def _cut(self, proposal):
+    def _cut(self, proposal, *, intersection_cache=None):
         start = time.perf_counter()
         pm = self.pm
         kernel = SurfaceTracingCut(pm, verbose=False, tolerance=self.tolerance, max_depth=self.max_depth)
-        vertices, graph, segments, boundary = kernel._intersection_graph(proposal['support'], proposal['reference_patches'])
+        prepared, graph = kernel._prepare_intersection(
+            proposal['support'], proposal['reference_patches'], intersection_cache)
+        vertices, boundary = prepared.vertices, prepared.boundary
         guides = []
         for chain in proposal['guides']:
             expanded = [chain[0]]
             for a, b in zip(chain, chain[1:]):
                 direction = pm.v[b]-pm.v[a]
-                points = sorted(boundary[tuple(sorted((a, b)))], key=lambda p: np.dot(vertices[p]-pm.v[a], direction))
+                points = sorted(boundary.get(tuple(sorted((a, b))), ()),
+                                key=lambda p: np.dot(vertices[p]-pm.v[a], direction))
                 expanded.extend([*points, b])
             guides.append(expanded)
         endpoints = {p for chain in guides for p in (chain[0], chain[-1])}
@@ -374,12 +398,13 @@ class JointSurfaceCut:
             for a in (0, 1):
                 for b in (0, 1):
                     source, target = first[-1 if a == 0 else 0], second[0 if b == 0 else -1]
-                    allowed = endpoints-{source, target}
-                    view = nx.subgraph_view(
-                        graph, filter_node=lambda p, allowed=allowed: p not in allowed
-                    )
+                    blocked = endpoints-{source, target}
+
+                    def weight(left, right, data):
+                        return None if left in blocked or right in blocked else data['weight']
+
                     try:
-                        path = nx.shortest_path(view, source, target, weight='weight')
+                        path = nx.shortest_path(graph, source, target, weight=weight)
                     except (nx.NetworkXNoPath, nx.NodeNotFound):
                         continue
                     length = sum(graph[u][v]['weight'] for u, v in zip(path, path[1:]))
@@ -408,7 +433,7 @@ class JointSurfaceCut:
                 closures.append((cost, edges))
         if not closures:
             raise SurfaceCutError('no_joint_circle', 'No simple circle connects all guide chains')
-        faces, sources = kernel._triangulate(vertices, segments, boundary)
+        faces, sources = prepared.triangulate(kernel)
         vertices = np.asarray(vertices)
         required = {tuple(sorted(edge)) for chain in guides for edge in zip(chain, chain[1:])}
         attempts = []
@@ -420,7 +445,8 @@ class JointSurfaceCut:
                 attempts.append((sum(cost for cost, _ in closures), combined, 'complementary'))
         attempts.extend((cost, edges, 'single') for cost, edges in closures)
         for cost, edges, mode in attempts:
-            objects = split_face_components(vertices, faces, sources, pm, edges, required)
+            objects = split_face_components(vertices, faces, sources, pm, edges, required,
+                                            partition=prepared.partition)
             if objects is None:
                 continue
             self.stats = dict(kernel.stats, reference_patches=proposal['reference_patches'],

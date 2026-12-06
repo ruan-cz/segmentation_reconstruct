@@ -1,5 +1,6 @@
 import numpy as np
 from scipy.optimize import least_squares
+from functools import wraps
 import igl
 import meshplot as mp
 
@@ -115,6 +116,40 @@ def _optimization_sample(points, limit=384):
         return points
     ids = np.sort(np.random.default_rng(0).choice(len(points), limit, replace=False))
     return points[ids]
+
+
+class _UnsupportedStart(Exception):
+    pass
+
+
+def _screened_least_squares(residual, initial, assess, probe_rate, budget, *, jac, **options):
+    """Stop a low-support start; let a promising solve continue without restarting."""
+    probe_budget = 24
+    if probe_rate is None or budget <= probe_budget:
+        return least_squares(residual, initial, jac=jac, max_nfev=budget, **options)
+    evaluations = 0
+    accepted = initial
+
+    @wraps(jac)
+    def remember(parameters):
+        nonlocal accepted
+        accepted = parameters.copy()
+        return jac(parameters)
+
+    @wraps(residual)
+    def probe(parameters):
+        nonlocal evaluations
+        evaluations += 1
+        if evaluations == probe_budget + 1:
+            assessment = assess(accepted)
+            if assessment is None or not assessment[0][0] >= probe_rate:
+                raise _UnsupportedStart
+        return residual(parameters)
+
+    try:
+        return least_squares(probe, initial, jac=remember, max_nfev=budget, **options)
+    except _UnsupportedStart:
+        return None
 
 
 def _normal_rate(predicted, measured, angle=20.0, exclude=None):
@@ -242,7 +277,12 @@ class Sphere:
         sample = _optimization_sample(local)
         def residual(params):
             return np.linalg.norm(sample - params[:3], axis=1) - params[3]
-        result = least_squares(residual, initial,
+        def jacobian(params):
+            relative = sample - params[:3]
+            length = np.linalg.norm(relative, axis=1)
+            directions = relative / np.maximum(length[:, None], np.finfo(float).tiny)
+            return np.column_stack((-directions, -np.ones(len(sample))))
+        result = least_squares(residual, initial, jac=jacobian,
                                bounds=(np.r_[[-200.] * 3, 1e-10], np.r_[[200.] * 3, 100.]),
                                loss='soft_l1', f_scale=self.threshold, max_nfev=300)
         if not result.success or not np.isfinite(result.x).all():
@@ -366,7 +406,7 @@ class Cone:
         # Do not normalize a slice in place: optimizer inputs are read-only here.
         return self.points_to_cone(points, apex, params[:3], params[3])
 
-    def fit_on_all_points(self, id, is_v_id, visualize=False):
+    def fit_on_all_points(self, id, is_v_id, visualize=False, *, max_nfev=None, probe_rate=None):
         points, indices = _selected_points(self.v, self.f, id, is_v_id)
         if len(points) < 6 or _characteristic_scale(points) <= np.finfo(float).tiny:
             return _failure(7)
@@ -380,8 +420,7 @@ class Cone:
         if np.sum(valid) < 3:
             return _failure(7)
         offsets = np.einsum('ij,ij->i', normals[valid], (tangent_points[valid] - origin) / scale)
-        apex, _, rank, _ = np.linalg.lstsq(normals[valid], offsets, rcond=None)
-        normal_singular = np.linalg.svd(normals[valid], compute_uv=False)
+        apex, _, rank, normal_singular = np.linalg.lstsq(normals[valid], offsets, rcond=None)
         if (normal_singular[-1] <= 1e-6 * normal_singular[0]
                 or (np.linalg.norm(apex) >= 100
                     and normal_singular[-1] <= .03 * normal_singular[1])):
@@ -441,23 +480,18 @@ class Cone:
             jac[len(sample):-1, 3:6] = behind[:, None] * radial_v / length
             jac[-1, 3:6] = axis
             return jac
-        best = None
-        starts.sort(key=lambda x: float(np.mean(residual(x) ** 2)))
-        for initial in starts[:3]:
-            result = least_squares(residual, initial, jac=jacobian,
-                                   bounds=(np.r_[[-200.] * 3, [-np.inf] * 3, np.deg2rad(.1)],
-                                           np.r_[[200.] * 3, [np.inf] * 3, np.deg2rad(89)]),
-                                   loss='soft_l1', f_scale=self.threshold, max_nfev=400)
-            if not result.success or not np.isfinite(result.x).all():
-                continue
-            axis = _unit(result.x[3:6]);theta = result.x[6]
-            if theta <= np.deg2rad(.1001) or theta >= np.deg2rad(88.9999):
-                continue
-            q = local - result.x[:3];axial = q @ axis
+        def assess(parameters):
+            if not np.isfinite(parameters).all():
+                return None
+            axis = _unit(parameters[3:6])
+            theta = parameters[6]
+            if axis is None or theta <= np.deg2rad(.1001) or theta >= np.deg2rad(88.9999):
+                return None
+            q = local - parameters[:3];axial = q @ axis
             rho = np.linalg.norm(q - np.outer(axial, axis), axis=1)
             errors = np.abs(rho * np.cos(theta) - axial * np.sin(theta))
             rate = float(np.mean((errors <= self.threshold) & (axial >= -self.threshold)))
-            world_apex = origin + result.x[:3] * scale
+            world_apex = origin + parameters[:3] * scale
             qn = tangent_points - world_apex
             radial_v = qn - np.outer(qn @ axis, axis)
             radial, _ = _unit_rows(radial_v)
@@ -465,10 +499,26 @@ class Cone:
             # The cone normal is undefined at the apex; do not penalize that vertex.
             apex_vertex = np.linalg.norm(qn, axis=1) <= self.threshold * scale
             rate = min(rate, _normal_rate(predicted, tangent_normals, exclude=apex_vertex))
-            score = (rate, -float(np.mean(errors ** 2)))
+            return (rate, -float(np.mean(errors ** 2))), np.r_[world_apex, axis, theta], np.max(errors)
+
+        best = None
+        starts.sort(key=lambda x: float(np.mean(residual(x) ** 2)))
+        for initial in starts[:3]:
+            result = _screened_least_squares(
+                residual, initial, assess, probe_rate, 400 if max_nfev is None else max_nfev,
+                jac=jacobian, loss='soft_l1', f_scale=self.threshold,
+                bounds=(np.r_[[-200.] * 3, [-np.inf] * 3, np.deg2rad(.1)],
+                        np.r_[[200.] * 3, [np.inf] * 3, np.deg2rad(89)]),
+            )
+            if result is None or not (result.success or (max_nfev is not None and result.status == 0)):
+                continue
+            assessment = assess(result.x)
+            if assessment is None:
+                continue
+            score, geometric_parameters, max_error = assessment
             if best is None or score > best[0]:
-                best = (score, np.r_[world_apex, axis, theta])
-            if rate == 1 and np.max(errors) < 1e-9:
+                best = (score, geometric_parameters)
+            if score[0] == 1 and max_error < 1e-9:
                 break
         return _failure(7) if best is None else (best[0][0], best[1])
 
@@ -515,7 +565,7 @@ class Torus:
             raise ValueError('threshold must be a positive distance')
         self.threshold = threshold
 
-    def fit(self, id=None, is_v_id=True):
+    def fit(self, id=None, is_v_id=True, *, max_nfev=None, probe_rate=None):
         if id is None:
             id, is_v_id = np.arange(len(self.v)), True
         points, indices = _selected_points(self.v, self.f, id, is_v_id)
@@ -570,31 +620,42 @@ class Torus:
             if params[7] > params[6]:
                 jac[-1, 6:8] = [-1, 1]
             return jac
-        best = None
-        for initial in starts:
-            result = least_squares(residual, initial, jac=jacobian,
-                                   bounds=(np.r_[[-200.] * 3, [-np.inf] * 3, 1e-5, 1e-5],
-                                           np.r_[[200.] * 3, [np.inf] * 3, 100., 100.]),
-                                   loss='soft_l1', f_scale=tolerance, max_nfev=400)
-            if not result.success or not np.isfinite(result.x).all():
-                continue
-            axis = _unit(result.x[3:6]);major, minor = result.x[6:8]
-            if minor >= major or major < 1e-3 or max(major, minor) >= 99.99:
-                continue
-            q = local - result.x[:3];z = q @ axis
+        def assess(parameters):
+            if not np.isfinite(parameters).all():
+                return None
+            axis = _unit(parameters[3:6])
+            major, minor = parameters[6:8]
+            if axis is None or minor >= major or major < 1e-3 or max(major, minor) >= 99.99:
+                return None
+            q = local - parameters[:3];z = q @ axis
             rho = np.linalg.norm(q - np.outer(z, axis), axis=1)
             errors = np.abs(np.hypot(rho - major, z) - minor)
             rate = float(np.mean(errors <= tolerance))
-            world_center = origin + result.x[:3] * scale
+            world_center = origin + parameters[:3] * scale
             if normals is not None:
                 qn = normal_points - world_center;zn = qn @ axis
                 radial, _ = _unit_rows(qn - np.outer(zn, axis))
                 predicted = qn - radial * (major * scale)
                 rate = min(rate, _normal_rate(predicted, normals))
-            score = (rate, -float(np.mean(errors ** 2)))
+            return (rate, -float(np.mean(errors ** 2))), np.r_[world_center, axis, major * scale, minor * scale], np.max(errors)
+
+        best = None
+        for initial in starts:
+            result = _screened_least_squares(
+                residual, initial, assess, probe_rate, 400 if max_nfev is None else max_nfev,
+                jac=jacobian, loss='soft_l1', f_scale=tolerance,
+                bounds=(np.r_[[-200.] * 3, [-np.inf] * 3, 1e-5, 1e-5],
+                        np.r_[[200.] * 3, [np.inf] * 3, 100., 100.]),
+            )
+            if result is None or not (result.success or (max_nfev is not None and result.status == 0)):
+                continue
+            assessment = assess(result.x)
+            if assessment is None:
+                continue
+            score, geometric_parameters, max_error = assessment
             if best is None or score > best[0]:
-                best = (score, np.r_[world_center, axis, major * scale, minor * scale])
-            if rate == 1 and np.max(errors) < 1e-9:
+                best = (score, geometric_parameters)
+            if score[0] == 1 and max_error < 1e-9:
                 break
         return _failure(8) if best is None else (best[0][0], best[1])
 

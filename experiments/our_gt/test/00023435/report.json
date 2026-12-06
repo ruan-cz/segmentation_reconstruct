@@ -1,0 +1,69 @@
+{
+  "surface_coverage": 0.9880765769392773,
+  "missing_patch_ids": [
+    7,
+    21
+  ],
+  "mean_fitting_error": 6.818534165076558e-18,
+  "voxel_iou": null,
+  "missing_volume_ratio": null,
+  "extra_volume_ratio": null,
+  "volume_consistency": null,
+  "model": "00023435",
+  "input_mode": "gt",
+  "input_sha256": "496b20385c9d0efc50e0a77e335259fe1190461eb09f80d92d420bba2b993444",
+  "patches": 26,
+  "candidates": 11,
+  "primitives": 5,
+  "edges": 1514,
+  "watertight": true,
+  "primitive_types": {
+    "CUBE": 5
+  },
+  "input": "example_data/final/ply/00023435_385b221a0d58490b84f3edee_trimesh_000/gt.ply",
+  "search": {
+    "search_score": 1.01307656825796,
+    "patch_coverage": 0.9880765769392773
+  },
+  "selected_variant": "gt",
+  "selection_reason": "GT annotation",
+  "validation": {
+    "48": {
+      "voxel_iou": 0.9898887765419616,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.010214504596527068,
+      "volume_consistency": 0.9898887765419616,
+      "voxel_pitch": 0.016174498349428176,
+      "target": "ray",
+      "occupied_cells": 5934,
+      "target_cells": 5874
+    },
+    "96": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.008087249174714088,
+      "target": "ray",
+      "occupied_cells": 44592,
+      "target_cells": 44592
+    },
+    "boundary_correctness": 1.0,
+    "csg_bounds": [
+      [
+        -0.3805764317512512,
+        -0.14328628778457642,
+        -0.2909134328365326
+      ],
+      [
+        0.3805764317512512,
+        0.14328628778457642,
+        0.2909134328365326
+      ]
+    ],
+    "bounds_overshoot": 0.0,
+    "outside_reference_volume_ratio": 0.0
+  },
+  "exact_vertex_weld": true,
+  "comparison_file": "experiments/our_auto_vs_gt/summary.json"
+}

@@ -1,28 +1,28 @@
 # 项目交接摘要
 
-更新：2026-11-09。当前基线 `HEAD=d116a48`（run speed; boundary refine; progress update）。三处性能改动及 Seg Notebook 更新已进入该提交。交接后待提交的是四份文档。
+更新于 2026-12-03。当前为 `main` / `HEAD=64cc88c`，相关代码、Notebook、测试和实验产物尚有未提交或未跟踪文件。历史实验在不同快照上运行，不能视为当前工作树的全量结果。
 
-## 入口与配置
+## 入口与有效配置
 
-- Seg 入口 `mesh_segmentation.ipynb → pre_split(use_vsa=False) → mesh_segment`。当前输入 `example_data/selected/00024082_de448e53313b4faa9dff2245_trimesh_049.obj`，选择1，auto，83°，粗拟合0.95，终末0.97，VSA50/50。cut、selection 图和 verbose 开启，VSA、part 图和三个写出开关关闭。
-- CSG 入口 `csg_process.ipynb → prepare_patch_graph → candidates/Boolean → validate/export`。所有 PLY 候选均注释，须选择有效输入。当前为 OpenSCAD，`export_model=False`。
-- 此前回放用 `D:/anaconda/envs/py39/python.exe`（3.9.21）。Seg 与 CSG Notebook 元数据分别为 py39/3.9.21、base/3.12.3。当前工作树无 DeFillet 目录或既有 README。
+- Seg：`mesh_segmentation.ipynb → pre_split(use_vsa=False) → mesh_segment`。`INPUT_SOURCE` 可选 `example_data`（`example_data/selected`）或 `abc`（本机 `/pub/data/ruancz/ABC/obj`）；当前最后一次赋值为 `abc`，`00003194_2b97354c71234352a346768e_001.obj` 存在。`OUTPUT_MODE` 选 `auto` 或 `manual`（交互 `tracing`），启用保存后写 `experiments/our_{auto,manual}/test/<model_id>/seg.{seg,ply,npz}`，默认关闭保存和覆盖。ABC 诊断样本全名在 Notebook `ABC_SAMPLE_NAME`。[Seg 技术文档](SEG_TECHNICAL_DOCUMENTATION.md)
+- CSG：`csg_process.ipynb` 的 `gt` 输入按完整样本名读 `example_data/final/ply/<sample_name>/gt.ply`，`our_auto`/`our_manual` 按数字前缀读 `experiments/our_{auto,manual}/test/<model_id>/seg.ply`。当前选 `our_auto`，但 `sample_name` 候选全被注释，需解除一个注释才能运行配置。启用导出时仅生成对应目录中的 `csg.scad` 或 `csg.step`，GT 对应 `experiments/our_gt/test/<model_id>/`；当前导出关闭。两本 Notebook 保存的内核元数据均为 py39 / Python 3.9.23。[CSG 技术文档](CSG_TECHNICAL_DOCUMENTATION.md)
 
-## 已完成与验证
+## 本阶段实跑与结果入口
 
-- 切割移除每轮继续询问。仅无凹边且存在未拟合的 Others 时运行终末 VSA。VSA 复用上一轮从实际归属算出的最远种子，再由全部新旧种子重新分配。边界优化与模型重拟合交替，修复 24040 从圆柱重拟合成平面后的接缝锯齿。
-- 三处性能改动在 `cutting/surface.py`、`primitive_fitting/spline_extrusion.py`、`patch_segment/boundary_optimization.py`。此前24082选择1的固定设置回放为49.32→41.96秒，最终网格、面标签及关键中间结果逐项相等。此前相关回归201项通过，含24040及CSG样条单项。
-- 本次只静态核对实现、Git 差异和 Notebook。已保存的 24082 Notebook 输出显示 2 个子物体、VSA 1 次，分割 compute/input/wall 为46.8268/2.6438/49.4706秒。运行代码版本未记录。本次未重跑回归、Notebook/GUI、整模 CSG、STEP 或导出。
-- 共面跨实例分析已完成反例证明和几何渲染。反例由正交拉伸体相接形成，组合体为凸体且不存在共同拉伸方向。PNG 与渲染脚本为本机产物，见下文及 Seg 技术文档第10节。
+- **Notebook 32 件**：历史 Ours 原件及清单位于 `/pub/data/ruancz/Ours/notebook_20261130/`，不再使用仓库内 `experiments/ours`。32 件均有 IR、SCAD、SCAD 渲染的 `csg.obj`（29 件水密），及 B-rep/占据场三角化的 `reconstruction.obj`（22 件水密）；30 件有 STEP。与当前 Success 下同名文件的来源不同。[Notebook 索引](experiments/notebook_baseline_results.json)
+- **Success 自动／人工**：11 月 29 日的 27 自动、13 人工均完成 IR 和 SCAD，13 对的基元数、IoU@48/96、法向两侧正确率一致；自动组 14/27 同时达到三项 0.98。当前逐件分割分别归档在 `our_auto/test` 和 `our_manual/test`，历史报告与配对表集中在 [our_manual_vs_auto](experiments/our_manual_vs_auto)。不把更新后的自动结果混入历史配对。
+- **Success 自动／GT**：CSG Notebook 清单的另一批 20 个模型，`our_auto/test` 与 `our_gt/test` 各有 20 组 IR、SCAD、报告和渲染 OBJ；自动侧另外有 7 件仅分割。20 对的 IR 在报告的 @96 域内相同，但部分自动结果有 GT 辅助或沿用已人工核对的标签，不是纯自动成绩。`00140553` 的共同目标评分使用体素回退，IoU@96 为约 0.866。[协议](experiments/baseline.md#27-success-自动与-gt-输入对照) · [结果](experiments/our_auto_vs_gt/summary.json)
+- **ABC 千件**：旧固定域复评分复用历史产物，999/1,000 件进入统计，746 件配对有效，平均体积 IoU 为 Ours 0.762、Point2Cyl 0.442。[固定域汇总](experiments/abc0000_reconstruction/fixed.json)；后续 Ours 单方法 [iteration_01](experiments/abc0000_reconstruction/iteration_01/audit.json) 复用旧 IR，763 件可评分，81 件收录改进提案。20 个 Success 对照均未替换，5 个选例有渲染记录。这不是新版千件端到端重跑，提案未覆盖旧结果。[实验口径](experiments/baseline.md#28-abc-iteration_01旧-ir-审计与拉伸假设)
+- **外部基线**。统一从 [索引](experiments/notebook_baseline_results.json) 与 [部署记录](experiments/deployment_status.md) 查找。Point2Cyl 在 Notebook 上的 IoU 中位数为 0.496，权重与网格加密对照已归档。本地适配器只支持并集，域差异与孔洞填平都影响解释。[Point2Cyl 复核](experiments/point2cyl/geometry_diagnosis.json)
+- **NeurCADRecon**。600 步批跑与延长拟合仅用于诊断。已复现并修复 `00024036` 的采样框截断，延长拟合的收益因样本而异。[逐例复核](experiments/neurcadrecon/geometry_recheck.json)
 
-## 未完成与下一步
+## 未完成与验证边界
 
-- 24040/24082 的共面跨实例归属尚未实现。先明确一致性相对于哪种实体表示，再验证残余块能否用单实体解释。对需多实例的情况，设计共面局部细分、归属及布尔验收。CSG 当前按整块 patch 认领和计分。
-- 若继续提速，优先用固定设置复用快照检查求交、样条搜索及 VSA。全局来源映射、封口/体积、Seg→CSG 回读及孔/G1启发式仍需专项验收。
+- 历史 ABC 20 件定向复跑恢复 6 件闭环切割异常与 2 件源面遗漏；该轮 4 件空树仍失败，之后 `00000383_239bbf0e92974a32bd214366_004` 单独恢复了环面。其他空树、超时、混合支撑误拟合及 `00002855_86a580f378754e7ea677bb55_000` 的薄体评分仍待处理或复验。[故障分析](experiments/abc0000_reconstruction/failure_analysis.json)。两端盖拉伸提案尚未接入默认入口，未全量重跑新版两阶段方法。
+- 参数切割已有 7 件离散分区对照与 2 件 Notebook 的 CSG 恢复产物，尚缺与精确路线同设置的完整几何对照。多-guide、trimmed 参数域、cap/封口与全局源面导出仍有未接通范围。[Seg 改进计划](SEG_IMPROVEMENT_PLAN.md)
+- `00025183` 的共面接触已做定向验证，不回填旧人工配对；`00025633` 当前仅有分割归档，`00025749` 也尚无新版 CSG 结果。GT 辅助的 `00025611`、`00140553`、`00140982` 尚缺纯自动复现；`00141097` 保留既有 GT 辅助标签。
+- CSG Notebook 需先选模型；将 ABC 原始 OBJ 保留完整文件名复制到 `example_data/abc/` 的功能尚未实现，该目录本轮核对为空。两项均未在交接中改代码。D²CSG Notebook ID 对齐与 NeurCADRecon 统一预算正式全量仍待完成。
 
-## 工作区与清理
+## 2026-12-03 文档核对
 
-- 本次清理1个渲染用 Matplotlib 字体缓存。仓库内未发现新的缓存或临时文件候选。上次交接删除的113个 `.pyc` 和4个 `.DS_Store` 已由 `d116a48` 记录，该提交也包含 `.gitignore`。
-- 保留 Notebook、配置、数据、结果及此前验证快照。性能对照目录为 `C:/Users/ruan/AppData/Local/Temp/seg-speed-ZeRXi9`。其他历史 `seg-*` 目录可能含复用快照，留作后续逐项审查。
-- 保留反例 PNG `C:/Users/ruan/.codex/visualizations/2026/11/04/01a1a52c-dee2-7891-bc46-9220e27cde94/orthogonal_extrusions_counterexample.png` 及脚本 `C:/Users/ruan/AppData/Local/Temp/seg-render-13Ap5r/render.py`。本机图和快照不随 Git 同步。
-- 更新范围为 Seg 根技术文档及改进计划、CSG 根技术文档与本摘要。暂存区保持原状，未提交或推送。
+核对了 Git 状态（含未跟踪文件）、相关实现、两个 Notebook 的配置段、实验汇总和本机归档入口；只执行了提取出来的纯路径配置和既有报告的计数/读取。未启动 Notebook 内核或 GUI、未运行 pytest、模型回放、渲染或重评分。只改交接文档，未清理、改暂存区、提交或推送。跨设备须重新核对未跟踪产物、`../csg`、ABC 数据盘及 `test/` 链接。

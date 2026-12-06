@@ -114,6 +114,11 @@ def test_missing_ocp_has_installation_hint(monkeypatch):
         "axis_point": [2, 3, 4], "axis": [1, 0, 0], "extent": [-1, 2],
         "basis": [[0, 0], [1, 0], [0, 1]], "polygon": [[0, 0], [2, 0], [2, 1], [0, 1]],
     }}, 6),
+    ({"op": "DRAFTED_EXTRUSION", "parameters": {
+        "axis_point": [2, 3, 4], "axis": [1, 0, 0], "extent": [-1, 1],
+        "basis": [[0, 0], [1, 0], [0, 1]], "polygon": [[0, 0], [2, 0], [0, 2]],
+        "top_scale": 0.5, "top_offset": [0.2, -0.3],
+    }}, 7 / 3),
 ])
 def test_primitive_step_roundtrip(tmp_path, node, expected_volume):
     from OCP.BRepCheck import BRepCheck_Analyzer
@@ -149,6 +154,33 @@ def test_boolean_and_clipping_occupancy(tmp_path, node, expected_volume):
     axes = [np.linspace(-4, 4, 13)] * 3
     grid = np.stack(np.meshgrid(*axes, indexing="ij"), axis=-1).reshape(-1, 3)
     assert np.array_equal(shape_contains_grid(shape, axes, 2 / 3), contains(shape, grid))
+
+
+@requires_ocp
+def test_bspline_straight_span_exports_an_analytic_side_plane():
+    from OCP.BRepAdaptor import BRepAdaptor_Surface
+    from OCP.GeomAbs import GeomAbs_Plane
+    from OCP.TopAbs import TopAbs_FACE
+    from OCP.TopExp import TopExp_Explorer
+    from OCP.TopoDS import TopoDS
+    from primitive_fitting.spline_extrusion import extrusion_parameters, fit_closed_bspline_with_line
+
+    profile = fit_closed_bspline_with_line(
+        [[-1., 0.], [-.8, .7], [0., 1.], [.8, .7], [1., 0.]], [0., -1.], 0.
+    )
+    params = extrusion_parameters(profile, [0., 0., 0.], [0., 0., 1.], np.eye(3)[:, :2], [0., 2.])
+    shape = csg_to_brep({"op": "SPLINE_EXTRUSION", "parameters": params})
+    explorer = TopExp_Explorer(shape, TopAbs_FACE)
+    walls = 0
+    while explorer.More():
+        surface = BRepAdaptor_Surface(TopoDS.Face_s(explorer.Current()))
+        if surface.GetType() == GeomAbs_Plane:
+            plane = surface.Plane()
+            if abs(plane.Axis().Direction().Y()) > 1. - 1e-12:
+                assert abs(plane.Location().Y()) < 1e-12
+                walls += 1
+        explorer.Next()
+    assert walls == 1
 
 
 @requires_ocp

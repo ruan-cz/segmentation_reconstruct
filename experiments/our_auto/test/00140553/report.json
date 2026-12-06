@@ -1,0 +1,73 @@
+{
+  "surface_coverage": 0.9788268523791899,
+  "missing_patch_ids": [
+    6,
+    13
+  ],
+  "mean_fitting_error": 3.5905314833992336e-08,
+  "voxel_iou": null,
+  "missing_volume_ratio": null,
+  "extra_volume_ratio": null,
+  "volume_consistency": null,
+  "model": "00140553",
+  "input_mode": "auto",
+  "input_sha256": "97e81ca3df670a97a516d61174a2d6157c26d1e72cfa328090dad64532c02496",
+  "patches": 21,
+  "candidates": 9,
+  "primitives": 4,
+  "edges": 1106,
+  "watertight": true,
+  "primitive_types": {
+    "CUBE": 4
+  },
+  "input": "experiments/our_auto/test/00140553/seg.ply",
+  "search": {
+    "search_score": 0.9663589484405685,
+    "patch_coverage": 0.9788268523791899
+  },
+  "selected_variant": "gt_guided_local_seam_repair",
+  "selection_reason": "repair the affected supports on the original auto geometry",
+  "validation": {
+    "48": {
+      "voxel_iou": 0.6987623762376237,
+      "missing_volume_ratio": 0.3012376237623762,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 0.6987623762376237,
+      "voxel_pitch": 4.714500694274903,
+      "target": "voxel: ValueError",
+      "occupied_cells": 5646,
+      "target_cells": 8080
+    },
+    "96": {
+      "voxel_iou": 0.8658463559272924,
+      "missing_volume_ratio": 0.1341536440727076,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 0.8658463559272924,
+      "voxel_pitch": 2.3572503471374513,
+      "target": "voxel: ValueError",
+      "occupied_cells": 44824,
+      "target_cells": 51769
+    },
+    "boundary_correctness": 1.0,
+    "csg_bounds": [
+      [
+        -103.59148782397364,
+        -30.479999542236328,
+        0.0
+      ],
+      [
+        103.59148855327376,
+        60.959999084472656,
+        221.85887329589852
+      ]
+    ],
+    "bounds_overshoot": 7.705226167990906e-08,
+    "outside_reference_volume_ratio": 0.0
+  },
+  "exact_vertex_weld": true,
+  "comparison_file": "experiments/our_auto_vs_gt/summary.json",
+  "local_repair": {
+    "cause": "segmentation",
+    "fix": "split three coplanar patches along the six arm/beam contact lines"
+  }
+}

@@ -45,6 +45,8 @@ def _clip_shape(shape, clip_bounds, padding):
 def _preview_terms(node, negative=False):
     """Bounded estimate of complement distribution, including clip planes."""
     op = node["op"]
+    if "revolved_cutter" in node:
+        return 1
     if op not in {"UNION", "DIFFERENCE", "INTERSECTION"}:
         p = node.get("parameters", {})
         return 1 + (int(p.get("clip_bounds") is not None) + len(p.get("clip_planes", [])) if negative else 0)
@@ -67,6 +69,15 @@ def _serialize(node, indent=0, preview_render=True):
     operation = node["op"]
     if operation == "EMPTY":
         return f"{padding}// empty CSG"
+    if "revolved_cutter" in node:
+        profile = node["revolved_cutter"]
+        angle, rotation_axis = _axis_rotation(profile["axis"])
+        polygon = "[" + ", ".join(_format_vector(point) for point in profile["profile"]) + "]"
+        return (
+            f"{padding}translate({_format_vector(profile['axis_point'])}) "
+            f"rotate(a={angle:.9g}, v={_format_vector(rotation_axis)}) "
+            f"rotate_extrude(convexity=10) polygon(points={polygon});"
+        )
     if operation in {"UNION", "DIFFERENCE", "INTERSECTION"}:
         name = {
             "UNION": "union",
@@ -173,7 +184,7 @@ def _serialize(node, indent=0, preview_render=True):
             f"rotate_extrude(convexity=10) translate([{major:.9g}, 0, 0]) circle(r={minor:.9g});"
         )
         return _clip_shape(base, parameters.get("clip_bounds"), padding)
-    if operation in {"EXTRUSION", "SPLINE_EXTRUSION"}:
+    if operation in {"EXTRUSION", "SPLINE_EXTRUSION", "DRAFTED_EXTRUSION"}:
         axis = np.asarray(parameters["axis"], dtype=float)
         origin = np.asarray(parameters["axis_point"], dtype=float)
         extent = np.asarray(parameters["extent"], dtype=float)
@@ -183,14 +194,19 @@ def _serialize(node, indent=0, preview_render=True):
         transform[:3, :2] = basis
         transform[:3, 2] = axis
         transform[:3, 3] = start
+        height = float(extent[1] - extent[0])
+        scale_option = ""
+        if operation == "DRAFTED_EXTRUSION":
+            offset = np.asarray(parameters["top_offset"], dtype=float)
+            transform[:3, 2] = axis + (basis @ offset) / height
+            scale_option = f", scale={float(parameters['top_scale']):.9g}, slices=1"
         profile = parameters.get("polygon", parameters.get("control_points_2d"))
         polygon = "[" + ", ".join(
             _format_vector(point) for point in profile
         ) + "]"
-        height = float(extent[1] - extent[0])
         return (
             f"{padding}multmatrix({_format_matrix(transform)}) "
-            f"linear_extrude(height={height:.9g}, convexity=10) polygon(points={polygon});"
+            f"linear_extrude(height={height:.9g}{scale_option}, convexity=10) polygon(points={polygon});"
         )
     raise ValueError(f"unsupported CSG operation: {operation}")
 

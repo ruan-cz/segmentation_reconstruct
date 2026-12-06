@@ -1,0 +1,37 @@
+[
+  {
+    "id": "00007836_029ece8fdd484162922b42d0_000",
+    "watertight": true,
+    "faces": 1708,
+    "rendered_volume": 2.2439348708047646e-05,
+    "reference_volume": 2.2482907711448895e-05
+  },
+  {
+    "id": "00002223_e38471b78a2f45118e2e8a1e_003",
+    "watertight": true,
+    "faces": 32,
+    "rendered_volume": 0.0067101655718639075,
+    "reference_volume": 0.00668641497702517
+  },
+  {
+    "id": "00006854_e22ab5c97fe646caa831df9f_000",
+    "watertight": true,
+    "faces": 188,
+    "rendered_volume": 0.002011672525269785,
+    "reference_volume": 0.002011387538966699
+  },
+  {
+    "id": "00004210_79bbd8eba2594f2aba9ede4c_001",
+    "watertight": true,
+    "faces": 448,
+    "rendered_volume": 0.0022594573199565815,
+    "reference_volume": 0.002259503810947115
+  },
+  {
+    "id": "00000383_239bbf0e92974a32bd214366_004",
+    "watertight": true,
+    "faces": 8192,
+    "rendered_volume": 0.017838020906211706,
+    "reference_volume": 0.017841659962895235
+  }
+]

@@ -2,7 +2,7 @@
 
 > 本文档描述当前 CSG 重建部分的完整技术流程：从分割后的三角网格（segmented PLY）出发，到生成 OpenSCAD 或 STEP 文件的算法与技术。
 > 依据当前代码核实整理（`csg/graph_construct.py`、`primitive_fitting/fitting.py`、`primitive_fitting/geometry_primitive.py`、`csg/csg_core/`、`csg/csg_reconstruction.py`、`csg_process.ipynb`）。
-> 2026-11-09 交接：基线 `HEAD=d116a48`。共享样条残差性能改动沿用此前验证。候选、布尔和导出代码无本次改动。第10节整模与 STEP 记录均为历史验证。本次静态核对了输入配置和共面归属限制。
+> 更新于 2026-12-03，核对 `HEAD=64cc88c` 及工作区。共面样条接触、沉孔渲染和 ABC 旧 IR 审计见第 10.8–10.9 节。各节实跑记录保留原协议，文档交接没有重跑几何实验。
 
 ---
 
@@ -354,6 +354,8 @@ score = patch_coverage（按 patch 面积加权）
 5. 覆盖率达 1 − 1e-9 或达到最大 primitive 数时停止；
 6. 对最优选择调用 `build_csg_ir()`。
 
+当前搜索为同一轮 beam 内的减法可追加性检查缓存两类中间值。刀具缓存最多保存 128 组采样点及容差，刀具与支撑体的包含掩码最多保存 1,024 组。跨状态复用同一对候选的掩码，仍按已有支撑体对刀具采样的覆盖率判断。定向复跑中 `00008866` 从 120 秒超时变为 114.04 秒完成，`00009690` 的 IR 与优化前相同且耗时变化很小。全量耗时与质量尚未复验。[复跑记录](experiments/abc0000_reconstruction/failure_analysis.json)
+
 ---
 
 ## 8. Step 7：INTERSECTION 推断与 CSG IR 构建
@@ -443,7 +445,7 @@ EMPTY:         false
 3. 对封闭目标网格，按 XY 列发射一条 Z 向射线，依据各列交点的奇偶性填充全部体素中心；只有出现奇数交点的退化列使用 `target_mesh.contains()`。开放网格或射线计算失败时使用 `target_mesh.voxelized(pitch).fill().is_filled`；
 4. 输出 `voxel_iou`、`missing_volume_ratio`、`extra_volume_ratio`、`volume_consistency`、`voxel_pitch`。
 
-这些指标目前主要用于结果报告与人工比较，尚未进入 beam search 的目标函数。按列求交与逐点 `contains` 在交线/边界退化处可能有小幅差异，因而体素指标仍是近似值；CSG IR 和 OpenSCAD 输出不受此验证实现影响。
+这些指标用于结果报告与比较，尚未进入 beam search 的目标函数。按列求交与逐点 `contains` 在交线和边界退化处可能有小幅差异。ABC 千件实验通过 `experiments/abc0000_reconstruction/benchmark.py` 的 `pair_scores(..., fixed_box=True)` 使用真值包围盒定义两种方法共用的采样域。按轴设置间距，并在参考占据为空时从每轴 48 格加密到 96 格。该实验的额外体积比例以参考占据为分母，适合报告域内的误加占据。具体协议和有效样本数见 [实验清单](experiments/baseline.md#25-abc-chunk-0000-自动重建实验)。
 
 ---
 
@@ -569,7 +571,7 @@ python -B -m pytest -p no:cacheprovider csg/test/test_step.py csg/test/test_vali
 
 首轮曾生成 `example_results/success_baseline.json/.csv` 和各模型的 `csg_report.baseline.json`（已清理）；首轮 11/20 通过筛查，20 个 SCAD 文件写出、16 个 STEP 写出。其余失败或低指标经过针对性修复后，用最终代码顺序重跑全部模型。最终逐模型数据见根目录 逐模型 `csg_report.json`。
 
-本轮收尾核查：Python 3.12 下 STEP、验证器、CSG 重建及 graph 四组回归 `54 passed`（145.72 秒），一条第三方 traitlets 警告；CSG 算法源码和 `csg_process.ipynb` 本轮未改动，20 模型的 40 个 SCAD/STEP 输出哈希仍符合正式报告。没有重新运行全部模型导出。分割使用已安装 OpenMesh 的 py39，独立基元测试为 `25 passed, 1 failed`：顶点圆锥率 0.984615 仍未达原 0.99 断言。此前默认环境缺 OpenMesh 的导入失败在 py39 不再出现；两个环境的依赖仍须区分。
+历史验证（非本次交接重跑）：Python 3.12 下 STEP、验证器、CSG 重建及 graph 四组回归 `54 passed`（145.72 秒），一条第三方 traitlets 警告；当时 20 模型的 40 个 SCAD/STEP 输出哈希符合正式报告，但没有重新运行全部模型导出。同期独立基元测试曾为 `25 passed, 1 failed`，顶点圆锥率 0.984615 未达旧 0.99 断言；该历史失败后来已修复。当前 Notebook 已改为 py39 / 3.9.23，不能用这组 Python 3.12 结果代替当前内核验收。
 
 本轮关键修复：
 
@@ -645,6 +647,27 @@ python -B -m pytest -p no:cacheprovider csg/test/test_step.py csg/test/test_vali
 
 ---
 
+### 10.7 Notebook 案例的 SCAD 网格归档
+
+`csg_to_openscad` 序列化布尔树，现有 `export_csg` 文件接口可直接写 SCAD 或 STEP。历史 32 件另用 OpenSCAD 2021.01 CLI 执行完整布尔渲染，经 STL 回读并导出 `csg.obj`。D²CSG 评测中的 `experiments/d2csg_results.py::_render_scad` 提供同一路径的 OpenSCAD 调用与非空网格检查。历史 Ours 原件位于 `/pub/data/ruancz/Ours/notebook_20261130/test`，由 [Notebook 索引](experiments/notebook_baseline_results.json) 定位。
+
+- 27 件复用原 SCAD，另 5 件由 `csg.json` 序列化，按 `normalization.json` 在 SCAD 外层应用 `x_source = scale * x_csg + center`。两批 `csg.obj` 均处于原模型坐标。
+- `csg.obj` 的 32 件均已回读，29 件水密。与 B-rep 或占据场得到的 `reconstruction.obj` 分别记录。STEP 归档有 30 件，另 2 件的 B-rep 未通过与 IR 的占据一致性检查，保留其占据场三角化网格。
+
+逐件产物、开放网格列表和配置见 [部署及结果记录](experiments/deployment_status.md#5-ours-的-notebook-结果)。
+
+### 10.8 Success 输入对照与定向修复
+
+2026-11-29 的 27 个自动分割与 13 个人工回放属于历史配对；13 对的基元数、IoU@48/96 及法向两侧正确率一致。`00025633` 和 `00025183` 在当时两路都表现不佳。随后独立归档的 20 对自动／GT 各有 IR、SCAD、报告和 SCAD 渲染得到的 `reconstruction.obj`，不等同于 32 件历史归档的同名网格。[自动／人工协议](experiments/baseline.md#26-success-自动与人工切割配对实验) · [自动／GT 逐件记录](experiments/our_auto_vs_gt/summary.json)
+
+- `00025183` 同时涉及自动分区的混合平面支撑与 CSG 的自由曲面接触表达。`_stitch_spline_extrusions_to_cubes` 只处理有唯一合格相邻盒体的加法样条；用观测到的共面支撑约束轮廓直线段，轴向接触只向盒内微量搭接。占据和 OpenSCAD 多边形沿对应轮廓取样，STEP 的精确样条线框将直线段作为独立边。归档的 762 个接缝周边探针正确率约 0.429→1.000；该结果不是旧人工批次的回归。
+- `00140936` 的异常在两种分割输入下都出现，问题位于 CSG 刀具组合／渲染。`_join_countersink_cutters` 把满足同轴及接触条件的沉孔刀具合为连续旋转轮廓，避免独立刀具留下接近重合的环缝。报告用 `before_auto` 对照 `after`：零面积面 4→0，统计的微小面 610→8（前后面积阈值随网格变化），四个受检孔口环均无残留微小面。
+- `00025611`、`00140553`、`00140982` 的自动输入差距定位为分割跨支撑混合，归档分别局部拆分环带／孔壁、沿臂梁接触线拆分共面片、恢复凹圆柱条带归属；这些是 GT 辅助的定向归档，不是默认管线的通用修复。`00140553` 对原模型的回退评分仍仅约 0.866（IoU@96）。
+
+### 10.9 ABC 截面拉伸后备实验
+
+`csg/csg_core/prismatic.py::prismatic_hypotheses` 在原水密正体积网格上寻找两端盖，沿端盖三角形有向边恢复轮廓，按包含深度与绕向区分外轮廓和孔；同时检查侧壁方向和截面体积。无完整认证时仅提出由观测端盖生成的近似候选。它由 `experiments/abc0000_reconstruction/refine.py` 审计旧 IR 时调用，未接入 Notebook 或默认重建主链。81 条入选提案与旧结果分开；20 个 Success 对照未被替换。另有 `00000383_239bbf0e92974a32bd214366_004` 的独立环面空树恢复记录。[协议与验证边界](experiments/baseline.md#28-abc-iteration_01旧-ir-审计与拉伸假设)
+
 ## 11. 公共 API 与运行入口
 
 ### 11.1 `csg/csg_reconstruction.py`
@@ -673,16 +696,22 @@ validation_report = validate_csg(
     csg_ir, selected_primitives, patch_results, target_mesh=target_mesh,
 )
 openscad_source = csg_to_openscad(csg_ir)
-export_csg(csg_ir, "example_results/model.step")  # 或 model.scad
+export_csg(csg_ir, output_path, format=output_format, **output_options)
 ```
 
-可配置项：输入模型 `ply_path`、最小 patch 面数 `min_patch_faces`、是否启用 torus、是否运行 voxel validation、是否打印/可视化 patch（`plot_patch_graph` 依赖可选包 meshplot），以及 `export_model`、`output_format` 和 `output_options`。`export_model=False` 保留默认不写文件的行为；启用后仅将 `output_format` 在 `"openscad"` / `"step"` 间切换，自动生成 `example_results/<model>.scad/.step`，无需修改重建流程。STEP 的额外参数可放入 `output_options`。
+配置按 `input_source`、`sample_name` 解析输入和输出；`model_id` 保留第一个 `_` 前的数字及前导零。
 
-Notebook 第 4 节为独立文件导出单元（`export`）。配置单元将 `output_path` 解析为绝对路径并显示；相对目录 `example_results` 基于内核当前工作目录，从仓库根目录启动时即为仓库的 `example_results/`。导出关闭时仍显示完整目标路径和关闭提示，且不会创建目录或写文件；开启时两种格式均调用同一个 `export_csg`，成功后显示实际文件路径和字节数。已有 `csg_ir` 时，修改开关或格式后重跑配置与导出单元即可；更换输入模型后须重新执行预处理和重建。
+| `input_source` | 读入 PLY | 输出目录 |
+|---|---|---|
+| `gt` | `example_data/final/ply/<sample_name>/gt.ply` | `experiments/our_gt/test/<model_id>/` |
+| `our_manual` | `experiments/our_manual/test/<model_id>/seg.ply` | 输入同目录 |
+| `our_auto` | `experiments/our_auto/test/<model_id>/seg.ply` | 输入同目录 |
 
-当前配置单元所有 PLY 候选均被注释，`ply_path=Path()` 指向当前目录。运行前须启用有效的分割 PLY。`min_patch_faces=1`，torus、voxel 验证和 patch 图开启，`print_patches=False`、`export_model=False`、`output_format="openscad"`、`output_options={}`。Notebook 内核元数据为 base/Python 3.12.3。
+第 4 节只负责按 `output_format` 写 `csg.scad` 或 `csg.step`，不自动写 IR、报告或渲染 OBJ；关闭时仅显示提示。`output_options` 可传 STEP 选项。相对路径基于内核工作目录，建议从仓库根目录运行；改来源或模型后必须重新预处理和重建。
 
-历史记录（2026-10-13，当时配置）：保留输入 `00023435_.../gt.ply`、`visualize_patches=True`、`output_format="step"` 和 `export_model=False`。本轮以该模型实际执行 Notebook 配置、预处理、重建及导出代码（验证进程中关闭可视化，仅在内存临时启用导出），生成 `example_results/00023435_385b221a0d58490b84f3edee_trimesh_000.step`（73464 字节）及同名 SCAD（675 字节），STEP 回读为有效单实体；另核实 False 分支不创建或修改输出。Notebook 六个代码单元语法及 nbformat 结构验证通过，保存的开关仍为 False。未重跑全部模型回归；此前四模型验证与 `00140710` 已知限制见第 10.4 节。
+当前 `input_source="our_auto"`，但模型列表所有候选均注释，`sample_name` 是空元组，在 `model_id = sample_name.split(...)` 处报错。先取消一个样本的注释。后续配置为 `min_patch_faces=1`，启用 torus、voxel 验证和 patch 图，`export_model=False`、`output_format="openscad"`。本轮仅核对配置段与记录，未启动内核或复验 OCP。
+
+历史记录（2026-10-13）：当时选用 `00023435_.../gt.ply`，保存配置为 `visualize_patches=True`、`output_format="step"`、`export_model=False`。验证进程关闭绘图并在内存临时开启导出，写出该模型的 STEP（73464 字节）和 SCAD（675 字节），STEP 回读为有效单实体；同时检查了关闭导出的分支及 Notebook 结构。此前四模型验证与 `00140710` 已知限制见第 10.4 节。
 
 ---
 
@@ -747,7 +776,7 @@ PrimitiveCandidate(
 
 `00024792_...` 含 66 个 patch：最近完整验证预处理 4.62 秒、候选生成 5.51 秒、布尔搜索 1.99 秒（重建共 12.12 秒）、IR 验证 1.06 秒；详见 10.6 的同范围分段数据。逐 patch 的 cone 拟合及多组 curved candidate 的非线性最小二乘仍是主要计算量；在无 GPU 的 CPU 环境下，大量窄小曲面 patch 会放大此成本。这个样例选择 55 个 primitive，`patch_coverage=1.0` 但 `search_score≈−0.228`，说明覆盖率优先的 beam search 可以用许多局部 primitive 拼满面片，却无法保证简洁的 CAD 结构。高体素 IoU 也不能单独证明拓扑和参数关系正确。
 
-此前出现的 `00025611` 环面候选、`00023582` extrusion 选择、`00140553` 第四盒体和 `00025183` 覆盖率断言，已在前轮修复或明确指标语义；当前不再列为待失败回归。独立基元顶点API圆锥率0.984615未达0.99是2026-10-13的历史失败，较早阶段已修复；此前性能迭代的共享拟合相关测试包含在201项通过中，不继续列为当前已知失败。此前Python3.12缺OpenMesh也属于旧环境，本机Windows py39已实际用于Seg几何/共享拟合及CSG样条单项，完整CSG环境和导出链未在该次性能迭代或本次交接中验收。一般失败还可能来自分割面跨 primitive、凹形轮廓被凸包填平、过渡面被错误归类，以及仅按 patch coverage 搜索而未优化几何一致性。
+此前出现的 `00025611` 环面候选、`00023582` extrusion 选择、`00140553` 第四盒体和 `00025183` 覆盖率断言，已在前轮修复或明确指标语义；当前不再列为待失败回归。独立基元顶点API圆锥率0.984615未达0.99是2026-10-13的历史失败，较早阶段已修复。Windows py39 下的共享拟合/CSG样条单项也属于历史验证；当前 Linux 工作区的完整 CSG 环境和导出链在本次交接未验收。一般失败还可能来自分割面跨 primitive、凹形轮廓被凸包填平、过渡面被错误归类，以及仅按 patch coverage 搜索而未优化几何一致性。
 
 ### 14.3 圆角、倒角与薄壁修复的实测结果
 
@@ -767,6 +796,6 @@ PrimitiveCandidate(
 
 ## 15. 相邻代码与共享样条影响
 
-Seg主链位于cutting/patch_graph/patch_segment等目录，CSG不直接调用这些切割类；共享 `primitive_fitting/`。当前共享样条使用内容签名的轮廓LRU（4条）和精确局部点投影LRU（32768项），参数原地修改可使缓存失效。已提交的性能改动批量计算法向叉积、跳过无符号残差的符号计算、减少标量sum包装，保留投影采样/搜索/精度及公共返回结构；两组真实快照距离/法向逐项相等，有符号残差/曲率抽样也与旧实现相等。
+Seg主链位于cutting/patch_graph/patch_segment等目录，CSG不直接调用这些切割类；共享 `primitive_fitting/`。当前共享样条使用内容签名的轮廓LRU（4条）和精确局部点投影LRU（32768项），参数原地修改可使缓存失效。少于64点时保留标量精确投影；大批量先用256点采样/KDTree定位局部区间，再执行24轮向量化黄金分割，并批量返回位置、距离、切向、法向和曲率。实现阶段对照的最大位置差约 `1.6e-7`、最大距离差约 `7.2e-11`；24082 Seg 样条阶段约 `11.03s → 0.30s`。这些结果说明共享数值路径接近，但不等于 CSG 候选、占据或导出已端到端验收。
 
-此前性能迭代的 `test_free_curve_spline_extrusion_candidate_parameters` 已通过，计入201项回归。本次交接未运行测试、CSG整模、布尔体素、STEP或外部格式回读。当前工作树无 DeFillet 目录及既有 README。
+实现阶段此前运行的样条相关分组为7项通过，且 CSG 自由曲线候选单项包含在更早回归中；本次交接未重新运行测试、CSG整模、布尔体素、STEP或外部格式回读。仓库当前无 DeFillet 目录或既有 README，因此没有 DeFillet 文档可更新。

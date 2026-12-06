@@ -102,6 +102,48 @@ def _fit_periodic_bspline(profile, sample_count=160):
     }
 
 
+def fit_closed_bspline_with_line(curve_points, normal, offset, sample_count=160):
+    """Close an interpolated free curve with one exact, planar-support span."""
+    points = np.asarray(curve_points, dtype=float).copy()
+    normal = np.asarray(normal, dtype=float)
+    points[[0, -1]] -= (points[[0, -1]] @ normal - offset)[:, None] * normal
+    keep = np.r_[True, np.linalg.norm(np.diff(points, axis=0), axis=1) > EPSILON]
+    points = points[keep]
+    if len(points) < 4 or np.linalg.norm(points[0] - points[-1]) <= EPSILON:
+        raise ValueError("a straight span needs distinct ends and a cubic free curve")
+    x, y = points.T
+    area = np.sum(x*np.roll(y, -1) - y*np.roll(x, -1))
+    if area < 0:
+        points = points[::-1]
+
+    chord = np.r_[0., np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
+    u = chord / chord[-1]
+    free = scipy.interpolate.make_interp_spline(u, points, k=3)
+    controls = free.c.copy()
+    # The observed curve is on the inward side of the shared support. Bound
+    # the control polygon there too so interpolation cannot overshoot it.
+    controls -= np.maximum(controls @ normal - offset, 0.)[:, None] * normal
+    start, end = controls[0], controls[-1]
+    line_controls = end + np.arange(1, 4)[:, None] * (start-end) / 3.
+    line_controls[-1] = start
+    # Multiplicity three at the junction makes the two cubic pieces share
+    # one endpoint without imposing tangency across a genuine corner.
+    knots = np.r_[free.t[:-1], np.full(4, 2.)]
+    controls = np.vstack((controls, line_controls))
+    spline = scipy.interpolate.BSpline(knots, controls, 3)
+    sampled = spline(np.unique(np.r_[np.linspace(0., 1., sample_count), u]))
+    error = np.linalg.norm(spline(u) - points) / np.sqrt(len(points))
+    return {
+        "spline_degree": 3,
+        "spline_knots": knots,
+        "spline_control_points": controls,
+        "spline_periodic": False,
+        "spline_straight_span_start": 1.,
+        "sampled_profile": sampled,
+        "spline_fit_error": float(error / np.linalg.norm(np.ptp(points, axis=0))),
+    }
+
+
 def extrusion_parameters(spline, origin, axis, basis, extent):
     """Represent C(u) + t*axis with named curve and surface parameters."""
     profile_world = origin + spline['spline_control_points'] @ basis.T

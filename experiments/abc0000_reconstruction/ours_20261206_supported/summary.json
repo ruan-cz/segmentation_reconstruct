@@ -1,0 +1,187 @@
+{
+  "target_rows": 139,
+  "surface_screen": {
+    "mixed_freeform": 34,
+    "analytic_or_explicit_sweep": 99,
+    "freeform_dominant": 6
+  },
+  "scope": "screening by source GT surfaces is separate from geometry proof and reconstruction",
+  "original_four_failures": {
+    "00001255_3df9015915ff4fa7b57f0a71_000": {
+      "types": {
+        "Extrusion": 2,
+        "Cylinder": 2,
+        "Plane": 6
+      },
+      "replay_iou": 0.7783193604991226
+    },
+    "00008055_1141a15ceefd46a3be93ce6f_002": {
+      "types": {
+        "BSpline": 8,
+        "Plane": 2
+      },
+      "replay_iou": 0.15429403202328967
+    },
+    "00002032_f5f0cb8f8edf486a9023ef1d_006": {
+      "types": {
+        "Plane": 76,
+        "Cylinder": 102
+      },
+      "replay_iou": 0.7065334773218143
+    },
+    "00001244_96503b6a26c64074ad598927_006": {
+      "types": {
+        "Plane": 82,
+        "Other": 6,
+        "Cylinder": 19,
+        "Torus": 2
+      },
+      "replay_iou": 0.4726198749131341
+    }
+  },
+  "updated_profiles": [
+    {
+      "id": "00000172_b21aa794b6b64d87a57c245e_002",
+      "gt_surface_area_fractions": "{\"Plane\": 0.9974233633873645, \"Cylinder\": 0.0025766366126355918}",
+      "freeform_area_fraction": 0,
+      "surface_screen": "analytic_or_explicit_sweep",
+      "reviewed_form": "piecewise constant sections across parallel planar levels",
+      "previous_status": "ok",
+      "previous_voxel_iou": "0.045346062052505964",
+      "previous_boundary_accuracy": "0.7435897435897436",
+      "targeted_run": "layers",
+      "targeted_status": "ok",
+      "targeted_seconds": 30.837626500986516,
+      "targeted_voxel_iou": 1.0,
+      "targeted_boundary_accuracy": 1.0,
+      "targeted_mesh_refined": true,
+      "targeted_csg_root": "UNION",
+      "targeted_csg_path": "/tmp/abc-supported-csg.E7mcc3/layers/ours/00000172_b21aa794b6b64d87a57c245e_002/csg.json"
+    },
+    {
+      "id": "00001990_526cdba17072493b9d374927_000",
+      "gt_surface_area_fractions": "{\"Plane\": 0.9736906519084807, \"Cylinder\": 0.0263093480915194}",
+      "freeform_area_fraction": 0,
+      "surface_screen": "analytic_or_explicit_sweep",
+      "reviewed_form": "thin nearly constant section with through-holes",
+      "previous_status": "ok",
+      "previous_voxel_iou": "0.14248971193415638",
+      "previous_boundary_accuracy": "0.1891891891891892",
+      "targeted_run": "final",
+      "targeted_status": "ok",
+      "targeted_seconds": 67.78812507307157,
+      "targeted_voxel_iou": 0.9966028811008385,
+      "targeted_boundary_accuracy": 1.0,
+      "targeted_mesh_refined": true,
+      "targeted_csg_root": "DIFFERENCE",
+      "targeted_csg_path": "/tmp/abc-supported-csg.E7mcc3/final/ours/00001990_526cdba17072493b9d374927_000/csg.json"
+    },
+    {
+      "id": "00002032_f5f0cb8f8edf486a9023ef1d_006",
+      "gt_surface_area_fractions": "{\"Plane\": 0.9609703284748181, \"Cylinder\": 0.039029671525181824}",
+      "freeform_area_fraction": 0,
+      "surface_screen": "analytic_or_explicit_sweep",
+      "reviewed_form": "two planar caps with an extruded perforated profile",
+      "previous_status": "failed",
+      "previous_voxel_iou": "",
+      "previous_boundary_accuracy": "",
+      "targeted_run": "final",
+      "targeted_status": "ok",
+      "targeted_seconds": 67.01581935305148,
+      "targeted_voxel_iou": 0.9973404255319149,
+      "targeted_boundary_accuracy": 1.0,
+      "targeted_mesh_refined": true,
+      "targeted_csg_root": "DIFFERENCE",
+      "targeted_csg_path": "/tmp/abc-supported-csg.E7mcc3/final/ours/00002032_f5f0cb8f8edf486a9023ef1d_006/csg.json"
+    },
+    {
+      "id": "00007836_029ece8fdd484162922b42d0_000",
+      "gt_surface_area_fractions": "{\"Plane\": 0.9612686952976305, \"Cylinder\": 0.03873130470236964}",
+      "freeform_area_fraction": 0,
+      "surface_screen": "analytic_or_explicit_sweep",
+      "reviewed_form": "thin constant section with through-holes",
+      "previous_status": "ok",
+      "previous_voxel_iou": "0.01619160060718502",
+      "previous_boundary_accuracy": "0.05263157894736842",
+      "targeted_run": "final",
+      "targeted_status": "ok",
+      "targeted_seconds": 16.53085989598185,
+      "targeted_voxel_iou": 1.0,
+      "targeted_boundary_accuracy": 1.0,
+      "targeted_mesh_refined": true,
+      "targeted_csg_root": "DIFFERENCE",
+      "targeted_csg_path": "/tmp/abc-supported-csg.E7mcc3/final/ours/00007836_029ece8fdd484162922b42d0_000/csg.json"
+    },
+    {
+      "id": "00008639_bf507ee6fc9547e8ac320fe5_000",
+      "gt_surface_area_fractions": "{\"Plane\": 0.9360491872661885, \"Cylinder\": 0.06395081273381141}",
+      "freeform_area_fraction": 0,
+      "surface_screen": "analytic_or_explicit_sweep",
+      "reviewed_form": "constant-section body frame with circular portions",
+      "previous_status": "ok",
+      "previous_voxel_iou": "0.029411764705882353",
+      "previous_boundary_accuracy": "0.1201171875",
+      "targeted_run": "final",
+      "targeted_status": "ok",
+      "targeted_seconds": 13.414162695873529,
+      "targeted_voxel_iou": 1.0,
+      "targeted_boundary_accuracy": 1.0,
+      "targeted_mesh_refined": true,
+      "targeted_csg_root": "EXTRUSION",
+      "targeted_csg_path": "/tmp/abc-supported-csg.E7mcc3/final/ours/00008639_bf507ee6fc9547e8ac320fe5_000/csg.json"
+    },
+    {
+      "id": "00009555_1571c6ef7ea44ad09511a0bc_007",
+      "gt_surface_area_fractions": "{\"Plane\": 0.9973561839241837, \"Cylinder\": 0.0026438160758162606}",
+      "freeform_area_fraction": 0,
+      "surface_screen": "analytic_or_explicit_sweep",
+      "reviewed_form": "two axial layers with several circular profiles",
+      "previous_status": "ok",
+      "previous_voxel_iou": "0.16746191434320207",
+      "previous_boundary_accuracy": "0.9775280898876404",
+      "targeted_run": "layer_check",
+      "targeted_status": "ok",
+      "targeted_seconds": 4.801857605110854,
+      "targeted_voxel_iou": 0.974614065180103,
+      "targeted_boundary_accuracy": 0.9662921348314607,
+      "targeted_mesh_refined": true,
+      "targeted_csg_root": "UNION",
+      "targeted_csg_path": "/tmp/abc-supported-csg.E7mcc3/layer_check/ours/00009555_1571c6ef7ea44ad09511a0bc_007/csg.json"
+    },
+    {
+      "id": "00009724_bdb26e9a610c417cbccd6c20_001",
+      "gt_surface_area_fractions": "{\"Plane\": 0.9687597775269424, \"Cylinder\": 0.03124022247305745}",
+      "freeform_area_fraction": 0,
+      "surface_screen": "analytic_or_explicit_sweep",
+      "reviewed_form": "thin plate with through-holes and narrow walls",
+      "previous_status": "ok",
+      "previous_voxel_iou": "0.16124968505920886",
+      "previous_boundary_accuracy": "0.3584905660377358",
+      "targeted_run": "final",
+      "targeted_status": "ok",
+      "targeted_seconds": 16.959294960368425,
+      "targeted_voxel_iou": 1.0,
+      "targeted_boundary_accuracy": 1.0,
+      "targeted_mesh_refined": true,
+      "targeted_csg_root": "DIFFERENCE",
+      "targeted_csg_path": "/tmp/abc-supported-csg.E7mcc3/final/ours/00009724_bdb26e9a610c417cbccd6c20_001/csg.json"
+    }
+  ],
+  "success_controls": {
+    "00003194": {
+      "identical_csg": true
+    },
+    "00005358": {
+      "identical_csg": true
+    },
+    "00008510": {
+      "identical_csg": true
+    }
+  },
+  "raw_artifacts": "/tmp/abc-supported-csg.E7mcc3",
+  "full_cohort_rerun": false,
+  "source_sha256": {
+    "csg/csg_core/prismatic.py": "5c416ab4ab1c121741cb39918ecef715a02a6e948eb0d2bfbeecbcc1c2272d02",
+    "csg/csg_core/refinement.py": "ca6cfe6a6e1a340816010d65c30413d5307a800d01a6224f1bfa21673996d065"
+  }
+}

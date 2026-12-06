@@ -1,0 +1,45 @@
+{
+  "status": "tested",
+  "project": "/pub/data/ruancz/secad-net",
+  "commit": "29a9d4e12e18cb88adb72e6e55afaa15f4ee3842",
+  "cases": 32,
+  "meshes": 32,
+  "status_counts": {
+    "ok": 32
+  },
+  "watertight": 0,
+  "path": "/home/ruancz/project/segmentation_reconstruct/experiments/secad-net/test",
+  "storage": "/pub/data/ruancz/secad-net/test",
+  "obj_bytes": 259106256,
+  "parameters": {
+    "input_resolution": 64,
+    "grid_resolution": 128,
+    "threshold": 0.5,
+    "per_shape_finetuning_steps": 0
+  },
+  "results_csv": "/home/ruancz/project/segmentation_reconstruct/experiments/secad-net/results.csv",
+  "failed": [],
+  "checkpoint": "/pub/data/ruancz/secad-net/exp_log/notebook_pretrained/ModelParameters/best.pth",
+  "checkpoint_sha256": "69dcd2dd477aa4e54d199522735a15d29ba8d9e2846bcfc4d6977862bf51aced",
+  "boundary_diagnostics": [
+    {
+      "id": "00023435",
+      "base_boundary_edges": 1460,
+      "base_edges_on_sampling_boundary": 1460,
+      "expanded_domain_padding_per_side": 0.25,
+      "expanded_resolution": 192,
+      "expanded_watertight": false,
+      "expanded_report": "/pub/data/ruancz/secad-net/padded_domain_smoke/00023435/report.json"
+    },
+    {
+      "id": "00025063",
+      "base_boundary_edges": 1304,
+      "base_edges_on_sampling_boundary": 1304,
+      "expanded_domain_padding_per_side": 0.25,
+      "expanded_resolution": 192,
+      "expanded_watertight": false,
+      "expanded_report": "/pub/data/ruancz/secad-net/padded_domain_smoke/00025063/report.json"
+    }
+  ],
+  "quality_note": "The pretrained meshes are open. Both diagnostic examples have boundary edges on the sampling box and remain open when that box is expanded."
+}

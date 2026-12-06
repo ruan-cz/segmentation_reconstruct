@@ -1,0 +1,52 @@
+{
+  "method": "cadrille",
+  "deployment_status": "test_complete",
+  "project": "/pub/data/ruancz/cadrille",
+  "source_commit": "d72acc687273d31d62afe62eb9ded8b66b835321",
+  "environment": "/pub/data/ruancz/.notebook-baselines-20261130/cad-python",
+  "runtime": "PyTorch 2.5.1+cu121 on NVIDIA V100",
+  "checkpoint": "maksimko123/cadrille-rl",
+  "checkpoint_revision": "712489b5890a0ce81b18cf441e14b2ed2eadc02a",
+  "checkpoint_file": "/pub/data/ruancz/cadrille/checkpoints/rl/model.safetensors",
+  "checkpoint_bytes": 4418370528,
+  "checkpoint_sha256": "f4e9e8873cfde47084b8d2f26e95822b64664537147ee3188a85cfdd5d17553f",
+  "case_manifest": "/home/ruancz/project/segmentation_reconstruct/experiments/point2cyl/test/manifest.json",
+  "cases": 32,
+  "status_counts": {
+    "ok": 32
+  },
+  "generated_programs": 32,
+  "meshes": 32,
+  "watertight": 32,
+  "median_success_seconds": 6.550475139520131,
+  "parameters": {
+    "point_count": 256,
+    "random_seed": 0,
+    "precision": "float16",
+    "attention": "sdpa",
+    "max_new_tokens": 768,
+    "sampling": "greedy"
+  },
+  "path": "/home/ruancz/project/segmentation_reconstruct/experiments/cadrille/test",
+  "results_csv": "/home/ruancz/project/segmentation_reconstruct/experiments/cadrille/results.csv",
+  "failures": [],
+  "previous_attempt": {
+    "method": "cadrille",
+    "source": "/pub/data/ruancz/cadrille",
+    "deployment_status": "weights_incomplete",
+    "checkpoint": "maksimko123/cadrille-rl",
+    "checkpoint_revision": "712489b5890a0ce81b18cf441e14b2ed2eadc02a",
+    "expected_checkpoint_bytes": 4418370528,
+    "partial_checkpoint_bytes": {
+      "model.safetensors.incomplete": 50347460
+    },
+    "samples": 32,
+    "attempted": 0,
+    "meshes": 0,
+    "reason": "Official weights download timed out or returned a truncated archive. Full-size and checksum checks did not pass.",
+    "environment": "V100; no GPU inference completed for this method.",
+    "deployment_log": "/pub/data/ruancz/.notebook-baselines-20261130/cadrille-weights.log",
+    "adapter": "/home/ruancz/project/segmentation_reconstruct/experiments/notebook_baselines/cad_programs.py"
+  },
+  "batch_log": "/pub/data/ruancz/.notebook-baselines-20261130/resume-20261130/cadrille-batch.log"
+}

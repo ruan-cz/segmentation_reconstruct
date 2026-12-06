@@ -2,13 +2,184 @@
 from utils.seg_timing import timed
 import copy
 from collections import defaultdict
+from itertools import combinations
 
 import networkx as nx
 import numpy as np
 
 from patch_graph.region_topology import signature
-from patch_segment.surface_fitting import ANALYTIC_METHODS, SurfaceFitter, SURFACE_METHODS
+from patch_segment.surface_fitting import (
+    ANALYTIC_METHODS, SurfaceFitter, SURFACE_METHODS, TERMINAL_FIT_THRESHOLD,
+)
+from primitive_fitting.parameters import named_parameters
 from primitive_fitting.spline_extrusion import surface_residuals
+
+
+@timed('boundary.recover_planar_ends')
+def recover_planar_ends(border_type):
+    """Recover certified end planes from unfitted patches after cutting stalls."""
+    from cutting.components import face_components
+
+    pm = border_type.patch_mesh
+    mixed = {patch for patch, node in pm.graph.nodes(data=True) if node['type'] == 'Others'}
+    if not mixed:
+        return False
+    scale = float(np.linalg.norm(np.ptp(pm.v, axis=0)))
+    tolerance = max(1e-7 * scale, 64 * np.spacing(np.abs(pm.v).max()))
+    barriers = defaultdict(list)
+    for edge, owners in pm._edge_faces.items():
+        if len(owners) != 2:
+            continue
+        first, second = owners
+        patch = pm.f2patch[first]
+        if patch in mixed and patch == pm.f2patch[second]:
+            if pm.f_normal[first] @ pm.f_normal[second] < 1.0 - 1e-8:
+                barriers[patch].append(edge)
+
+    patches = dict(pm.patch2f)
+    models = {patch: {key: node[key] for key in ('type', 'params', 'fit_rate')}
+              for patch, node in pm.graph.nodes(data=True)}
+    next_patch = max(patches) + 1
+    for patch in sorted(mixed):
+        faces = np.asarray(patches[patch], dtype=int)
+        min_area = 0.05 * pm.f_area[faces].sum()
+        points = pm.v[np.unique(pm.f[faces])]
+        cap_regions = []
+        for group in face_components(pm.f[faces], barriers[patch]):
+            group = faces[group]
+            area = pm.f_area[group]
+            if len(group) < 3 or area.sum() < min_area:
+                continue
+            seed = group[np.argmax(area)]
+            normal = pm.f_normal[seed]
+            station = pm.f_center[seed] @ normal
+            if np.max(np.abs(pm.v[pm.f[group]] @ normal - station)) > tolerance:
+                continue
+            heights = points @ normal
+            if heights.max() - station <= tolerance:
+                cap_regions.append((group, normal, station))
+        opposed = {
+            index for first, second in combinations(range(len(cap_regions)), 2)
+            if cap_regions[first][1] @ cap_regions[second][1] <= -1.0 + 1e-8
+            for index in (first, second)
+        }
+        if not opposed:
+            continue
+        caps = [cap_regions[index] for index in sorted(opposed)]
+        remaining = np.setdiff1d(faces, np.concatenate([group for group, _, _ in caps]))
+        groups = [
+            (group, dict(type='Plane', params=named_parameters('Plane', np.r_[normal, -station]), fit_rate=1.))
+            for group, normal, station in caps
+        ]
+        groups.extend((remaining[group], models[patch]) for group in face_components(pm.f[remaining]))
+        for patch_id, (group, model) in zip([patch, *range(next_patch, next_patch + len(groups)-1)], groups):
+            patches[patch_id] = group.tolist()
+            models[patch_id] = model
+        next_patch += len(groups) - 1
+
+    if len(patches) == len(pm.patch2f):
+        return False
+    pm.set_partition(patches)
+    pm.construct_graph()
+    for patch, node in pm.graph.nodes(data=True):
+        node.update(models[patch], fitted_version=node['version'])
+    border_type.get_all_borders()
+    return True
+
+
+@timed('boundary.reconcile')
+def reconcile_surface_labels(v, f, labels, parts):
+    """Remove certified tessellation and artificial cut seams in surface labels."""
+    import trimesh
+
+    # Exact welding is only for adjacency. Keep coincident geometry and face
+    # order intact in the exported mesh, and leave volumetric part IDs alone.
+    vertices, inverse = np.unique(v, axis=0, return_inverse=True)
+    faces = inverse[f]
+    mesh = trimesh.Trimesh(vertices, faces, process=False)
+    pairs, edges = mesh.face_adjacency, mesh.face_adjacency_edges
+    incident = faces[pairs]
+    forward = np.any((incident == edges[:, None, :1])
+                     & (np.roll(incident, -1, axis=2) == edges[:, None, 1:]), axis=2)
+    distinct = np.any(np.sort(incident[:, 0], axis=1) != np.sort(incident[:, 1], axis=1), axis=1)
+    valid = distinct & (forward[:, 0] != forward[:, 1])
+    pairs, edges = pairs[valid], edges[valid]
+    cut = parts[pairs[:, 0]] != parts[pairs[:, 1]]
+    labels = labels.copy()
+    regions = {int(p): np.flatnonzero(labels == p) for p in np.unique(labels)}
+    fitting = SurfaceFitter(vertices, faces, threshold=TERMINAL_FIT_THRESHOLD)
+    fits = {}
+
+    def model(patch):
+        if patch not in fits:
+            fits[patch] = fitting.fit(regions[patch], allow_spline=False)
+        return fits[patch]
+
+    def supports(source, target, *, at_apex=False):
+        node = model(source)
+        kind, params = node['type'], node['params']
+        if kind not in ANALYTIC_METHODS:
+            return False
+        own = vertices[np.unique(faces[regions[source]])]
+        other = vertices[np.unique(faces[regions[target]])]
+        # Use the fitted patch's measured worst vertex error as the tolerance.
+        # The spacing term covers evaluation roundoff on exact planar data.
+        spacing = np.spacing(max(np.abs(own).max(), np.abs(other).max()))
+        limit = fitting.analytic_distances(kind, params, own).max() + spacing
+        if at_apex and np.linalg.norm(other - params[:3], axis=1).min() > limit:
+            return False
+        return np.isfinite(limit) and np.all(
+            fitting.analytic_distances(kind, params, other) <= limit
+        )
+
+    def merge(source, target):
+        labels[regions[target]] = source
+        regions[source] = np.sort(np.r_[regions[source], regions.pop(target)])
+        fits.pop(source, None)
+        fits.pop(target, None)
+
+    # A chordal triangle near a cone tip can have a steep facet normal even
+    # though all three vertices lie on the cone. Require a vertex at the
+    # fitted apex, since a true truncation stops short of it.
+    for patch in tuple(regions):
+        if len(regions[patch]) != 1:
+            continue
+        face = regions[patch][0]
+        neighbors = pairs[np.any(pairs == face, axis=1)]
+        if len(neighbors) != 3:
+            continue
+        adjacent = labels[neighbors[neighbors != face]]
+        source = int(adjacent[0])
+        if (source != patch and np.all(adjacent == source) and len(regions[source]) > 1
+                and model(source)['type'] == 'Cone' and supports(source, patch, at_apex=True)):
+            merge(source, patch)
+
+    # Child parts are refitted independently. A small clipped region can fit
+    # the wrong primitive even when every vertex also lies on its neighbor's
+    # established support. Join only across an existing open cut interface.
+    while True:
+        neighbors = np.sort(labels[pairs], axis=1)
+        interfaces = np.unique(neighbors[cut & (neighbors[:, 0] != neighbors[:, 1])], axis=0)
+        for a, b in interfaces:
+            source, target = sorted((int(a), int(b)), key=lambda p: (-len(regions[p]), p))
+            shared = np.all(neighbors == (a, b), axis=1)
+            normals = mesh.face_normals[pairs[shared]]
+            first_normal = np.where(
+                (labels[pairs[shared, 0]] == a)[:, None], normals[:, 0], normals[:, 1])
+            second_normal = np.where(
+                (labels[pairs[shared, 0]] == a)[:, None], normals[:, 1], normals[:, 0])
+            samples = (vertices[edges[shared]].mean(axis=1), first_normal, second_normal)
+            if (not fitting.accepts_seam(samples)
+                    or not supports(source, target)
+                    or fitting.has_supported_crease(samples, model(int(a)), model(int(b)))):
+                continue
+            node = model(source)
+            if fitting.accepts_seam(samples, node['type'], node['params']):
+                merge(source, target)
+                break
+        else:
+            break
+    return np.unique(labels, return_inverse=True)[1]
 
 
 @timed('boundary.curvature')
@@ -430,6 +601,27 @@ def _optimize_boundaries_once(border_type, allowed_faces, band_rings, length_wei
         alignment = max(abs(direction @ tangent[a]), abs(direction @ tangent[b]))
         directional = 1+.5*min(confidence[a], confidence[b])*(1-alignment**2)
         weighted.append((a, b, length/h*feature*directional))
+    if 'incident_links' not in geometry_cache:
+        incident_links = [[] for _ in pm.f]
+        for index, (a, b, _, _) in enumerate(links):
+            incident_links[a].append(index)
+            incident_links[b].append(index)
+        geometry_cache['incident_links'] = incident_links
+    incident_links = geometry_cache['incident_links']
+
+    def link_pair(state, index):
+        a, b, _ = weighted[index]
+        first, second = int(state[a]), int(state[b])
+        if first != second:
+            return (min(first, second), max(first, second))
+        return None
+
+    by_pair = defaultdict(set)
+    for index in range(len(weighted)):
+        pair = link_pair(labels, index)
+        if pair is not None:
+            by_pair[pair].add(index)
+
     def boundary_length(state):
         return sum(length for a, b, _, length in links if state[a] != state[b])
     stats['boundary_length_before'] = boundary_length(labels)
@@ -459,20 +651,21 @@ def _optimize_boundaries_once(border_type, allowed_faces, band_rings, length_wei
                                    np.linalg.norm(expected, axis=1))*.25, kscale) + 1e-6/h
         error = np.sum((observed-expected)**2, axis=1)/normalization**2
         return np.minimum(error, 25.)*reliable[ids]
+    # Every accepted transfer preserves the signature for both regions.
+    # Keep the initial signature when another cut visits either region.
+    topology = {}
     for _ in range(max_passes):
-        pairs = sorted({tuple(sorted((int(labels[a]), int(labels[b]))))
-                        for a, b, _ in weighted if labels[a] != labels[b] and allowed[a] and allowed[b]})
+        pairs = sorted(pair for pair, indices in by_pair.items()
+                       if any(allowed[links[i][0]] and allowed[links[i][1]] for i in indices))
         for first, second in pairs:
-            pair_links = [(a, b, edge) for a, b, edge, _ in links
-                          if {labels[a], labels[b]} == {first, second}]
+            pair_links = [links[i] for i in sorted(by_pair.get((first, second), ()))]
             points = np.asarray([(pm.v[edge[0]]+pm.v[edge[1]])*.5
-                                 for _, _, edge in pair_links]).reshape(-1, 3)
+                                 for _, _, edge, _ in pair_links]).reshape(-1, 3)
             g1_pair = _is_g1_pair(models, first, second, points, g1_angle_degrees)
             if g1_pair:
                 g1_pairs.add((first, second))
             smoothness = max(length_weight, g1_length_weight) if g1_pair else length_weight
-            seeds = {a for a, b, _ in weighted if {labels[a], labels[b]} == {first, second}}
-            seeds |= {b for a, b, _ in weighted if {labels[a], labels[b]} == {first, second}}
+            seeds = {face for a, b, _, _ in pair_links for face in (a, b)}
             band = set(seeds)
             for _ in range(band_rings):
                 band |= {n for face in list(band) for n in adjacency[face]
@@ -481,11 +674,13 @@ def _optimize_boundaries_once(border_type, allowed_faces, band_rings, length_wei
             if not free:
                 continue
             # Keep an interior anchor for each region even on very small meshes.
+            free_set = set(free)
             for p in (first, second):
                 core = np.flatnonzero(labels == p)
-                if all(int(fid) in free for fid in core):
+                if all(fid in free_set for fid in core):
                     anchor = int(core[np.argmax(pm.f_area[core])])
                     free.remove(anchor)
+                    free_set.remove(anchor)
             if not free:
                 continue
             stats['attempts'] += 1
@@ -496,9 +691,10 @@ def _optimize_boundaries_once(border_type, allowed_faces, band_rings, length_wei
             source, sink = 'source', 'sink'
             graph.add_nodes_from([source, sink, *free])
             slots = {fid: i for i, fid in enumerate(free)}
+            relevant_links = sorted({i for fid in free for i in incident_links[fid]})
             relevant = [(a, b, (smoothness if labels[a] in (first, second)
                                 and labels[b] in (first, second) else length_weight)*w)
-                        for a, b, w in weighted if a in slots or b in slots]
+                        for a, b, w in (weighted[i] for i in relevant_links)]
             for a, b, w in relevant:
                 if a in slots and b in slots:
                     graph.add_edge(a, b, capacity=w)
@@ -522,24 +718,34 @@ def _optimize_boundaries_once(border_type, allowed_faces, band_rings, length_wei
                     new_energy += w*(candidate[a] != candidate[b])
             if new_energy >= old_energy-1e-9 or np.array_equal(candidate, labels):
                 continue
-            old_topology = {p: signature(pm.f, np.flatnonzero(labels == p)) for p in (first, second)}
-            old_adjacency = {tuple(sorted((int(labels[a]), int(labels[b]))))
-                             for a, b, _ in weighted if labels[a] != labels[b]}
+            for patch in (first, second):
+                if patch not in topology:
+                    topology[patch] = signature(pm.f, np.flatnonzero(labels == patch))
             def valid_topology(
-                state, *, old_topology=old_topology, first=first, second=second,
-                old_adjacency=old_adjacency, baseline=labels,
+                state, *, first=first, second=second,
+                baseline=labels,
             ):
-                if any(old_topology[p] != signature(pm.f, np.flatnonzero(state == p))
+                if any(topology[p] != signature(pm.f, np.flatnonzero(state == p))
                        for p in (first, second)):
                     return False
-                new_adjacency = {tuple(sorted((int(state[a]), int(state[b]))))
-                                 for a, b, _ in weighted if state[a] != state[b]}
-                if new_adjacency != old_adjacency:
+                changed = np.flatnonzero(state != baseline)
+                removed, added = defaultdict(set), set()
+                for index in {i for fid in changed for i in incident_links[fid]}:
+                    old_pair, new_pair = link_pair(baseline, index), link_pair(state, index)
+                    if old_pair == new_pair:
+                        continue
+                    if new_pair is not None:
+                        if new_pair not in by_pair:
+                            return False
+                        added.add(new_pair)
+                    if old_pair is not None:
+                        removed[old_pair].add(index)
+                if any(pair not in added and indices == by_pair[pair] for pair, indices in removed.items()):
                     return False
                 if any((baseline[a] != baseline[b]) != (state[a] != state[b])
-                       for a, neighbors in protected.items() for b in neighbors if a < b):
+                       for a in changed for b in protected.get(a, ())):
                     return False
-                for vertex in np.unique(pm.f[np.flatnonzero(state != baseline)]):
+                for vertex in np.unique(pm.f[changed]):
                     incident = pm._vertex_faces[int(vertex)]
                     movable = [f for f in incident if allowed[f]]
                     after = set(state[movable])
@@ -592,7 +798,18 @@ def _optimize_boundaries_once(border_type, allowed_faces, band_rings, length_wei
                    for p in (first, second)):
                 stats['rejected_fit'] += 1
                 continue
-            stats['moved_faces'] += int(np.sum(candidate != labels))
+            changed = np.flatnonzero(candidate != labels)
+            for index in {i for fid in changed for i in incident_links[fid]}:
+                old_pair, new_pair = link_pair(labels, index), link_pair(candidate, index)
+                if old_pair == new_pair:
+                    continue
+                if old_pair is not None:
+                    by_pair[old_pair].remove(index)
+                    if not by_pair[old_pair]:
+                        del by_pair[old_pair]
+                if new_pair is not None:
+                    by_pair[new_pair].add(index)
+            stats['moved_faces'] += len(changed)
             stats['accepted'] += 1
             stats['energy_gain'] += old_energy-new_energy
             labels = candidate

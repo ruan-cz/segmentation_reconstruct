@@ -1,5 +1,7 @@
 """Boolean classification, candidate selection, and CSG IR construction."""
 
+from functools import lru_cache
+
 import numpy as np
 import scipy.spatial
 
@@ -10,6 +12,7 @@ def classify_boolean_operations(candidates, results, containment_tolerance=1e-4)
     """Classify candidates as ADD or SUBTRACT using normals and containment."""
     orientation_scores = {}
     candidate_points = {}
+    bounds_by_id = {}
     for candidate in candidates:
         points, observed_normals, point_patch_ids = candidate_module._sample_patch_points(
             results, candidate.patch_ids, 2500, return_patch_ids=True
@@ -21,6 +24,7 @@ def classify_boolean_operations(candidates, results, containment_tolerance=1e-4)
             np.mean(np.sum(observed_normals * predicted_normals, axis=1))
         )
         candidate_points[id(candidate)] = points
+        bounds_by_id[id(candidate)] = candidate_module.primitive_bounds(candidate)
 
     all_points = np.vstack(
         [np.asarray(result["mesh"].vertices, dtype=float) for result in results]
@@ -31,7 +35,7 @@ def classify_boolean_operations(candidates, results, containment_tolerance=1e-4)
     for candidate in candidates:
         points = candidate_points[id(candidate)]
         orientation_score = orientation_scores[id(candidate)]
-        candidate_bounds = candidate_module.primitive_bounds(candidate)
+        candidate_bounds = bounds_by_id[id(candidate)]
         possible_containers = []
         candidate_patch_ids = set(candidate.patch_ids)
         for other in candidates:
@@ -41,7 +45,7 @@ def classify_boolean_operations(candidates, results, containment_tolerance=1e-4)
                 continue
             if orientation_scores[id(other)] < -0.2:
                 continue
-            bounds = candidate_module.primitive_bounds(other)
+            bounds = bounds_by_id[id(other)]
             if np.any(bounds[1] < candidate_bounds[0] - containment_tolerance) or np.any(
                 bounds[0] > candidate_bounds[1] + containment_tolerance
             ):
@@ -62,7 +66,7 @@ def classify_boolean_operations(candidates, results, containment_tolerance=1e-4)
                 container_mask |= covered
         containment_coverage = float(np.mean(container_mask)) if len(points) else 0.0
         containers = [
-            (other, candidate_module.primitive_bounds(other), containment_tolerance)
+            (other, bounds_by_id[id(other)], containment_tolerance)
             for other in used_containers
         ]
 
@@ -144,27 +148,42 @@ def generate_boolean_hypotheses(candidates, relative_score_threshold=0.35):
     return hypotheses
 
 
-def _can_append_candidate(selected, candidate, results=None):
-    selected_patches = {patch for item in selected for patch in item.patch_ids}
+def _subtraction_probes(candidates, results):
+    """Reuse containment tests across beam states within one search."""
+    by_id = {id(candidate): candidate for candidate in candidates}
+
+    @lru_cache(maxsize=128)
+    def samples(candidate_id):
+        points, _ = candidate_module._sample_patch_points(
+            results, by_id[candidate_id].patch_ids, 2500
+        )
+        tolerance = 1e-4 * max(np.linalg.norm(np.ptp(points, axis=0)), 1.0)
+        return points, tolerance
+
+    @lru_cache(maxsize=1024)
+    def coverage(cutter_id, support_id):
+        points, tolerance = samples(cutter_id)
+        support = by_id[support_id]
+        return candidate_module.primitive_contains(
+            support.primitive_type, support.parameters, points, tolerance=tolerance
+        )
+
+    return samples, coverage
+
+
+def _can_append_candidate(selected, candidate, results, samples, coverage, selected_patches, bounds_for):
     if selected_patches.intersection(candidate.patch_ids):
         return False
     if candidate.operation != "SUBTRACT":
         return True
-    candidate_box = candidate_module.primitive_bounds(candidate)
+    candidate_box = bounds_for(id(candidate))
     if results is not None:
-        points, _ = candidate_module._sample_patch_points(results, candidate.patch_ids, 2500)
+        points, _ = samples(id(candidate))
         covered = np.zeros(len(points), dtype=bool)
-        model_scale = max(np.linalg.norm(np.ptp(points, axis=0)), 1.0)
-        tolerance = 1e-4 * model_scale
         for item in selected:
             if item.operation != "ADD":
                 continue
-            covered |= candidate_module.primitive_contains(
-                item.primitive_type,
-                item.parameters,
-                points,
-                tolerance=tolerance,
-            )
+            covered |= coverage(id(candidate), id(item))
         if len(points) and np.mean(covered) >= 0.9:
             return True
         # A concave transition can lie mostly outside each mother solid's
@@ -190,7 +209,7 @@ def _can_append_candidate(selected, candidate, results=None):
     for item in selected:
         if item.operation != "ADD":
             continue
-        bounds = candidate_module.primitive_bounds(item)
+        bounds = bounds_for(id(item))
         tolerance = 1e-4 * max(np.linalg.norm(bounds[1] - bounds[0]), 1.0)
         if np.all(candidate_box[0] >= bounds[0] - tolerance) and np.all(
             candidate_box[1] <= bounds[1] + tolerance
@@ -199,20 +218,13 @@ def _can_append_candidate(selected, candidate, results=None):
     return False
 
 
-def _selection_score(selected, patch_areas, complexity_penalty):
-    total_area = max(sum(patch_areas.values()), candidate_module.EPSILON)
+def _selection_score(selected, patch_areas, complexity_penalty, candidate_areas, total_area):
     covered = {patch for candidate in selected for patch in candidate.patch_ids}
     coverage = sum(patch_areas.get(patch, 0.0) for patch in covered) / total_area
     if selected:
         weighted_error = np.average(
             [candidate.fitting_error for candidate in selected],
-            weights=[
-                sum(
-                    patch_areas.get(patch, 0.0)
-                    for patch in candidate.patch_ids
-                )
-                for candidate in selected
-            ],
+            weights=[candidate_areas[id(candidate)] for candidate in selected],
         )
         confidence = np.mean([candidate.confidence for candidate in selected])
     else:
@@ -242,31 +254,37 @@ def reconstruct_csg_tree(
         )
         for index, result in enumerate(results)
     }
-    ranked = sorted(
-        generate_boolean_hypotheses(candidates),
-        key=lambda candidate: (
-            -(
-                sum(
-                    patch_areas.get(patch, 0.0)
-                    for patch in candidate.patch_ids
-                )
-                * candidate.confidence
-            ),
+    total_area = max(sum(patch_areas.values()), candidate_module.EPSILON)
+    ranked = generate_boolean_hypotheses(candidates)
+    by_id = {id(candidate): candidate for candidate in ranked}
+    candidate_areas = {
+        key: sum(patch_areas.get(patch, 0.0) for patch in candidate.patch_ids)
+        for key, candidate in by_id.items()
+    }
+    ranked.sort(key=lambda candidate: (
+            -(candidate_areas[id(candidate)] * candidate.confidence),
             candidate.fitting_error,
-        ),
-    )
+        ))
+
+    @lru_cache(maxsize=None)
+    def candidate_bounds(key):
+        return candidate_module.primitive_bounds(by_id[key])
+
     beam = [([], 0.0, 0.0)]
     best = beam[0]
+    samples, coverage_for_pair = _subtraction_probes(ranked, results)
     for _ in range(min(maximum_primitives, len(ranked))):
         expanded = list(beam)
         for selected, _, _ in beam:
+            selected_ids = {id(candidate) for candidate in selected}
+            selected_patches = {patch for item in selected for patch in item.patch_ids}
             for candidate in ranked:
-                if any(candidate is item for item in selected) or not _can_append_candidate(
-                    selected, candidate, results
+                if id(candidate) in selected_ids or not _can_append_candidate(
+                    selected, candidate, results, samples, coverage_for_pair, selected_patches, candidate_bounds
                 ):
                     continue
                 trial = selected + [candidate]
-                score, coverage = _selection_score(trial, patch_areas, complexity_penalty)
+                score, coverage = _selection_score(trial, patch_areas, complexity_penalty, candidate_areas, total_area)
                 expanded.append((trial, score, coverage))
         unique = {}
         for state in expanded:
@@ -530,6 +548,19 @@ def _build_additive_ir(candidate_nodes, results, coverage_threshold):
         item for item in candidate_nodes if not item[0].metadata.get("transition")
     ]
     if not base_nodes:
+        if len(transition_nodes) == 1 and results is not None and len(results) == 1:
+            candidate, node = transition_nodes[0]
+            mesh = results[0]["mesh"]
+            # A single closed genus-one surface with outward torus normals
+            # has no mother solid to trim: it is the body, not a fillet.
+            if (
+                candidate.primitive_type == "TORUS"
+                and candidate.metadata.get("orientation_score", 0.0) > 0.0
+                and mesh.is_volume
+                and mesh.body_count == 1
+                and mesh.euler_number == 0
+            ):
+                return node
         return {"op": "EMPTY", "children": []}
     groups = infer_intersection_groups(
         [candidate for candidate, _ in base_nodes],
@@ -904,6 +935,95 @@ def _extend_cutters_at_additive_mouths(
         parameters["extent"] = extent.tolist()
 
 
+def _join_countersink_cutters(candidates, nodes, additive, results, model_scale):
+    """Join a coaxial bore and its widening entrance on one radial profile."""
+    lookup = candidate_module._result_lookup(results)
+    body_patches = {patch for candidate in additive for patch in candidate.patch_ids}
+    tolerance = max(1e-5 * model_scale, 1e-8)
+    matches = {}
+    for index, (cone, node) in enumerate(zip(candidates, nodes)):
+        if node["op"] != "CONE" or node["parameters"].get("clip_bounds") is not None:
+            continue
+        p = node["parameters"]
+        axis = np.asarray(p["axis"])
+        apex = np.asarray(p["apex"])
+        throat, mouth = p["extent"]
+        if throat <= tolerance:
+            continue
+        slope = np.tan(p["angle"])
+        if slope <= candidate_module.EPSILON:
+            continue
+        neighboring = {neighbor for patch in cone.patch_ids
+                       for neighbor in lookup[patch].get("neighboring_patches", [])}
+        openings = []
+        for patch in neighboring & body_patches:
+            result = lookup[patch]
+            if candidate_module._seed_fit(result, "PLANE")[0] < .8:
+                continue
+            mesh = result["mesh"]
+            normal = candidate_module._normalize(
+                np.average(mesh.face_normals, axis=0, weights=mesh.area_faces)
+            )
+            stations = (mesh.vertices - apex) @ axis
+            if (normal is not None and normal @ axis > .95
+                    and np.max(abs(stations-mouth)) <= tolerance):
+                openings.append(float(np.mean(stations)))
+        if not openings:
+            continue
+        for i, (wall, cylinder) in enumerate(zip(candidates, nodes)):
+            if (cylinder["op"] != "CYLINDER" or not neighboring.intersection(wall.patch_ids)
+                    or cylinder["parameters"].get("clip_bounds") is not None):
+                continue
+            q = cylinder["parameters"]
+            if abs(float(q["radius"]) - throat*slope) > tolerance:
+                continue
+            wall_axis = np.asarray(q["axis"])
+            origin = np.asarray(q["axis_point"])
+            axial_difference = float(wall_axis @ axis)
+            overlap = np.asarray(q["extent"])
+            path = origin + overlap[:, None]*wall_axis
+            stations = (path - apex) @ axis
+            if (np.linalg.norm(np.cross(origin-apex, axis)) > tolerance
+                    or abs(axial_difference) < np.cos(1e-4)
+                    or abs(float(stations.max()) - throat) > tolerance
+                    or np.ptp(stations) <= tolerance):
+                continue
+            matches.setdefault(i, []).append((index, float(max(mouth, *openings))))
+
+    paired_cones = set()
+    joined = {}
+    for wall_index, pair in matches.items():
+        if len(pair) != 1:
+            continue
+        cone_index, mouth = pair[0]
+        if sum(any(index == cone_index for index, _ in values) for values in matches.values()) != 1:
+            continue
+        cylinder, cone = nodes[wall_index], nodes[cone_index]
+        q, p = cylinder["parameters"], cone["parameters"]
+        axis = np.asarray(p["axis"])
+        apex = np.asarray(p["apex"])
+        throat = float(q["radius"]/np.tan(p["angle"]))
+        mouth += max(5e-4*model_scale, 1e-7)
+        ends = np.asarray(q["axis_point"]) + np.asarray(q["extent"])[:, None]*np.asarray(q["axis"])
+        start = float(((ends-apex) @ axis).min())
+        q["axis_point"] = apex.tolist()
+        q["axis"] = axis.tolist()
+        # Extra cylinder material lies entirely inside the widening cone.
+        q["extent"] = [start, throat+min(tolerance, .5*(mouth-throat))]
+        p["extent"] = [throat, mouth]
+        radius = float(q["radius"])
+        joined[wall_index] = {
+            "op": "UNION", "children": [cylinder, cone],
+            "revolved_cutter": {
+                "axis_point": apex.tolist(), "axis": axis.tolist(),
+                "profile": [[0., start], [radius, start], [radius, throat],
+                            [float(mouth*np.tan(p["angle"])), mouth], [0., mouth]],
+            },
+        }
+        paired_cones.add(cone_index)
+    return [joined.get(i, node) for i, node in enumerate(nodes) if i not in paired_cones]
+
+
 def _apply_conical_end_constraints(additive, results, model_scale):
     """Trim a polygonal body with its fitted conical end surfaces.
 
@@ -1166,6 +1286,125 @@ def _bridge_additive_cone_seams(additive, model_scale):
                 {"op": "INTERSECTION", "children": [cone_node, radial_clip]},
             )
             break
+
+
+def _fit_spline_cube_contact(parameters, cube, lookup, tolerance):
+    """Recover a shared box side from the observed profile and join its end cap."""
+    from primitive_fitting.spline_extrusion import (
+        _spline_profile_loop, extrusion_parameters, fit_closed_bspline_with_line,
+    )
+
+    rotation = np.asarray(cube["rotation"], dtype=float)
+    center = np.asarray(cube["center"], dtype=float)
+    half_size = np.asarray(cube["size"], dtype=float) / 2.
+    direction = np.asarray(parameters["axis"], dtype=float)
+    along = int(np.argmax(abs(direction @ rotation)))
+    axis = rotation[:, along] * np.sign(direction @ rotation[:, along])
+    if np.linalg.norm(axis - direction) > np.finfo(np.float32).eps * 8:
+        return None
+    origin = np.asarray(parameters["axis_point"], dtype=float)
+    first = np.asarray(parameters["basis"], dtype=float)[:, 0]
+    first = candidate_module._normalize(first - (first @ axis) * axis)
+    if first is None:
+        return None
+    basis = np.column_stack((first, np.cross(axis, first)))
+    side_ids, cap_ids = parameters["side_patch_ids"], parameters["cap_patch_ids"]
+    triangles = np.concatenate([lookup[p]["mesh"].triangles for p in side_ids])
+    axial = (triangles - origin) @ axis
+    extent = np.array([axial.min(), axial.max()])
+    middle = (center - origin) @ axis
+    near, far = middle - half_size[along], middle + half_size[along]
+    if abs(extent[0] - far) <= tolerance and extent[1] > far + tolerance:
+        end, station = 0, far
+    elif abs(extent[1] - near) <= tolerance and extent[0] < near - tolerance:
+        end, station = 1, near
+    else:
+        return None
+
+    profile = _spline_profile_loop(lookup, side_ids, cap_ids, origin, axis, basis, extent)
+    if profile is None:
+        return None
+    border = origin + profile @ basis.T
+    box_local = (border - center) @ rotation
+    lateral = [index for index in range(3) if index != along]
+    if np.any(abs(box_local[:, lateral]) > half_size[lateral] + tolerance):
+        return None
+
+    # Segmentation may assign the flat part to a neighboring planar patch
+    # while retaining its boundary in the spline cap profile.
+    adjacent = {neighbor for side in side_ids for neighbor in lookup[side].get("neighboring_patches", [])}
+    observed = np.concatenate([lookup[p]["mesh"].triangles for p in sorted(set(side_ids) | adjacent)])
+    observed_axial = (observed - origin) @ axis
+    in_span = np.all((observed_axial >= extent[0] - tolerance)
+                     & (observed_axial <= extent[1] + tolerance), axis=1)
+    supports = []
+    for dim in lateral:
+        for sign in (-1, 1):
+            normal = sign * rotation[:, dim]
+            plane_point = center + half_size[dim] * normal
+            on = np.abs((border - plane_point) @ normal) <= tolerance
+            starts = np.flatnonzero(on & ~np.roll(on, 1))
+            if len(starts) != 1:
+                continue
+            start = int(starts[0])
+            count = int(np.count_nonzero(on))
+            # Require observed triangles spanning the axial wall. A profile
+            # merely tangent to this plane does not establish shared support.
+            planar = in_span & np.all(np.abs((observed - plane_point) @ normal) <= tolerance, axis=1)
+            if count < 3 or not planar.any():
+                continue
+            if (observed_axial[planar].min() > extent[0] + tolerance
+                    or observed_axial[planar].max() < extent[1] - tolerance):
+                continue
+            last = start + count - 1
+            curve = profile[np.arange(last, start + len(profile) + 1) % len(profile)]
+            supports.append((curve, basis.T @ normal, (plane_point - origin) @ normal))
+    if len(supports) != 1:
+        return None
+    try:
+        spline = fit_closed_bspline_with_line(*supports[0])
+    except (ValueError, np.linalg.LinAlgError):
+        return None
+    hull = origin + spline["spline_control_points"] @ basis.T
+    box_local = (hull - center) @ rotation
+    if np.any(abs(box_local[:, lateral]) > half_size[lateral] + tolerance):
+        return None
+
+    # Extend only inside the box and exceed the default STEP Boolean
+    # tolerance. All transverse control points stay inside the box footprint.
+    overlap = min(max(tolerance, 1e-7), half_size[along])
+    extent[end] = station + (-overlap if end == 0 else overlap)
+    updated = extrusion_parameters(spline, origin, axis, basis, extent).as_dict()
+    return {**parameters, **updated}
+
+
+def _stitch_spline_extrusions_to_cubes(additive, results, model_scale):
+    """Constrain observed coplanar spline walls on adjoining additive boxes."""
+    splines = [(candidate, node) for candidate, node in additive
+               if node["op"] == "SPLINE_EXTRUSION"
+               and node["parameters"].get("spline_periodic")
+               and node["parameters"].get("side_patch_ids")]
+    cubes = [(candidate, node) for candidate, node in additive
+             if node["op"] == "CUBE"
+             and not node["parameters"].get("clip_planes")
+             and node["parameters"].get("clip_bounds") is None]
+    if not splines or not cubes:
+        return
+    lookup = candidate_module._result_lookup(results)
+    tolerance = np.finfo(np.float32).eps * 8 * model_scale
+    for candidate, node in splines:
+        adjacent = {neighbor for patch in candidate.patch_ids
+                    for neighbor in lookup[patch].get("neighboring_patches", [])}
+        matches = []
+        for body, cube in cubes:
+            if adjacent.intersection(body.patch_ids):
+                rebuilt = _fit_spline_cube_contact(
+                    node["parameters"], cube["parameters"], lookup, tolerance
+                )
+                if rebuilt is not None:
+                    matches.append(rebuilt)
+        if len(matches) == 1:
+            node["parameters"] = matches[0]
 
 
 def _concave_cylinder_fillet_supports(additive, cutters, results, model_scale):
@@ -1438,6 +1677,7 @@ def build_csg_ir(
         _join_inward_torus_supports(additive, model_scale)
         _bridge_additive_cone_seams(additive, model_scale)
         _bridge_convex_torus_caps(additive, model_scale)
+        _stitch_spline_extrusions_to_cubes(additive, results, model_scale)
     base = _build_additive_ir(
         additive,
         results,
@@ -1465,6 +1705,9 @@ def build_csg_ir(
             subtractive_candidates, subtractive, additive_candidates, results, model_scale
         )
         _clip_extrusion_at_observed_caps(subtractive_candidates, subtractive, results)
+        subtractive = _join_countersink_cutters(
+            subtractive_candidates, subtractive, additive_candidates, results, model_scale
+        )
     subtraction = (
         subtractive[0]
         if len(subtractive) == 1

@@ -2,13 +2,17 @@ import meshplot as mp
 import numpy as np
 
 from patch_graph.patch_mesh import BorderType, InitPatchMesh, PatchMesh
-from patch_graph.hole_features import annotate_holes, propagate_hole_provenance
+from patch_graph.hole_features import (
+    annotate_holes, is_certified_hole_line, line_hole_info, propagate_hole_provenance,
+)
 from cutting.surface import SurfaceCutError
 from cutting.components import split_objects
 from utils.seg_timing import timed, timed_pipeline, stage
 from patch_segment.surface_fitting import TERMINAL_FIT_THRESHOLD
+from primitive_fitting.fitting import reuse_curved_fits
 
 @timed_pipeline
+@reuse_curved_fits
 def mesh_segment(v, f, patch2f=None, init_patch_file=None, init_region_file=None,
                  *, visualize=True, verbose=True, visualize_selection=True, input_fn=None,
                  visualize_vsa=None, vsa_max_proxies=50, vsa_max_iters=50,
@@ -19,12 +23,12 @@ def mesh_segment(v, f, patch2f=None, init_patch_file=None, init_region_file=None
                  parametric_fallback=True):
     """Cut each part while concave patch borders remain and a cut can succeed.
 
-    Candidate selection is separate from automatic plots. ``input_fn`` may
-    replay recorded answers; by default the same prompts use builtins.input.
+    In auto mode without an input callback, try and rank reference surfaces
+    without prompts. An explicit ``input_fn`` replays the original selection.
     There is no per-part confirmation or fixed cut/depth budget.
-    VSA and its postprocessing only refine Others patches in parts with no
-    concave borders. Failed cuts retain the part without terminal refinement.
-    The default open-guide entry tries special cases before manual tracing.
+    VSA and its postprocessing refine Others patches in terminal parts,
+    including parts whose remaining concave borders all belong to holes.
+    Auto mode tries existing graph and special-case cuts before ranked trials.
     ``max_fragment_area_ratio`` identifies a small root closure whose only
     concave seam is also its longest interface. It remains intact while cuts
     are planned and is merged into the target label only in terminal outputs.
@@ -58,7 +62,6 @@ def mesh_segment(v, f, patch2f=None, init_patch_file=None, init_region_file=None
     @timed('part.finish')
     def finish_part(part, border_type, hole_context, source_faces, suppressions,
                     *, allow_refinement=False):
-        # A failed cut with concavity is not a terminal surface-recognition case.
         if allow_refinement and any(
             node.get('type') == 'Others'
             for _, node in border_type.patch_mesh.graph.nodes(data=True)
@@ -80,8 +83,14 @@ def mesh_segment(v, f, patch2f=None, init_patch_file=None, init_region_file=None
                 if boundary_stats['merged_components']:
                     part['patch'] = border_type.patch_mesh.patch2f
                     log(f"Boundary regularization: {boundary_stats}")
-        annotate_holes(border_type.patch_mesh, source_context=hole_context)
-        suppression_stats = _suppress_fragment_labels(part, source_faces, suppressions)
+        pm = border_type.patch_mesh
+        annotate_holes(pm, source_context=hole_context)
+        provenance = getattr(pm, '_hole_provenance', None)
+        protected_faces = (np.fromiter(map(bool, provenance['face_hole_ids']), dtype=bool)
+                           if provenance is not None and suppressions else None)
+        suppression_stats = _suppress_fragment_labels(
+            part, source_faces, suppressions, protected_faces=protected_faces
+        )
         if suppression_stats['moved_faces']:
             log(f"Fragment suppression: {suppression_stats}")
         objects.append(part)
@@ -147,6 +156,8 @@ def mesh_segment(v, f, patch2f=None, init_patch_file=None, init_region_file=None
             try:
                 if cut_mode == 'tracing':
                     curve_cut, children = border_type.cut_by_concave_curve(try_special_cases=False)
+                elif input_fn is None:
+                    curve_cut, children = border_type.cut_by_concave_curve(automatic=True)
                 else:
                     curve_cut, children = border_type.cut_by_concave_curve()
             except SurfaceCutError as error:
@@ -156,8 +167,22 @@ def mesh_segment(v, f, patch2f=None, init_patch_file=None, init_region_file=None
                 log(f"Surface cut could not close/separate this part: {error}")
                 curve_cut, children = False, []
         if not circle_cut and not curve_cut:
-            log("Cutting failed with concave edges remaining; preserving this part.")
-            finish_part(part, border_type, hole_context, source_faces, suppressions)
+            pm = border_type.patch_mesh
+            borders = [border for a, b in concave_edges
+                       for border in pm.graph[a][b].get('border_v', ())]
+            holes_only = bool(borders) and all(
+                pm.graph[a][b].get('border_v') for a, b in concave_edges
+            ) and all(is_certified_hole_line(line_hole_info(pm, border)) for border in borders)
+            if holes_only:
+                log("Only certified hole borders remain; finished cutting this part.")
+            else:
+                log("Cutting failed with concave edges remaining; preserving this part.")
+                if cut_mode == 'auto' and input_fn is None:
+                    from patch_segment.boundary_optimization import recover_planar_ends
+                    if recover_planar_ends(border_type):
+                        part['patch'] = pm.patch2f
+            finish_part(part, border_type, hole_context, source_faces, suppressions,
+                        allow_refinement=holes_only)
             continue
 
         if not children:
@@ -216,7 +241,7 @@ def _prepare_part(v, f, patch2f, init_patch_file, init_region_file, controls, lo
     return {"v": v, "f": f, "patch": patch2f}, border_type
 
 
-def _suppress_fragment_labels(part, source_faces, suppressions):
+def _suppress_fragment_labels(part, source_faces, suppressions, *, protected_faces=None):
     """Merge selected source-derived faces only after geometric cutting ends."""
     stats = dict(candidates=len(suppressions), applied=0, moved_faces=0)
     if not suppressions:
@@ -231,7 +256,7 @@ def _suppress_fragment_labels(part, source_faces, suppressions):
     source_faces = np.asarray(source_faces, dtype=int)
     for suppression in suppressions:
         fragment = np.isin(source_faces, suppression['source_faces'])
-        if not fragment.any():
+        if not fragment.any() or (protected_faces is not None and protected_faces[fragment].any()):
             continue
         target = None
         for target_faces in suppression['target_faces']:

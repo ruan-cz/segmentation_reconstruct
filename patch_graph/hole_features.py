@@ -89,6 +89,152 @@ def _planar_groups(pm, tolerance):
     return [(set(group), normals[min(group)]) for group in nx.connected_components(graph)]
 
 
+def _polygonal_counterbore(pm, topology, planes, curved, region, axis, mouth, tolerance):
+    """Extend a pointed axial bore through a shoulder and a polygonal socket."""
+    def is_region(topo, loops):
+        return (topo['manifold'] and topo['components'] == 1 and
+                topo['closed_boundary'] and len(topo['loops']) == loops and
+                topo['chi'] == 2-loops)
+
+    def outside(topo, loop, patches):
+        vertices = set(loop)
+        return {int(pm.f2patch[f]) for edge in topo['boundary_edges'] if vertices.issuperset(edge)
+                for f in pm._edge_faces[tuple(sorted(edge))]} - patches
+
+    def plane_group(patches):
+        return next(((group, normal) for group, normal in planes
+                     if patches and patches <= group), (set(), None))
+
+    core_topo = topology(region)
+    if not is_region(core_topo, 2):
+        return None
+    origin, direction = axis
+    ring = set(mouth['vertices'])
+    tip = next(loop for loop in core_topo['loops'] if set(loop) != ring)
+    shoulder, normal = plane_group(set(mouth['base_patches']))
+    if not shoulder:
+        return None
+    outward = direction * np.sign(normal @ direction)
+    tip_points = pm.v[tip]-origin
+    tip_depth = (pm.v[mouth['vertices'][0]]-pm.v[tip]) @ outward
+    tip_radius = np.linalg.norm(tip_points - np.outer(tip_points @ direction, direction), axis=1)
+    cap, cap_normal = plane_group(outside(core_topo, tip, region))
+    if (not cap or cap_normal @ outward <= 0 or tip_depth.min() <= tolerance or
+            tip_radius.min() > tolerance or tip_radius.max() >= .25*mouth['radius']):
+        return None
+    cap_topo = topology(cap)
+    if not is_region(cap_topo, 1) or set(cap_topo['loops'][0]) != set(tip):
+        return None
+
+    shoulder_topo = topology(shoulder)
+    if not is_region(shoulder_topo, 2):
+        return None
+    outer = next(loop for loop in shoulder_topo['loops'] if set(loop) != ring)
+    walls = outside(shoulder_topo, outer, shoulder)
+    if len(walls) < 3 or any(pm.graph.nodes[p].get('type') != 'Plane' for p in walls):
+        return None
+    walls_topo = topology(walls)
+    if not is_region(walls_topo, 2) or outer not in walls_topo['loops']:
+        return None
+    for patch in walls:
+        faces = pm.patch2f[patch]
+        average_normal = _unit(pm.f_area[faces] @ pm.f_normal[faces])
+        offset = np.average(pm.f_center[faces], axis=0, weights=pm.f_area[faces])-origin
+        if abs(average_normal @ outward) > .05 or offset @ average_normal >= -tolerance:
+            return None
+
+    socket = region | cap | shoulder | walls
+    topo = topology(socket)
+    if not is_region(topo, 1):
+        return None
+    loop = topo['loops'][0]
+    supports = outside(topo, loop, socket)
+    rim = set()
+    if supports and supports <= curved:
+        rim = supports
+        socket |= rim
+        topo = topology(socket)
+        if not is_region(topo, 1):
+            return None
+        loop = topo['loops'][0]
+        supports = outside(topo, loop, socket)
+    base, normal = plane_group(supports)
+    if not base or normal @ outward < .98:
+        return None
+    base_topo = topology(base)
+    if (not base_topo['manifold'] or not base_topo['closed_boundary'] or
+            len(base_topo['loops']) < 2 or loop not in base_topo['loops'] or
+            np.min((pm.v[loop]-pm.v[mouth['vertices'][0]]) @ outward) <= tolerance):
+        return None
+
+    # The exterior face traverses an inner loop opposite to its own normal.
+    vertices = set(loop)
+    center = pm.v[loop].mean(axis=0)
+    winding = 0.
+    for a, b in base_topo['boundary_edges']:
+        if not {a, b} <= vertices:
+            continue
+        face = next(f for f in pm._edge_faces[tuple(sorted((a, b)))] if pm.f2patch[f] in base)
+        tri = pm.f[face]
+        if tri[(int(np.flatnonzero(tri == a)[0])+1) % 3] != b:
+            a, b = b, a
+        winding += np.cross(pm.v[a]-center, pm.v[b]-center) @ normal
+    if winding >= 0:
+        return None
+    return socket, cap, shoulder, walls, rim, topo, dict(
+        vertices=loop, base_patches=sorted(supports), normal=normal, center=center
+    )
+
+
+def _close_pointed_cone_tip(pm, topology, planes, region, axis, mouth, tolerance):
+    """Recognize a planar facet at the apex of one or more inward cone patches."""
+    topo = topology(region)
+    if not (topo['manifold'] and topo['closed_boundary'] and topo['components'] == 1
+            and topo['chi'] == 0 and len(topo['loops']) == 2):
+        return None
+    opening = mouth['vertices']
+    tip = next(loop for loop in topo['loops'] if loop != opening)
+    tip_vertices = set(tip)
+    inside, outside = set(), set()
+    for edge in topo['boundary_edges']:
+        if tip_vertices.issuperset(edge):
+            owners = {int(pm.f2patch[f]) for f in pm._edge_faces[tuple(sorted(edge))]}
+            inside.update(owners & region)
+            outside.update(owners - region)
+    if not inside or any(pm.graph.nodes[p]['type'] != 'Cone' for p in inside):
+        return None
+    base_normal = next((normal for patches, normal in planes if patches == outside), None)
+    if base_normal is None:
+        return None
+    cap = topology(outside)
+    if not (cap['manifold'] and cap['closed_boundary'] and cap['components'] == 1
+            and cap['chi'] == 1 and cap['loops'] == [tip]):
+        return None
+
+    direction = axis[1]
+    opening_point = pm.v[opening[0]]
+    for patch in inside:
+        params = np.asarray(pm.graph.nodes[patch]['params'], dtype=float)
+        apex, cone_axis, half_angle = params[:3], _unit(params[3:6]), params[6]
+        delta = pm.v[tip] - apex
+        height = delta @ cone_axis
+        radius = np.linalg.norm(delta - height[:, None]*cone_axis, axis=1)
+        residual = radius*np.cos(half_angle) - height*np.sin(half_angle)
+        if (np.linalg.norm(delta, axis=1).min() > tolerance or height.min() < -tolerance
+                or np.max(abs(residual)) > tolerance):
+            return None
+        outward = direction*np.sign((opening_point-apex) @ direction)
+        if (base_normal @ outward <= 0 or
+                np.min((opening_point-pm.v[tip]) @ outward) <= tolerance):
+            return None
+
+    closed = topology(region | outside)
+    if (closed['manifold'] and closed['closed_boundary'] and closed['components'] == 1
+            and closed['chi'] == 1 and closed['loops'] == [opening]):
+        return outside, inside, closed
+    return None
+
+
 def _build_hole_provenance(pm, features):
     certified = [feature for feature in features if feature['type'] in {'blind', 'through'}]
     old_to_new = {feature['id']: index for index, feature in enumerate(certified)}
@@ -421,15 +567,40 @@ def annotate_holes(pm, *, source_context=None):
                 evidence.append(
                     'inward cylindrical disk has one concave exterior support boundary'
                 )
+        shoulder_ids = set().union(*(g for g in shoulders if g <= component)) if shoulders else set()
+        transitions = component-wall_ids-bottom-shoulder_ids
+        if (kind == 'unknown' and not bottom and len(mouths) == 1 and
+                any(pm.graph.nodes[p]['type'] == 'Cone' for p in wall_ids)):
+            socket = _polygonal_counterbore(pm, topology, planes, curved, region, axis,
+                                           mouths[0], tolerance)
+            if socket is not None:
+                region, bottom, polygon_shoulder, polygon_walls, rim, topo, mouth = socket
+                kind = 'blind'
+                wall_ids |= polygon_walls
+                shoulder_ids |= polygon_shoulder
+                transitions |= rim
+                mouths = [mouth]
+                evidence = ['inward axial bore with a closed tip, a transverse shoulder '
+                            'and inward polygonal walls reaching an exterior inner loop']
+            else:
+                closure = _close_pointed_cone_tip(pm, topology, planes, region, axis,
+                                                mouths[0], tolerance)
+                if closure is not None:
+                    cap, cone_bottom, topo = closure
+                    region |= cap
+                    bottom = cap | cone_bottom
+                    wall_ids -= cone_bottom
+                    kind = 'blind'
+                    evidence = ['the planar tip completes the inward cone and leaves only '
+                                'the verified exterior mouth']
         evidence.insert(0, f'{len(mouths)} verified mouth(s), {len(bottom)} bottom patch(es), '
                            f'{len(topo["loops"])} region boundary loop(s), chi={topo["chi"]}')
         if kind == 'unknown':
             evidence.append('region completeness/type is not certified; no inference from line closure')
-        shoulder_ids = set().union(*(g for g in shoulders if g <= component)) if shoulders else set()
         feature = dict(id=len(features), type=kind, patches=sorted(region),
                        wall_patches=sorted(wall_ids), bottom_patches=sorted(bottom),
                        shoulder_patches=sorted(shoulder_ids),
-                       transition_patches=sorted(component-wall_ids-bottom-shoulder_ids),
+                       transition_patches=sorted(transitions),
                        mouths=mouths, boundary_loops=topo['loops'], chi=topo['chi'],
                        evidence=evidence, source_context=context)
         features.append(feature)
@@ -659,10 +830,13 @@ def line_hole_info(pm, vertices):
         else:
             ids = set().union(*(set(pm.graph.nodes[int(pm.f2patch[f])].get('hole_ids', [])) for f in owners))
         candidates = ids if candidates is None else candidates & ids
+    features = pm.graph.graph['hole_features']
+    certified = {hid for hid in candidates or () if features[hid]['type'] in {'blind', 'through'}}
+    candidates = certified or candidates
     if not candidates or len(candidates) != 1:
         return unknown
     hid = next(iter(candidates))
-    feature = pm.graph.graph['hole_features'][hid]
+    feature = features[hid]
     return dict(type=feature['type'], hole_id=hid, evidence=list(feature['evidence']))
 
 

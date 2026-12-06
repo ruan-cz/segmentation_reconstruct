@@ -1,0 +1,1067 @@
+{
+  "scoring_protocol": "Box with 25% reference extent added per side, 48 voxel centers per axis or 96 if reference occupancy is empty. Sampled surface distances use 8192 points and the reference bounding box diagonal.",
+  "archive_summary": {
+    "total": 32,
+    "with_mesh_iou": 32,
+    "iou_median": 0.4963347045160433,
+    "iou_mean": 0.47525329487162865,
+    "below_iou_0_5": 16,
+    "median_sampled_surface_distance": 0.03978736534794512
+  },
+  "weight_ab_cases": [
+    "00023435",
+    "00025063",
+    "00024082",
+    "00025611"
+  ],
+  "normal_domain_check": {
+    "native": [
+      {
+        "index": 0,
+        "mean_unoriented_normal_degrees": 4.830394744873047,
+        "p95_unoriented_normal_degrees": 28.152667140960645,
+        "instance_miou": 1.0
+      },
+      {
+        "index": 1,
+        "mean_unoriented_normal_degrees": 5.752483367919922,
+        "p95_unoriented_normal_degrees": 38.94939422607421,
+        "instance_miou": 0.9319977631455789
+      },
+      {
+        "index": 2,
+        "mean_unoriented_normal_degrees": 12.69942855834961,
+        "p95_unoriented_normal_degrees": 85.48345947265625,
+        "instance_miou": 0.1592001429157523
+      },
+      {
+        "index": 3,
+        "mean_unoriented_normal_degrees": 13.078060150146484,
+        "p95_unoriented_normal_degrees": 87.58443756103516,
+        "instance_miou": 0.09919821661210311
+      },
+      {
+        "index": 4,
+        "mean_unoriented_normal_degrees": 8.090417861938477,
+        "p95_unoriented_normal_degrees": 39.54210128784178,
+        "instance_miou": 0.95458984375
+      },
+      {
+        "index": 5,
+        "mean_unoriented_normal_degrees": 6.688880920410156,
+        "p95_unoriented_normal_degrees": 30.234607124328612,
+        "instance_miou": 0.9605624747276931
+      },
+      {
+        "index": 6,
+        "mean_unoriented_normal_degrees": 5.550056457519531,
+        "p95_unoriented_normal_degrees": 40.094902610778796,
+        "instance_miou": 1.0
+      },
+      {
+        "index": 7,
+        "mean_unoriented_normal_degrees": 9.022430419921875,
+        "p95_unoriented_normal_degrees": 21.728577041625957,
+        "instance_miou": 0.17495041876915174
+      }
+    ],
+    "abc_cases": [
+      {
+        "id": "00023435",
+        "mean_unoriented_normal_degrees": 10.00231108670075,
+        "p95_unoriented_normal_degrees": 61.9403961291118
+      },
+      {
+        "id": "00025063",
+        "mean_unoriented_normal_degrees": 10.263138565621388,
+        "p95_unoriented_normal_degrees": 50.3096390336536
+      },
+      {
+        "id": "00025611",
+        "mean_unoriented_normal_degrees": 24.12380782683839,
+        "p95_unoriented_normal_degrees": 73.23618688298268
+      },
+      {
+        "id": "00024082",
+        "mean_unoriented_normal_degrees": 10.0614869283263,
+        "p95_unoriented_normal_degrees": 46.17410684491019
+      }
+    ],
+    "fusion_median_of_case_mean_degrees": 7.389649391174316,
+    "abc_median_of_case_mean_degrees": 10.162312746973843,
+    "protocol": "Fusion checkpoint for both sets, 8 native Fusion Gallery test point clouds and 4 selected ABC meshes with 8192 sampled surface points each, mean-centered and scaled by maximum radius. Angular error is arccos(abs(dot(unit prediction, truth))). The inputs use their respective dataset sampling protocols."
+  },
+  "samples": [
+    {
+      "id": "00023435",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 20988,
+          "symmetric_sampled_surface_mean": 0.06349158698567167,
+          "reference_to_prediction_p95": 0.09758757430861684,
+          "prediction_to_reference_p95": 0.3508950155076894,
+          "mesh_occupancy": {
+            "voxel_iou": 0.1723735538292268,
+            "missing_ratio": 0.11229395604395605,
+            "extra_ratio": 4.149896978021978
+          },
+          "grid": 48,
+          "reference_occupied_cells": 5824,
+          "implicit_occupancy": {
+            "voxel_iou": 0.17248351065592787,
+            "missing_ratio": 0.10645604395604395,
+            "extra_ratio": 4.180460164835165
+          }
+        },
+        "joint_fusion": {
+          "watertight": true,
+          "faces": 45796,
+          "symmetric_sampled_surface_mean": 0.10536877596543302,
+          "reference_to_prediction_p95": 0.1581030136054589,
+          "prediction_to_reference_p95": 0.30792051636965123,
+          "mesh_occupancy": {
+            "voxel_iou": 0.10300396892575664,
+            "missing_ratio": 0.059752747252747256,
+            "extra_ratio": 8.128262362637363
+          },
+          "grid": 48,
+          "reference_occupied_cells": 5824,
+          "implicit_occupancy": {
+            "voxel_iou": 0.10296634877640465,
+            "missing_ratio": 0.06009615384615385,
+            "extra_ratio": 8.128262362637363
+          }
+        },
+        "joint_deepcad": {
+          "watertight": true,
+          "faces": 38840,
+          "symmetric_sampled_surface_mean": 0.12660740762455347,
+          "reference_to_prediction_p95": 0.2010376381717194,
+          "prediction_to_reference_p95": 0.3515902925108717,
+          "mesh_occupancy": {
+            "voxel_iou": 0.09804053599084236,
+            "missing_ratio": 0.0,
+            "extra_ratio": 9.199862637362637
+          },
+          "grid": 48,
+          "reference_occupied_cells": 5824,
+          "implicit_occupancy": {
+            "voxel_iou": 0.09803558503206693,
+            "missing_ratio": 0.0,
+            "extra_ratio": 9.200377747252746
+          }
+        },
+        "legacy_grid256": {
+          "watertight": true,
+          "faces": 85364,
+          "symmetric_sampled_surface_mean": 0.06357625007268877,
+          "reference_to_prediction_p95": 0.09763329829801315,
+          "prediction_to_reference_p95": 0.345306938870989,
+          "mesh_occupancy": {
+            "voxel_iou": 0.17246756693984538,
+            "missing_ratio": 0.10748626373626374,
+            "extra_ratio": 4.17496565934066
+          },
+          "grid": 48,
+          "reference_occupied_cells": 5824
+        }
+      }
+    },
+    {
+      "id": "00023471",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 41120,
+          "symmetric_sampled_surface_mean": 0.05962564331834129,
+          "reference_to_prediction_p95": 0.18137768494169945,
+          "prediction_to_reference_p95": 0.1223337545118772,
+          "mesh_occupancy": {
+            "voxel_iou": 0.4483030435734618,
+            "missing_ratio": 0.026901140684410647,
+            "extra_ratio": 1.1706273764258555
+          },
+          "grid": 48,
+          "reference_occupied_cells": 10520,
+          "implicit_occupancy": {
+            "voxel_iou": 0.44815511883398257,
+            "missing_ratio": 0.026711026615969583,
+            "extra_ratio": 1.171768060836502
+          }
+        }
+      }
+    },
+    {
+      "id": "00023582",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 16244,
+          "symmetric_sampled_surface_mean": 0.03878976904821717,
+          "reference_to_prediction_p95": 0.08165198659260083,
+          "prediction_to_reference_p95": 0.06455594255577939,
+          "mesh_occupancy": {
+            "voxel_iou": 0.5030705394190871,
+            "missing_ratio": 0.007693566868554592,
+            "extra_ratio": 0.9724995907677197
+          },
+          "grid": 48,
+          "reference_occupied_cells": 12218,
+          "implicit_occupancy": {
+            "voxel_iou": 0.5016759776536313,
+            "missing_ratio": 0.007775413324603045,
+            "extra_ratio": 0.9778196104108692
+          }
+        }
+      }
+    },
+    {
+      "id": "00023792",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 37580,
+          "symmetric_sampled_surface_mean": 0.02456498555630452,
+          "reference_to_prediction_p95": 0.07168266551860432,
+          "prediction_to_reference_p95": 0.0647917651286615,
+          "mesh_occupancy": {
+            "voxel_iou": 0.6502543604651163,
+            "missing_ratio": 0.021703476929805378,
+            "extra_ratio": 0.5044828340258036
+          },
+          "grid": 48,
+          "reference_occupied_cells": 18292,
+          "implicit_occupancy": {
+            "voxel_iou": 0.6503704779892489,
+            "missing_ratio": 0.021102121145856113,
+            "extra_ratio": 0.5051388585173846
+          }
+        }
+      }
+    },
+    {
+      "id": "00024036",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 24116,
+          "symmetric_sampled_surface_mean": 0.02331499896821928,
+          "reference_to_prediction_p95": 0.11765209114592913,
+          "prediction_to_reference_p95": 0.10440044255911575,
+          "mesh_occupancy": {
+            "voxel_iou": 0.7584090425693537,
+            "missing_ratio": 0.0,
+            "extra_ratio": 0.3185496794871795
+          },
+          "grid": 48,
+          "reference_occupied_cells": 24960,
+          "implicit_occupancy": {
+            "voxel_iou": 0.7581556406050666,
+            "missing_ratio": 0.0,
+            "extra_ratio": 0.3189903846153846
+          }
+        }
+      }
+    },
+    {
+      "id": "00024448",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 32976,
+          "symmetric_sampled_surface_mean": 0.05494544991463135,
+          "reference_to_prediction_p95": 0.07777495104969742,
+          "prediction_to_reference_p95": 0.2789786466547665,
+          "mesh_occupancy": {
+            "voxel_iou": 0.6000437349661054,
+            "missing_ratio": 0.01859799713876967,
+            "extra_ratio": 0.6355507868383404
+          },
+          "grid": 48,
+          "reference_occupied_cells": 27960,
+          "implicit_occupancy": {
+            "voxel_iou": 0.5993537259011812,
+            "missing_ratio": 0.018204577968526467,
+            "extra_ratio": 0.6380901287553649
+          }
+        }
+      }
+    },
+    {
+      "id": "00024792",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 28772,
+          "symmetric_sampled_surface_mean": 0.07154438589973648,
+          "reference_to_prediction_p95": 0.1265815649541069,
+          "prediction_to_reference_p95": 0.11203827168351506,
+          "mesh_occupancy": {
+            "voxel_iou": 0.33550940470847446,
+            "missing_ratio": 0.025941719971570718,
+            "extra_ratio": 1.9032219853115375
+          },
+          "grid": 48,
+          "reference_occupied_cells": 8442,
+          "implicit_occupancy": {
+            "voxel_iou": 0.3353178648615585,
+            "missing_ratio": 0.025941719971570718,
+            "extra_ratio": 1.9048803601042408
+          }
+        }
+      }
+    },
+    {
+      "id": "00025063",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 37612,
+          "symmetric_sampled_surface_mean": 0.024305080128247756,
+          "reference_to_prediction_p95": 0.11171666173162544,
+          "prediction_to_reference_p95": 0.10682271487951671,
+          "mesh_occupancy": {
+            "voxel_iou": 0.5756071068352859,
+            "missing_ratio": 0.00496244635193133,
+            "extra_ratio": 0.7286748927038627
+          },
+          "grid": 48,
+          "reference_occupied_cells": 14912,
+          "implicit_occupancy": {
+            "voxel_iou": 0.5752277573173096,
+            "missing_ratio": 0.00496244635193133,
+            "extra_ratio": 0.7298149141630901
+          }
+        },
+        "joint_fusion": {
+          "watertight": true,
+          "faces": 49356,
+          "symmetric_sampled_surface_mean": 0.049689666119034026,
+          "reference_to_prediction_p95": 0.11325230890643162,
+          "prediction_to_reference_p95": 0.13645316884812353,
+          "mesh_occupancy": {
+            "voxel_iou": 0.4119070526837517,
+            "missing_ratio": 0.05257510729613734,
+            "extra_ratio": 1.3000938841201717
+          },
+          "grid": 48,
+          "reference_occupied_cells": 14912,
+          "implicit_occupancy": {
+            "voxel_iou": 0.4117869946661226,
+            "missing_ratio": 0.05257510729613734,
+            "extra_ratio": 1.3007644849785407
+          }
+        },
+        "joint_deepcad": {
+          "watertight": true,
+          "faces": 37168,
+          "symmetric_sampled_surface_mean": 0.03116566797766403,
+          "reference_to_prediction_p95": 0.101439697037212,
+          "prediction_to_reference_p95": 0.12120937753494311,
+          "mesh_occupancy": {
+            "voxel_iou": 0.5323884879575689,
+            "missing_ratio": 0.17878218884120173,
+            "extra_ratio": 0.5425160944206009
+          },
+          "grid": 48,
+          "reference_occupied_cells": 14912,
+          "implicit_occupancy": {
+            "voxel_iou": 0.532272786543226,
+            "missing_ratio": 0.17878218884120173,
+            "extra_ratio": 0.5428513948497854
+          }
+        }
+      }
+    },
+    {
+      "id": "00025183",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 35556,
+          "symmetric_sampled_surface_mean": 0.06952300354860207,
+          "reference_to_prediction_p95": 0.17090014366593198,
+          "prediction_to_reference_p95": 0.18745540416347412,
+          "mesh_occupancy": {
+            "voxel_iou": 0.4066534970941052,
+            "missing_ratio": 0.006921624833950919,
+            "extra_ratio": 1.4420750891421381
+          },
+          "grid": 48,
+          "reference_occupied_cells": 14303,
+          "implicit_occupancy": {
+            "voxel_iou": 0.40610529926256217,
+            "missing_ratio": 0.006641963224498357,
+            "extra_ratio": 1.446060267076837
+          }
+        }
+      }
+    },
+    {
+      "id": "00025611",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 104260,
+          "symmetric_sampled_surface_mean": 0.049941239852635225,
+          "reference_to_prediction_p95": 0.07755261755697504,
+          "prediction_to_reference_p95": 0.10632600114998804,
+          "mesh_occupancy": {
+            "voxel_iou": 0.6015705139542287,
+            "missing_ratio": 0.0022879267863428372,
+            "extra_ratio": 0.6585122609409833
+          },
+          "grid": 48,
+          "reference_occupied_cells": 17046,
+          "implicit_occupancy": {
+            "voxel_iou": 0.6013224426293271,
+            "missing_ratio": 0.0023465915757362433,
+            "extra_ratio": 0.6590989088349173
+          }
+        },
+        "joint_fusion": {
+          "watertight": false,
+          "faces": 127704,
+          "symmetric_sampled_surface_mean": 0.07184736074891074,
+          "reference_to_prediction_p95": 0.10060217339510462,
+          "prediction_to_reference_p95": 0.16878611548794709,
+          "mesh_occupancy": null,
+          "grid": 48,
+          "reference_occupied_cells": 17046,
+          "implicit_occupancy": {
+            "voxel_iou": 0.4782533206007466,
+            "missing_ratio": 0.030447025695177755,
+            "extra_ratio": 1.0272791270679338
+          }
+        },
+        "joint_deepcad": {
+          "watertight": true,
+          "faces": 100880,
+          "symmetric_sampled_surface_mean": 0.04836201314280746,
+          "reference_to_prediction_p95": 0.07762840888814682,
+          "prediction_to_reference_p95": 0.1310773210043192,
+          "mesh_occupancy": {
+            "voxel_iou": 0.6155412283678316,
+            "missing_ratio": 0.042238648363252376,
+            "extra_ratio": 0.5559662090813094
+          },
+          "grid": 48,
+          "reference_occupied_cells": 17046,
+          "implicit_occupancy": {
+            "voxel_iou": 0.6150020721094074,
+            "missing_ratio": 0.042355977942039186,
+            "extra_ratio": 0.5571395048691775
+          }
+        }
+      }
+    },
+    {
+      "id": "00025710",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 12816,
+          "symmetric_sampled_surface_mean": 0.03666909169192925,
+          "reference_to_prediction_p95": 0.07498002687809723,
+          "prediction_to_reference_p95": 0.16145414260150806,
+          "mesh_occupancy": {
+            "voxel_iou": 0.2853976493919333,
+            "missing_ratio": 0.03851444291609354,
+            "extra_ratio": 2.3689329927294165
+          },
+          "grid": 48,
+          "reference_occupied_cells": 10178,
+          "implicit_occupancy": {
+            "voxel_iou": 0.28417297485425913,
+            "missing_ratio": 0.03733542935743761,
+            "extra_ratio": 2.387600707408135
+          }
+        }
+      }
+    },
+    {
+      "id": "00025728",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 34544,
+          "symmetric_sampled_surface_mean": 0.05268896782983678,
+          "reference_to_prediction_p95": 0.13751188614135032,
+          "prediction_to_reference_p95": 0.23949083992370432,
+          "mesh_occupancy": {
+            "voxel_iou": 0.5486612541026084,
+            "missing_ratio": 0.021382795168843973,
+            "extra_ratio": 0.7836455508996796
+          },
+          "grid": 48,
+          "reference_occupied_cells": 16228,
+          "implicit_occupancy": {
+            "voxel_iou": 0.5487459407171975,
+            "missing_ratio": 0.02119792950456002,
+            "extra_ratio": 0.7837071727877742
+          }
+        }
+      }
+    },
+    {
+      "id": "00140400",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 22484,
+          "symmetric_sampled_surface_mean": 0.02653764700756053,
+          "reference_to_prediction_p95": 0.07478409780726622,
+          "prediction_to_reference_p95": 0.060329749376752034,
+          "mesh_occupancy": {
+            "voxel_iou": 0.7398024903392014,
+            "missing_ratio": 0.02434881087202718,
+            "extra_ratio": 0.3187995469988675
+          },
+          "grid": 48,
+          "reference_occupied_cells": 17660,
+          "implicit_occupancy": {
+            "voxel_iou": 0.7391490821753303,
+            "missing_ratio": 0.024122310305775763,
+            "extra_ratio": 0.3202718006795017
+          }
+        }
+      }
+    },
+    {
+      "id": "00140553",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 27196,
+          "symmetric_sampled_surface_mean": 0.06331843982570057,
+          "reference_to_prediction_p95": 0.13779670273012012,
+          "prediction_to_reference_p95": 0.1923650801842798,
+          "mesh_occupancy": {
+            "voxel_iou": 0.20727017079525248,
+            "missing_ratio": 0.025660964230171075,
+            "extra_ratio": 3.7008164852255057
+          },
+          "grid": 48,
+          "reference_occupied_cells": 5144,
+          "implicit_occupancy": {
+            "voxel_iou": 0.20674861810081677,
+            "missing_ratio": 0.025660964230171075,
+            "extra_ratio": 3.712674961119751
+          }
+        }
+      }
+    },
+    {
+      "id": "00140710",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 21020,
+          "symmetric_sampled_surface_mean": 0.029758289033277117,
+          "reference_to_prediction_p95": 0.09107015177183816,
+          "prediction_to_reference_p95": 0.07849307957063863,
+          "mesh_occupancy": {
+            "voxel_iou": 0.6493606384001538,
+            "missing_ratio": 0.02609949531362653,
+            "extra_ratio": 0.4997837058399423
+          },
+          "grid": 48,
+          "reference_occupied_cells": 13870,
+          "implicit_occupancy": {
+            "voxel_iou": 0.6483569201247301,
+            "missing_ratio": 0.025594808940158614,
+            "extra_ratio": 0.5028839221341024
+          }
+        }
+      }
+    },
+    {
+      "id": "00140750",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 16992,
+          "symmetric_sampled_surface_mean": 0.03006399595086829,
+          "reference_to_prediction_p95": 0.08177642511144503,
+          "prediction_to_reference_p95": 0.11415408445070248,
+          "mesh_occupancy": {
+            "voxel_iou": 0.507666984319501,
+            "missing_ratio": 0.048701298701298704,
+            "extra_ratio": 0.8738636363636364
+          },
+          "grid": 48,
+          "reference_occupied_cells": 12320,
+          "implicit_occupancy": {
+            "voxel_iou": 0.5075226977950713,
+            "missing_ratio": 0.04715909090909091,
+            "extra_ratio": 0.877435064935065
+          }
+        }
+      }
+    },
+    {
+      "id": "00140919",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 46424,
+          "symmetric_sampled_surface_mean": 0.04570321104716232,
+          "reference_to_prediction_p95": 0.07461104493001444,
+          "prediction_to_reference_p95": 0.15788866544811905,
+          "mesh_occupancy": {
+            "voxel_iou": 0.3037978119825176,
+            "missing_ratio": 0.04676320272572402,
+            "extra_ratio": 2.137734241908007
+          },
+          "grid": 48,
+          "reference_occupied_cells": 11740,
+          "implicit_occupancy": {
+            "voxel_iou": 0.3040093315972222,
+            "missing_ratio": 0.04540034071550256,
+            "extra_ratio": 2.1400340715502555
+          }
+        }
+      }
+    },
+    {
+      "id": "00140936",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 44044,
+          "symmetric_sampled_surface_mean": 0.07399067130947984,
+          "reference_to_prediction_p95": 0.15005594051885546,
+          "prediction_to_reference_p95": 0.20856443730204638,
+          "mesh_occupancy": {
+            "voxel_iou": 0.3355871659118454,
+            "missing_ratio": 0.009041250706347712,
+            "extra_ratio": 1.9529101525711057
+          },
+          "grid": 48,
+          "reference_occupied_cells": 10618,
+          "implicit_occupancy": {
+            "voxel_iou": 0.3351380617217109,
+            "missing_ratio": 0.008947071011489923,
+            "extra_ratio": 1.9571482388397061
+          }
+        }
+      }
+    },
+    {
+      "id": "00140982",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 38844,
+          "symmetric_sampled_surface_mean": 0.069048698092912,
+          "reference_to_prediction_p95": 0.09965898689194415,
+          "prediction_to_reference_p95": 0.33275407764483367,
+          "mesh_occupancy": {
+            "voxel_iou": 0.5497898356897211,
+            "missing_ratio": 0.026873478221661105,
+            "extra_ratio": 0.7699972946162864
+          },
+          "grid": 48,
+          "reference_occupied_cells": 22178,
+          "implicit_occupancy": {
+            "voxel_iou": 0.5498777256979824,
+            "missing_ratio": 0.02669311930742177,
+            "extra_ratio": 0.7700423843448463
+          }
+        }
+      }
+    },
+    {
+      "id": "00141097",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 51664,
+          "symmetric_sampled_surface_mean": 0.05426144531185158,
+          "reference_to_prediction_p95": 0.1214037832803279,
+          "prediction_to_reference_p95": 0.1580677247272962,
+          "mesh_occupancy": {
+            "voxel_iou": 0.4220352892901108,
+            "missing_ratio": 0.018840925351776772,
+            "extra_ratio": 1.3248270927736705
+          },
+          "grid": 48,
+          "reference_occupied_cells": 8386,
+          "implicit_occupancy": {
+            "voxel_iou": 0.420942140296979,
+            "missing_ratio": 0.019675649892678275,
+            "extra_ratio": 1.328881469115192
+          }
+        }
+      }
+    },
+    {
+      "id": "00023576",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 22044,
+          "symmetric_sampled_surface_mean": 0.026871981253067275,
+          "reference_to_prediction_p95": 0.11806430514802,
+          "prediction_to_reference_p95": 0.12131889794190423,
+          "mesh_occupancy": {
+            "voxel_iou": 0.7305815372102481,
+            "missing_ratio": 0.03038644214162349,
+            "extra_ratio": 0.3271804835924007
+          },
+          "grid": 48,
+          "reference_occupied_cells": 18528,
+          "implicit_occupancy": {
+            "voxel_iou": 0.730606602699626,
+            "missing_ratio": 0.03011658031088083,
+            "extra_ratio": 0.3275043177892919
+          }
+        }
+      }
+    },
+    {
+      "id": "00024040",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 14948,
+          "symmetric_sampled_surface_mean": 0.040784961647673076,
+          "reference_to_prediction_p95": 0.06430112524152067,
+          "prediction_to_reference_p95": 0.2381088676535972,
+          "mesh_occupancy": {
+            "voxel_iou": 0.4083107222340782,
+            "missing_ratio": 0.1291371350542948,
+            "extra_ratio": 1.1328434878730738
+          },
+          "grid": 48,
+          "reference_occupied_cells": 15379,
+          "implicit_occupancy": {
+            "voxel_iou": 0.4082148403008251,
+            "missing_ratio": 0.1282268027830158,
+            "extra_ratio": 1.1355744846869107
+          }
+        }
+      }
+    },
+    {
+      "id": "00024082",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 23024,
+          "symmetric_sampled_surface_mean": 0.03316639719404743,
+          "reference_to_prediction_p95": 0.10819623010073127,
+          "prediction_to_reference_p95": 0.15801831308502637,
+          "mesh_occupancy": {
+            "voxel_iou": 0.5366147906864519,
+            "missing_ratio": 0.08665297741273101,
+            "extra_ratio": 0.7020533880903491
+          },
+          "grid": 48,
+          "reference_occupied_cells": 19480,
+          "implicit_occupancy": {
+            "voxel_iou": 0.5366676709852365,
+            "missing_ratio": 0.08562628336755647,
+            "extra_ratio": 0.7037987679671458
+          }
+        },
+        "joint_fusion": {
+          "watertight": true,
+          "faces": 47780,
+          "symmetric_sampled_surface_mean": 0.09070726510324056,
+          "reference_to_prediction_p95": 0.14405828683230112,
+          "prediction_to_reference_p95": 0.23343947284715272,
+          "mesh_occupancy": {
+            "voxel_iou": 0.28503534545889314,
+            "missing_ratio": 0.020944558521560575,
+            "extra_ratio": 2.4348562628336756
+          },
+          "grid": 48,
+          "reference_occupied_cells": 19480,
+          "implicit_occupancy": {
+            "voxel_iou": 0.2847966058650413,
+            "missing_ratio": 0.02135523613963039,
+            "extra_ratio": 2.43629363449692
+          }
+        },
+        "joint_deepcad": {
+          "watertight": false,
+          "faces": 51752,
+          "symmetric_sampled_surface_mean": 0.10628836585360829,
+          "reference_to_prediction_p95": 0.15029360279150572,
+          "prediction_to_reference_p95": 0.2738656870756042,
+          "mesh_occupancy": null,
+          "grid": 48,
+          "reference_occupied_cells": 19480,
+          "implicit_occupancy": {
+            "voxel_iou": 0.2695419686202772,
+            "missing_ratio": 0.016683778234086243,
+            "extra_ratio": 2.648100616016427
+          }
+        }
+      }
+    },
+    {
+      "id": "00024132",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 20016,
+          "symmetric_sampled_surface_mean": 0.034595337233986896,
+          "reference_to_prediction_p95": 0.10592022778884295,
+          "prediction_to_reference_p95": 0.12207765151381404,
+          "mesh_occupancy": {
+            "voxel_iou": 0.45602403018425586,
+            "missing_ratio": 0.08463235294117646,
+            "extra_ratio": 1.007279411764706
+          },
+          "grid": 48,
+          "reference_occupied_cells": 13600,
+          "implicit_occupancy": {
+            "voxel_iou": 0.4563696949723534,
+            "missing_ratio": 0.08360294117647059,
+            "extra_ratio": 1.008014705882353
+          }
+        }
+      }
+    },
+    {
+      "id": "00024961",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 19316,
+          "symmetric_sampled_surface_mean": 0.035570367597984334,
+          "reference_to_prediction_p95": 0.04550822481082308,
+          "prediction_to_reference_p95": 0.1640494742641721,
+          "mesh_occupancy": {
+            "voxel_iou": 0.2056121182021356,
+            "missing_ratio": 0.07589285714285714,
+            "extra_ratio": 3.494419642857143
+          },
+          "grid": 48,
+          "reference_occupied_cells": 6272,
+          "implicit_occupancy": {
+            "voxel_iou": 0.2052171450819382,
+            "missing_ratio": 0.07557397959183673,
+            "extra_ratio": 3.5046237244897958
+          }
+        }
+      }
+    },
+    {
+      "id": "00025633",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 20320,
+          "symmetric_sampled_surface_mean": 0.05481135382227643,
+          "reference_to_prediction_p95": 0.06751374027672626,
+          "prediction_to_reference_p95": 0.27598887688352686,
+          "mesh_occupancy": {
+            "voxel_iou": 0.3334655385157765,
+            "missing_ratio": 0.12276837468119638,
+            "extra_ratio": 1.6306515186645028
+          },
+          "grid": 48,
+          "reference_occupied_cells": 8626,
+          "implicit_occupancy": {
+            "voxel_iou": 0.3329521966665201,
+            "missing_ratio": 0.12230466032923719,
+            "extra_ratio": 1.636100162300023
+          }
+        }
+      }
+    },
+    {
+      "id": "00025749",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 16756,
+          "symmetric_sampled_surface_mean": 0.018874060138552202,
+          "reference_to_prediction_p95": 0.07933753760683514,
+          "prediction_to_reference_p95": 0.03752353993174033,
+          "mesh_occupancy": {
+            "voxel_iou": 0.6851308061932728,
+            "missing_ratio": 0.0022935779816513763,
+            "extra_ratio": 0.4562276473332297
+          },
+          "grid": 48,
+          "reference_occupied_cells": 25724,
+          "implicit_occupancy": {
+            "voxel_iou": 0.6825979414346126,
+            "missing_ratio": 0.0022935779816513763,
+            "extra_ratio": 0.461631161561188
+          }
+        }
+      }
+    },
+    {
+      "id": "00140756",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 16344,
+          "symmetric_sampled_surface_mean": 0.011743792680712802,
+          "reference_to_prediction_p95": 0.03557133877382431,
+          "prediction_to_reference_p95": 0.026191942123729228,
+          "mesh_occupancy": {
+            "voxel_iou": 0.7514112696294776,
+            "missing_ratio": 0.07227338007941202,
+            "extra_ratio": 0.23464560277097238
+          },
+          "grid": 48,
+          "reference_occupied_cells": 23674,
+          "implicit_occupancy": {
+            "voxel_iou": 0.7508797102934646,
+            "missing_ratio": 0.07159753315873954,
+            "extra_ratio": 0.2364197009377376
+          }
+        }
+      }
+    },
+    {
+      "id": "00026133",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 21872,
+          "symmetric_sampled_surface_mean": 0.016677467291003528,
+          "reference_to_prediction_p95": 0.06789293844851385,
+          "prediction_to_reference_p95": 0.05989291692253099,
+          "mesh_occupancy": {
+            "voxel_iou": 0.6972238556528736,
+            "missing_ratio": 0.014954088325317009,
+            "extra_ratio": 0.41281154350677746
+          },
+          "grid": 48,
+          "reference_occupied_cells": 22870,
+          "implicit_occupancy": {
+            "voxel_iou": 0.696267457669015,
+            "missing_ratio": 0.014691735898557061,
+            "extra_ratio": 0.415128989943157
+          }
+        }
+      }
+    },
+    {
+      "id": "00026055",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 29032,
+          "symmetric_sampled_surface_mean": 0.02540556241769752,
+          "reference_to_prediction_p95": 0.058521214826443506,
+          "prediction_to_reference_p95": 0.05463886102888529,
+          "mesh_occupancy": {
+            "voxel_iou": 0.4895988696129995,
+            "missing_ratio": 0.07845744680851063,
+            "extra_ratio": 0.8822399527186762
+          },
+          "grid": 48,
+          "reference_occupied_cells": 6768,
+          "implicit_occupancy": {
+            "voxel_iou": 0.488268418582825,
+            "missing_ratio": 0.0775709219858156,
+            "extra_ratio": 0.8891843971631206
+          }
+        }
+      }
+    },
+    {
+      "id": "00140923",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 16268,
+          "symmetric_sampled_surface_mean": 0.04696892255664535,
+          "reference_to_prediction_p95": 0.0891002313177812,
+          "prediction_to_reference_p95": 0.2163354926517153,
+          "mesh_occupancy": {
+            "voxel_iou": 0.21565608716248225,
+            "missing_ratio": 0.047594142259414225,
+            "extra_ratio": 3.416317991631799
+          },
+          "grid": 48,
+          "reference_occupied_cells": 5736,
+          "implicit_occupancy": {
+            "voxel_iou": 0.21556414097610976,
+            "missing_ratio": 0.046722454672245464,
+            "extra_ratio": 3.422245467224547
+          }
+        }
+      }
+    },
+    {
+      "id": "00140967",
+      "variants": {
+        "legacy_grid128": {
+          "watertight": true,
+          "faces": 26176,
+          "symmetric_sampled_surface_mean": 0.07155462298779576,
+          "reference_to_prediction_p95": 0.04503461399783605,
+          "prediction_to_reference_p95": 0.31876408160349307,
+          "mesh_occupancy": {
+            "voxel_iou": 0.09731172297077394,
+            "missing_ratio": 0.06911581569115816,
+            "extra_ratio": 8.566002490660026
+          },
+          "grid": 48,
+          "reference_occupied_cells": 4818,
+          "implicit_occupancy": {
+            "voxel_iou": 0.0972541036857378,
+            "missing_ratio": 0.06787048567870485,
+            "extra_ratio": 8.584474885844749
+          }
+        }
+      }
+    }
+  ],
+  "case_manifest": "/home/ruancz/project/segmentation_reconstruct/experiments/point2cyl/test/manifest.json",
+  "variant_artifacts": "/home/ruancz/project/segmentation_reconstruct/experiments/point2cyl/diagnosis",
+  "settings": {
+    "adapter": "/home/ruancz/project/csg/point2cyl/reconstruction_repo_mesh_20261129/reconstruct.py",
+    "surface_samples": 8192,
+    "input_seed": 0,
+    "profile_resolution": 192,
+    "composition": "union_only",
+    "variants": {
+      "legacy_grid128": {
+        "checkpoint": "results/Point2Cyl/model.pth",
+        "sketch": "results/IGR_dense/latest.pth",
+        "grid_resolution": 128
+      },
+      "joint_fusion": {
+        "checkpoint": "results/Point2Cyl/model.pth",
+        "sketch": "matched",
+        "grid_resolution": 128
+      },
+      "joint_deepcad": {
+        "checkpoint": "results/Point2Cyl_DeepCAD/checkpoint.pth",
+        "sketch": "matched",
+        "grid_resolution": 128,
+        "unused_head": "boolean operation"
+      },
+      "legacy_grid256": {
+        "same_saved_fields_and_extrusions_as": "legacy_grid128",
+        "grid_resolution": 256,
+        "cases": [
+          "00023435"
+        ]
+      }
+    }
+  },
+  "findings": {
+    "runtime_checks": "All 32 archived meshes loaded and scored. The batched extrusion-axis calculation was checked against the upstream implementation.",
+    "sketch_weights": "The upstream visualizer defaults to jointly trained sketch weights and explicitly supports the separately pretrained IGR via --use_pretrained_2d. Paired Fusion weights reduced field IoU for all four cases. Paired DeepCAD weights improved field IoU for one case.",
+    "grid_resolution": "Doubling 3D grid resolution on 00023435 with extrusion parameters and profiles held fixed caused negligible mesh IoU change.",
+    "composition": "The local adapter supports union only. The upstream visualizer also has ordered union and subtraction. A subtraction-dependent hole cannot be recovered by changing only weights or 3D grid resolution when the predicted components occupy that hole.",
+    "limits": "Four weight comparisons and one meshing ablation. The local adapter holds its union-only composition fixed and does not reproduce the full upstream visualizer. Normal results give a limited estimate of the domain gap."
+  },
+  "upstream": {
+    "weights": "https://github.com/mikacuy/point2cyl#pre-trained-models",
+    "visualizer": "https://github.com/mikacuy/point2cyl/blob/main/visualizer.py"
+  }
+}

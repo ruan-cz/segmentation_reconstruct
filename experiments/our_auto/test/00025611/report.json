@@ -1,0 +1,77 @@
+{
+  "surface_coverage": 0.999996535063033,
+  "missing_patch_ids": [
+    3,
+    4,
+    9,
+    10
+  ],
+  "mean_fitting_error": 1.7630064072522024e-07,
+  "voxel_iou": null,
+  "missing_volume_ratio": null,
+  "extra_volume_ratio": null,
+  "volume_consistency": null,
+  "model": "00025611",
+  "input_mode": "auto",
+  "input_sha256": "7a1425ec6f3072de54279196f5c5727d38e0ec6794797e01ffd640f849fb0559",
+  "patches": 13,
+  "candidates": 5,
+  "primitives": 5,
+  "edges": 673,
+  "watertight": true,
+  "primitive_types": {
+    "SPHERE": 1,
+    "TORUS": 2,
+    "CYLINDER": 2
+  },
+  "input": "experiments/our_auto/test/00025611/seg.ply",
+  "search": {
+    "search_score": 0.97999620056114,
+    "patch_coverage": 0.999996535063033
+  },
+  "selected_variant": "gt_guided_local_seam_repair",
+  "selection_reason": "repair the affected supports on the original auto geometry",
+  "validation": {
+    "48": {
+      "voxel_iou": 0.9993272537001047,
+      "missing_volume_ratio": 0.00028042100540277804,
+      "extra_volume_ratio": 0.00039258940756388926,
+      "volume_consistency": 0.9998878441781782,
+      "voxel_pitch": 0.012292272001504899,
+      "target": "ray",
+      "occupied_cells": 53497,
+      "target_cells": 53491
+    },
+    "96": {
+      "voxel_iou": 0.9992385449922108,
+      "missing_volume_ratio": 0.0004029938013496798,
+      "extra_volume_ratio": 0.00035873436651936817,
+      "volume_consistency": 0.9999557405651697,
+      "voxel_pitch": 0.006146136000752449,
+      "target": "ray",
+      "occupied_cells": 429268,
+      "target_cells": 429287
+    },
+    "boundary_correctness": 0.99951171875,
+    "csg_bounds": [
+      [
+        -0.2893466487502121,
+        -0.28922993370842626,
+        -0.28922993384930856
+      ],
+      [
+        0.28911321870458073,
+        0.2892299337463666,
+        0.28922993360548427
+      ]
+    ],
+    "bounds_overshoot": 0.0015658069739369217,
+    "outside_reference_volume_ratio": 0.0
+  },
+  "exact_vertex_weld": true,
+  "comparison_file": "experiments/our_auto_vs_gt/summary.json",
+  "local_repair": {
+    "cause": "segmentation",
+    "fix": "separated the two torus bands and the bore wall supports"
+  }
+}

@@ -1,6 +1,7 @@
 """CSG occupancy evaluation and geometry validation."""
 
 import numpy as np
+from scipy.spatial import cKDTree
 import trimesh
 
 from . import candidates as candidate_module
@@ -96,6 +97,92 @@ def _mesh_contains_grid(target_mesh, axes, pitch):
     return occupancy.reshape(-1)
 
 
+def _voxel_axes(bounds, resolution, maximum_voxels=None):
+    extent = bounds[1] - bounds[0]
+    pitch = max(np.max(extent) / resolution, candidate_module.EPSILON)
+    counts = np.maximum(1, np.ceil(extent / pitch).astype(int))
+    while maximum_voxels is not None and int(np.prod(counts)) > maximum_voxels:
+        pitch *= 1.1
+        counts = np.maximum(1, np.ceil(extent / pitch).astype(int))
+    axes = [bounds[0, axis] + (np.arange(counts[axis]) + 0.5) * pitch for axis in range(3)]
+    return axes, pitch
+
+
+def _occupancy_metrics(predicted, target, pitch, *, extra_relative_to_target=False):
+    intersection = np.count_nonzero(predicted & target)
+    union = np.count_nonzero(predicted | target)
+    target_count = max(np.count_nonzero(target), 1)
+    predicted_count = max(np.count_nonzero(predicted), 1)
+    return {
+        "voxel_iou": float(intersection / max(union, 1)),
+        "missing_volume_ratio": float(
+            np.count_nonzero(target & ~predicted) / target_count
+        ),
+        "extra_volume_ratio": float(
+            np.count_nonzero(predicted & ~target)
+            / (target_count if extra_relative_to_target else predicted_count)
+        ),
+        "volume_consistency": float(
+            min(target_count, predicted_count) / max(target_count, predicted_count)
+        ),
+        "voxel_pitch": float(pitch),
+    }
+
+
+def evaluate_mesh_voxels(predicted_mesh, target_mesh, voxel_resolution=48):
+    """Compare closed meshes on the same grid without repairing their geometry.
+
+    Both material ratios use target occupancy as denominator, as specified by
+    the experiment protocol. The legacy CSG validator uses predicted occupancy
+    for its extra-material ratio.
+    """
+    if voxel_resolution < 1:
+        raise ValueError("voxel_resolution must be positive")
+    for name, mesh in (("prediction", predicted_mesh), ("target", target_mesh)):
+        if not mesh.is_watertight or not len(mesh.faces):
+            raise ValueError(f"{name} must be a nonempty watertight mesh")
+    bounds = np.stack(
+        [
+            np.minimum(target_mesh.bounds[0], predicted_mesh.bounds[0]),
+            np.maximum(target_mesh.bounds[1], predicted_mesh.bounds[1]),
+        ]
+    )
+    axes, pitch = _voxel_axes(bounds, voxel_resolution)
+    predicted = _mesh_contains_grid(predicted_mesh, axes, pitch)
+    target = _mesh_contains_grid(target_mesh, axes, pitch)
+    if not target.any():
+        raise ValueError("target has no occupied voxels at this resolution")
+    return _occupancy_metrics(predicted, target, pitch, extra_relative_to_target=True)
+
+
+def evaluate_mesh_surface(predicted_mesh, target_mesh, sample_count=8192, seed=0):
+    """Measure symmetric sampled surface distances and absolute normal agreement."""
+    if sample_count < 1:
+        raise ValueError("sample_count must be positive")
+    if not (predicted_mesh.area > 0 and target_mesh.area > 0):
+        raise ValueError("surface metrics require meshes with positive area")
+    rng = np.random.default_rng(seed)
+    predicted, predicted_faces = trimesh.sample.sample_surface(
+        predicted_mesh, sample_count, seed=rng
+    )
+    target, target_faces = trimesh.sample.sample_surface(
+        target_mesh, sample_count, seed=rng
+    )
+    pred_to_target, target_indices = cKDTree(target).query(predicted)
+    target_to_pred, predicted_indices = cKDTree(predicted).query(target)
+    predicted_normals = predicted_mesh.face_normals[predicted_faces]
+    target_normals = target_mesh.face_normals[target_faces]
+    pred_agreement = np.abs(np.einsum("ij,ij->i", predicted_normals, target_normals[target_indices]))
+    target_agreement = np.abs(np.einsum("ij,ij->i", target_normals, predicted_normals[predicted_indices]))
+    return {
+        "surface_distance_mean": float((pred_to_target.mean() + target_to_pred.mean()) / 2),
+        "surface_distance_p95": float(np.quantile(np.r_[pred_to_target, target_to_pred], 0.95)),
+        "normal_consistency": float((pred_agreement.mean() + target_agreement.mean()) / 2),
+        "sample_count_per_mesh": sample_count,
+        "seed": seed,
+    }
+
+
 def validate_csg(
     csg_ir,
     selected_candidates,
@@ -144,13 +231,7 @@ def validate_csg(
             np.maximum(target_mesh.bounds[1], _node_bounds(csg_ir)[1]),
         ]
     )
-    extent = bounds[1] - bounds[0]
-    pitch = max(np.max(extent) / voxel_resolution, candidate_module.EPSILON)
-    counts = np.maximum(1, np.ceil(extent / pitch).astype(int))
-    while int(np.prod(counts)) > maximum_voxels:
-        pitch *= 1.1
-        counts = np.maximum(1, np.ceil(extent / pitch).astype(int))
-    axes = [bounds[0, axis] + (np.arange(counts[axis]) + 0.5) * pitch for axis in range(3)]
+    axes, pitch = _voxel_axes(bounds, voxel_resolution, maximum_voxels)
     grid = np.stack(np.meshgrid(*axes, indexing="ij"), axis=-1).reshape(-1, 3)
     predicted = csg_contains(csg_ir, grid)
     try:
@@ -162,26 +243,7 @@ def validate_csg(
         # cannot process a particular mesh or degenerate column.
         voxel_grid = target_mesh.voxelized(pitch).fill()
         target = voxel_grid.is_filled(grid)
-    intersection = np.count_nonzero(predicted & target)
-    union = np.count_nonzero(predicted | target)
-    target_count = max(np.count_nonzero(target), 1)
-    predicted_count = max(np.count_nonzero(predicted), 1)
-    report.update(
-        {
-            "voxel_iou": float(intersection / max(union, 1)),
-            "missing_volume_ratio": float(
-                np.count_nonzero(target & ~predicted) / target_count
-            ),
-            "extra_volume_ratio": float(
-                np.count_nonzero(predicted & ~target) / predicted_count
-            ),
-            "volume_consistency": float(
-                min(target_count, predicted_count)
-                / max(target_count, predicted_count)
-            ),
-            "voxel_pitch": float(pitch),
-        }
-    )
+    report.update(_occupancy_metrics(predicted, target, pitch))
     return report
 
 
@@ -205,4 +267,10 @@ class CSGValidator:
         )
 
 
-__all__ = ["CSGValidator", "csg_contains", "validate_csg"]
+__all__ = [
+    "CSGValidator",
+    "csg_contains",
+    "evaluate_mesh_surface",
+    "evaluate_mesh_voxels",
+    "validate_csg",
+]

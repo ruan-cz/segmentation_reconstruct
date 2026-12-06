@@ -1,0 +1,73 @@
+{
+  "fixed_domain_rescore": {
+    "prediction_source": "original 1000 reconstruction attempts for both methods",
+    "domain": "reference AABB with 25% padding of each axis length at each end",
+    "cell_counts_per_axis": [48, 96],
+    "fallback": "96 per axis only when the reference has no occupied centers at 48",
+    "files_sha256": {
+      "experiments/abc0000_reconstruction/benchmark.py": "a0822cf8c4a5a9e5cef24a2fe3b2945829eca50954d9af041cdbc4ffd4ae6540",
+      "experiments/abc0000_reconstruction/summarize.py": "dd46a1dafe28dda1b16628aaaa0b1962e563a7653570e441d9ca99295a8dfea7",
+      "experiments/abc0000_reconstruction/run.sh": "2fe80bb0079df58928d0449c8d21698d1ff2720a4d7c1a028974f3a7b1f2fe7a"
+    }
+  },
+  "ours": {
+    "repo": "/home/ruancz/project/segmentation_reconstruct",
+    "commit": "64cc88c191a96c9acd8e3c425f1049cd94a73691",
+    "status": [
+      " M CSG_TECHNICAL_DOCUMENTATION.md",
+      " M PROJECT_CONTEXT.md",
+      " M SEG_IMPROVEMENT_PLAN.md",
+      " M SEG_TECHNICAL_DOCUMENTATION.md",
+      " M agent.md",
+      " M csg/csg_core/validation.py",
+      " M cutting/cut.py",
+      " M cutting/hierarchical.py",
+      " M mesh_segmentation.ipynb",
+      " M patch_graph/hole_features.py",
+      " M patch_graph/patch_mesh.py",
+      " M resume_prompt.md",
+      " M tests/test_hole_features.py",
+      " M tests/test_segmentation_merge.py",
+      "?? cutting/auto_selection.py",
+      "?? example_results/seg_csg_success_2026-11-29.RYNpm8/",
+      "?? experiments/",
+      "?? tests/test_auto_selection.py"
+    ],
+    "files_sha256": {
+      "cutting/hierarchical.py": "9d75ee628ed310c135d72bacb9dc989c460b8df05fb27d28e1ccd3f9308df82e",
+      "cutting/auto_selection.py": "b82cb234b898eb87ef28629dd91abe173df452ba13a8407c938a9016af2e156c",
+      "cutting/cut.py": "96745bb72abb5e644f9f558a5a122f45cb33b7dfc42cc26ec800baac6e431510",
+      "patch_graph/patch_mesh.py": "758ed78ab0ef0e9915e4b4e41358d5059fab43aafb85a2b4bca55c60adfe7e7d",
+      "patch_graph/hole_features.py": "c09dc350a88d2ce838e8fcca75607478d828a7f5b0f2842d31ae387e90295c45",
+      "patch_segment/core.py": "8b078a283c3658cfdc76d5c30a5d246754b167ebc60d99d10565e055fb43d274",
+      "patch_segment/surface_fitting.py": "10c0bc8dc0106e8bb8018a2b635423a1a4305a0d4163649d4e7c536dbf3c0f30",
+      "csg/graph_construct.py": "1381d9fc93cef936a6fdf6f9fbc77f7542f8a3fc8c50f0e10ab8448b6250e55d",
+      "csg/csg_core/candidates.py": "dc2a542c5de121a9d419f0e980de3bfd90f49ff6c4ba9271764cb5a52e8cb650",
+      "csg/csg_core/boolean.py": "0cdbee7c2d6ec483eb57b732abe9b5ed9be00473baf4226507ff99f3427f28e9",
+      "csg/csg_core/validation.py": "d6643b213aa12498467381552347fcdbd35321192f34c30d44ae9b6088bb1661",
+      "experiments/abc0000_reconstruction/benchmark.py": "43fc51f306fbfe5eb18ee4e8ef7d0b880f75dda048e10f1a338cb8f1fc7ccbc1",
+      "experiments/abc0000_reconstruction/run.sh": "3e1c0ba85529bd6113da9cb1a67b38f80dc263c4b3c5e0abb3aad80c6897c055",
+      "experiments/abc0000_reconstruction/point2cyl_batch.py": "914ee56489dd1554c7b9e9d02b8bcaf9ec41728ad7d3b92d622a6730f857dd48",
+      "experiments/abc0000_reconstruction/summarize.py": "24037920816957a91cc4e713c4d7f2265bde35e43b7031c445aaafa1ecc1256c"
+    }
+  },
+  "point2cyl": {
+    "repo": "/home/ruancz/project/csg/point2cyl",
+    "commit": "6a6b67e940cbad83dc0d3ab4ad8a10c7e3669fca",
+    "status": [
+      " M data_utils.py",
+      "?? .venv/",
+      "?? deployment_smoke_20261126/",
+      "?? reconstruction_repo_mesh_20261129/"
+    ],
+    "files_sha256": {
+      "data_utils.py": "a3c208641a7e6ff303a3edcdca3badc384711de149da58693a0ad964a6796522",
+      "models/pointnet_extrusion.py": "59660ecd8d7f4548349b7eefd2611245c4ed93889273201e29952178733ceef4",
+      "models/pointnet_util.py": "b8a090bcdb393df366aab08cae3f60cfef9c35e0911189442468cee1fca498e0",
+      "IGR/network.py": "8032fb49377898ea51c9621e84adf0ab336a77be8324b135f74e887182e482d1",
+      "results/Point2Cyl/model.pth": "8e3094b64e57272f12d8c8c2a8cd767f7ad33a72a7ad8cf4ddd29a87ff37f2fa",
+      "results/IGR_dense/latest.pth": "2e649adf331e795ab879223607c6dcc6957c6dedb9b363d5e31b7f446a24b7bd",
+      "reconstruction_repo_mesh_20261129/reconstruct.py": "95b5950b2195ed38b5959cde8deef4d90055992bfd7c81019bde40828dfe17d8"
+    }
+  }
+}

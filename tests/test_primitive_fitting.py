@@ -449,6 +449,65 @@ def test_partial_rotated_torus_point_cloud_with_analytic_normals():
     np.testing.assert_allclose(params[6:8], [major, minor], atol=1e-5)
 
 
+def test_curved_fit_cache_reuses_only_identical_support_and_budget(monkeypatch):
+    from primitive_fitting.fitting import reuse_curved_fits
+    from primitive_fitting.geometry_primitive import Cone
+
+    calls = []
+
+    def solve(self, ids, is_v_id, **options):
+        calls.append(options['max_nfev'])
+        return 1.0, np.array([1., 2., 3., 0., 0., 1., .3])
+
+    monkeypatch.setattr(Cone, 'fit_on_all_points', solve)
+    vertices = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]])
+    faces = np.array([[0, 1, 2]])
+
+    @reuse_curved_fits
+    def run():
+        original = PrimitiveFitting(vertices, faces)
+        _, result = original.fit_cone([0], max_nfev=64)
+        result['apex'][0] = -1.
+        equivalent = PrimitiveFitting(np.vstack(([2., 2., 2.], vertices)), faces + 1)
+        _, restored = equivalent.fit_cone([0], max_nfev=64)
+        np.testing.assert_array_equal(restored['apex'], [1., 2., 3.])
+        equivalent.fit_cone([0], max_nfev=400)
+        PrimitiveFitting(vertices + 1., faces).fit_cone([0], max_nfev=64)
+
+    run()
+    assert calls == [64, 400, 64]
+
+
+def test_speculative_solver_checks_last_accepted_iterate_without_restarting(monkeypatch):
+    from types import SimpleNamespace
+    from primitive_fitting import geometry_primitive as geometry
+
+    def solve(residual, seed, jac, **options):
+        for index in range(30):
+            value = np.array([float(index)])
+            residual(value)
+            if index % 2 == 0:
+                jac(value)
+        return SimpleNamespace(x=value)
+
+    seen = []
+
+    def assess(value):
+        seen.append(float(value[0]))
+        return (support, 0.0), value, 0.0
+
+    monkeypatch.setattr(geometry, 'least_squares', solve)
+    for support in (0.64, 0.66):
+        result = geometry._screened_least_squares(
+            lambda value: value, np.zeros(1), assess, .65, 64, jac=lambda value: value,
+        )
+        if support < .65:
+            assert result is None
+        else:
+            np.testing.assert_array_equal(result.x, [29.])
+    assert seen == [22., 22.]
+
+
 def test_cone_distances_use_forward_sheet_and_do_not_mutate_optimizer_input():
     from primitive_fitting.geometry_primitive import Cone
     cone = Cone(np.eye(3), np.array([[0, 1, 2]]))

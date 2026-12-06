@@ -578,10 +578,13 @@ def get_om_vf(mesh):
 
 
 def get_single_edge_convexity(mesh, f_center, f_normal, e_h):
+    return face_pair_convexity(f_center, f_normal, *e_h2f(mesh, e_h))
+
+
+def face_pair_convexity(f_center, f_normal, f0, f1):
     threshold_convexity = np.cos(82.5 * np.pi / 180)
     threshold_convexity_dot = np.cos(82.5 * np.pi / 180)
 
-    f0, f1 = e_h2f(mesh, e_h)
     if f0 < 0 or f1 < 0:
         return 3
 
@@ -616,8 +619,19 @@ def get_border_edge(mesh, f_center, f_normal, threshold_convexity, get_boundary=
     internal = np.all(edge_faces >= 0, axis=1)
     boundary_edge = (np.c_[edge_ids[~internal], vertices[~internal]] if get_boundary
                      else np.empty((0, 3), dtype=int))
-    ids = edge_ids[internal]
-    f0, f1 = edge_faces[internal].T
+    convex, concave = _classify_face_pairs(edge_faces[internal], f_center, f_normal, threshold_convexity)
+    convex_ids, concave_ids = edge_ids[internal][convex], edge_ids[internal][concave]
+    concave_edge = np.c_[concave_ids, vertices[concave_ids]]
+    convex_edge = np.c_[convex_ids, vertices[convex_ids]]
+    if visualize:
+        _show_border_edges(*get_om_vf(mesh), convex_edge, concave_edge, boundary_edge)
+    return ((convex_edge, concave_edge, boundary_edge) if get_boundary
+            else (convex_edge, concave_edge))
+
+
+def _classify_face_pairs(pairs, f_center, f_normal, threshold_convexity):
+    ids = np.arange(len(pairs))
+    f0, f1 = pairs.T
     delta = f_center[f1] - f_center[f0]
     length = np.linalg.norm(delta, axis=1)
     valid = length > np.finfo(float).tiny
@@ -628,17 +642,30 @@ def get_border_edge(mesh, f_center, f_normal, threshold_convexity, get_boundary=
     sharp = ~(concave | convex) & (np.abs(dihedral) < np.cos(np.deg2rad(22.5)))
     concave |= sharp & (metric > 0)
     convex |= sharp & (metric < 0)
-    concave_edge = np.c_[ids[concave], vertices[ids[concave]]]
-    convex_edge = np.c_[ids[convex], vertices[ids[convex]]]
+    return ids[convex], ids[concave]
+
+
+def split_feature_regions(v, f, centers, normals, threshold, *, visualize=False):
+    """Split the input face rows, including meshes with disconnected vertex fans."""
+    edge_rows = np.sort(f[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2), axis=1)
+    order = np.lexsort((edge_rows[:, 1], edge_rows[:, 0]))
+    if not len(order):
+        return [], 0, 0
+    edges = edge_rows[order]
+    starts = np.r_[0, np.flatnonzero(np.any(edges[1:] != edges[:-1], axis=1)) + 1]
+    shared = starts[np.diff(np.r_[starts, len(edges)]) == 2]
+    pairs = np.column_stack((order[shared] // 3, order[shared + 1] // 3))
+    convex, concave = _classify_face_pairs(pairs, centers, normals, threshold)
+    keep = np.ones(len(pairs), dtype=bool)
+    keep[convex] = keep[concave] = False
     if visualize:
-        _show_border_edges(mesh, convex_edge, concave_edge, boundary_edge)
-    return ((convex_edge, concave_edge, boundary_edge) if get_boundary
-            else (convex_edge, concave_edge))
+        _show_border_edges(v, f, np.c_[convex, edges[shared[convex]]],
+                           np.c_[concave, edges[shared[concave]]], np.empty((0, 3), dtype=int))
+    return _split_face_pairs(len(f), pairs[keep]), len(convex), len(concave)
 
 
-def _show_border_edges(mesh, convex_edge, concave_edge, boundary_edge):
+def _show_border_edges(v, f, convex_edge, concave_edge, boundary_edge):
     """Display diagnostics without taking part in edge classification."""
-    v, f = get_om_vf(mesh)
     plot = mp.plot(v, f, np.ones(3), shading={
         'wireframe': True,
         # 'edge_color': 'black',
@@ -675,16 +702,19 @@ def _show_border_edges(mesh, convex_edge, concave_edge, boundary_edge):
 
 def split(mesh, cut_edge):
     """Split faces across uncut internal edges using sparse connectivity."""
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import connected_components
-
     face_count = mesh.n_faces()
     if face_count == 0:
         return []
     adjacent = np.asarray(mesh.ef_indices(), dtype=int)
     cut_edge = np.asarray(tuple(cut_edge), dtype=int)
     keep = np.all(adjacent >= 0, axis=1) & ~np.isin(np.arange(len(adjacent)), cut_edge)
-    pairs = adjacent[keep]
+    return _split_face_pairs(face_count, adjacent[keep])
+
+
+def _split_face_pairs(face_count, pairs):
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
     connectivity = coo_matrix(
         (np.ones(len(pairs), dtype=np.uint8), (pairs[:, 0], pairs[:, 1])),
         shape=(face_count, face_count),
@@ -855,16 +885,20 @@ def merge_segmented_objects(objects):
 
 
 @timed('export.show')
-def show_segmentation_results(objects, show_each = False):
+def show_segmentation_results(objects, show_each=False, *, reconcile_cut_seams=False):
     """Display patch geometry statistics and consistently colored object meshes.
 
-    Return the merged arrays for optional export. Display does not fit primitives
-    or write files; global patch IDs use the same order as merge/export.
+    Return the merged arrays for optional export. With reconciliation enabled,
+    fit surface supports to check spurious seams before displaying the labels.
     """
     import meshplot as mp
 
     objects = list(objects)
     v, f, seg_ids = merge_segmented_objects(objects)
+    if reconcile_cut_seams:
+        from patch_segment.boundary_optimization import reconcile_surface_labels
+        parts = np.repeat(np.arange(len(objects)), [len(obj['f']) for obj in objects])
+        seg_ids = reconcile_surface_labels(v, f, seg_ids, parts)
     patch_count = int(seg_ids.max()) + 1
     if patch_count > len(colors):
         raise ValueError(f'{patch_count} patches exceed the {len(colors)} palette colors')

@@ -11,9 +11,27 @@ pytest.importorskip('triangle')
 from cutting.components import face_components, split_objects
 from cutting.cut import PlaneCut
 from cutting.joint import JointSurfaceCut, PlaneEnvelope
-from cutting.surface import ReferenceSurface
+from cutting.surface import ReferenceSurface, SurfaceCutError
 from patch_graph.patch_mesh import PatchMesh
 from primitive_fitting.parameters import named_parameters
+
+
+def test_joint_retry_skips_same_failed_geometry_but_keeps_other_guide_order(monkeypatch):
+    vertices = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.]])
+    cutter = JointSurfaceCut(PatchMesh(vertices, np.array([[0, 1, 2]]), {0: [0]}))
+    start = dict(reference_patches=[0], guides=[[0, 1], [1, 2]],
+                 support=ReferenceSurface('Plane', [0., 0., 1., 0.]))
+    proposals = [start, dict(start, axis=[0, 0, 1]), dict(start, guides=start['guides'][::-1])]
+    tried = []
+
+    def reject(proposal, **options):
+        tried.append(proposal)
+        raise SurfaceCutError('no_joint_circle', 'trial failed')
+
+    monkeypatch.setattr(cutter, 'candidates', lambda: proposals)
+    monkeypatch.setattr(cutter, '_cut', reject)
+    assert cutter.cut() == (False, [])
+    assert len(tried) == 2 and len(cutter.stats['failures']) == 3
 
 
 @pytest.mark.parametrize('envelope', [False, True])

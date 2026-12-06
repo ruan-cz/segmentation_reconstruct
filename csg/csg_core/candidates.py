@@ -579,14 +579,19 @@ def _polygon_boundary_distance(points, polygon):
     starts = polygon
     edges = np.roll(polygon, -1, axis=0) - polygon
     lengths_squared = np.maximum(np.sum(edges**2, axis=1), EPSILON)
-    relative = points[:, None, :] - starts[None, :, :]
-    projection = np.clip(
-        np.sum(relative * edges[None, :, :], axis=2) / lengths_squared[None, :],
-        0.0,
-        1.0,
-    )
-    closest = starts[None, :, :] + projection[:, :, None] * edges[None, :, :]
-    return np.min(np.linalg.norm(points[:, None, :] - closest, axis=2), axis=1)
+    distances = np.empty(len(points), dtype=float)
+    block = max(1, 250_000 // len(polygon))
+    for start in range(0, len(points), block):
+        sample = points[start:start + block, None, :]
+        relative = sample - starts[None, :, :]
+        projection = np.clip(
+            np.sum(relative * edges[None, :, :], axis=2) / lengths_squared[None, :],
+            0.0,
+            1.0,
+        )
+        closest = starts[None, :, :] + projection[:, :, None] * edges[None, :, :]
+        distances[start:start + block] = np.min(np.linalg.norm(sample - closest, axis=2), axis=1)
+    return distances
 
 
 def _simplify_polygon(polygon, tolerance):
@@ -630,38 +635,43 @@ def _extrusion_axis_hypotheses(normals, tolerance_degrees=12.0, side_tolerance_d
     if len(normals) < 3:
         return []
     normals /= np.linalg.norm(normals, axis=1, keepdims=True)
-    proposals = []
     covariance = normals.T @ normals / len(normals)
     eigenvalues, eigenvectors = np.linalg.eigh(covariance)
-    proposals.append(eigenvectors[:, np.argmin(eigenvalues)])
-    for first, second in itertools.combinations(normals, 2):
-        cross = _normalize(np.cross(first, second))
-        if cross is not None:
-            proposals.append(cross)
+    first, second = np.triu_indices(len(normals), 1)
+    cross = np.cross(normals[first], normals[second])
+    lengths = np.linalg.norm(cross, axis=1)
+    valid = lengths > EPSILON
+    proposals = np.vstack((eigenvectors[:, np.argmin(eigenvalues)], cross[valid] / lengths[valid, None]))
+    proposals /= np.linalg.norm(proposals, axis=1, keepdims=True)
+    dominant = np.argmax(np.abs(proposals), axis=1)
+    unsigned = proposals * np.sign(proposals[np.arange(len(proposals)), dominant, None])
+    _, unique = np.unique(unsigned, axis=0, return_index=True)
+    proposals = proposals[np.sort(unique)]
     side_limit = np.sin(np.deg2rad(side_tolerance_degrees))
     cosine = np.cos(np.deg2rad(tolerance_degrees))
+    agreement = np.abs(normals @ normals.T) >= cosine
+    np.fill_diagonal(agreement, True)
+    diversity_by_mask = {}
     scored = []
     for proposal in proposals:
-        axis = _normalize(proposal)
-        if axis is None:
+        side_mask = np.abs(normals @ proposal) <= side_limit
+        count = np.count_nonzero(side_mask)
+        if count < 3:
             continue
-        side_mask = np.abs(normals @ axis) <= side_limit
-        if np.count_nonzero(side_mask) < 3:
-            continue
-        residual = float(np.mean(np.abs(normals[side_mask] @ axis)))
-        side_normals = normals[side_mask]
-        clusters = []
-        for normal in side_normals:
-            for cluster in clusters:
-                if abs(float(np.dot(cluster[0], normal))) >= cosine:
-                    cluster[1] += 1
-                    break
-            else:
-                clusters.append([normal, 1])
-        largest_cluster = max(cluster[1] for cluster in clusters)
-        diversity = 1.0 - largest_cluster / len(side_normals)
-        score = (diversity, int(np.count_nonzero(side_mask)), -residual)
-        scored.append((score, axis, residual))
+        key = np.packbits(side_mask).tobytes()
+        diversity = diversity_by_mask.get(key)
+        if diversity is None:
+            remaining = np.flatnonzero(side_mask)
+            largest = 0
+            while len(remaining):
+                group = agreement[remaining[0], remaining]
+                largest = max(largest, np.count_nonzero(group))
+                remaining = remaining[~group]
+            diversity = 1.0 - largest / count
+            if len(diversity_by_mask) < 4096:
+                diversity_by_mask[key] = diversity
+        residual = float(np.mean(np.abs(normals[side_mask] @ proposal)))
+        scored.append(((diversity, int(count), -residual), proposal, residual))
     scored.sort(key=lambda item: item[0], reverse=True)
     hypotheses = []
     for score, axis, residual in scored:
@@ -771,26 +781,13 @@ def _fit_extrusion_group(results, graph, side_ids, plane_ids):
         vertices = np.asarray(result["mesh"].vertices, dtype=float)
         projected_axial = (vertices - origin) @ axis
         near_end = np.min(np.abs(projected_axial[:, None] - extent[None, :]), axis=1)
+        if np.max(near_end) > max(1e-5, 0.03 * (extent[1] - extent[0])):
+            continue
         local_vertices = np.column_stack(
             ((vertices - origin) @ first, (vertices - origin) @ second)
         )
         inside = _point_in_polygon(local_vertices, polygon)
-        for vertex_index, vertex in enumerate(local_vertices):
-            if inside[vertex_index]:
-                continue
-            for first_vertex, second_vertex in zip(
-                polygon, np.roll(polygon, -1, axis=0)
-            ):
-                edge = second_vertex - first_vertex
-                edge_length = max(float(np.dot(edge, edge)), EPSILON)
-                projection = np.clip(
-                    np.dot(vertex - first_vertex, edge) / edge_length, 0.0, 1.0
-                )
-                closest = first_vertex + projection * edge
-                if np.linalg.norm(vertex - closest) <= 1e-5:
-                    inside[vertex_index] = True
-                    break
-        if np.max(near_end) <= max(1e-5, 0.03 * (extent[1] - extent[0])) and np.all(inside):
+        if np.all(_polygon_boundary_distance(local_vertices[~inside], polygon) <= 1e-5):
             associated.append(patch_id)
 
     return {
@@ -807,13 +804,14 @@ def _fit_extrusion_group(results, graph, side_ids, plane_ids):
 
 
 def _cap_pair_extrusion_candidates(results, graph, plane_ids, maximum_error=0.05):
-    """Recover prisms seen mostly from their two congruent end caps.
+    """Recover straight and drafted extrusions from two end caps.
 
     Grooves and slots often expose only the two end faces and a single side
     face, so the side-driven path (which needs at least three side patches)
     can never fire.  Two parallel, congruent, non-adjacent plane patches
     connected by at least one plane side patch define the same prism from
     the caps: the cap outline is the profile, the side patches are walls.
+    Noncongruent sections instead require a closed band of supporting planes.
     """
     result_lookup = _result_lookup(results)
     neighbors = _aggregated_graph(graph)
@@ -841,10 +839,6 @@ def _cap_pair_extrusion_candidates(results, graph, plane_ids, maximum_error=0.05
         alignment = float(np.dot(normal_first, normal_second))
         if abs(alignment) < cosine:
             continue
-        area_first = float(result_lookup[first].get("area", 0.0))
-        area_second = float(result_lookup[second].get("area", 0.0))
-        if min(area_first, area_second) <= 0.5 * max(area_first, area_second):
-            continue
         # Average the two (sign-aligned) normals so opposite draft angles
         # cancel instead of tilting the prism axis.
         axis = _normalize(normal_first + np.sign(alignment) * normal_second)
@@ -852,16 +846,30 @@ def _cap_pair_extrusion_candidates(results, graph, plane_ids, maximum_error=0.05
             continue
         vertices_first = np.asarray(result_lookup[first]["mesh"].vertices, dtype=float)
         vertices_second = np.asarray(result_lookup[second]["mesh"].vertices, dtype=float)
-        if (
-            abs(float((vertices_first @ axis).mean() - (vertices_second @ axis).mean()))
-            < 1e-3 * model_scale
-        ):
-            continue
         shared = (
             set(neighbors.get(first, {}))
             & set(neighbors.get(second, {}))
             & plane_set
         )
+        shared.intersection_update(normals)
+        if (
+            len(shared) >= 3
+            and np.linalg.norm(np.cross(normal_first, normal_second)) <= 1e-6
+            and max(abs(normals[patch_id] @ axis) for patch_id in shared) > 1e-6
+        ):
+            drafted = _fit_drafted_cap_pair(result_lookup, normals, (first, second), shared)
+            if drafted is not None:
+                candidates.append(drafted)
+                continue
+        area_first = float(result_lookup[first].get("area", 0.0))
+        area_second = float(result_lookup[second].get("area", 0.0))
+        if min(area_first, area_second) <= 0.5 * max(area_first, area_second):
+            continue
+        if (
+            abs(float((vertices_first @ axis).mean() - (vertices_second @ axis).mean()))
+            < 1e-3 * model_scale
+        ):
+            continue
         side_ids = sorted(
             patch_id
             for patch_id in shared
@@ -891,33 +899,31 @@ def _cap_pair_extrusion_candidates(results, graph, plane_ids, maximum_error=0.05
         # side-driven path; interior patches (for example slot walls inside
         # a cube face outline) only stretch the prism over unrelated faces.
         boundary_tolerance = max(1e-5, 0.02 * profile_scale)
-        side_ids = [
-            patch_id
-            for patch_id in side_ids
-            if np.mean(
-                _polygon_boundary_distance(
-                    (
-                        np.asarray(
-                            result_lookup[patch_id]["mesh"].vertices, dtype=float
-                        )
-                        - origin
-                    )
-                    @ basis,
-                    polygon,
-                )
-                <= boundary_tolerance
-            )
-            >= 0.5
-        ]
-        if not side_ids:
-            continue
         local_second = (vertices_second - origin) @ basis
-        near = _polygon_boundary_distance(local_second, polygon) <= max(
-            1e-5, 0.02 * profile_scale
-        )
-        overlap = _point_in_polygon(local_second, polygon) | near
-        if np.mean(overlap) < 0.5:
+        overlap = _point_in_polygon(local_second, polygon)
+        margin = np.nextafter(boundary_tolerance, np.inf)
+        lower = np.nextafter(polygon.min(axis=0) - margin, -np.inf)
+        upper = np.nextafter(polygon.max(axis=0) + margin, np.inf)
+        if np.count_nonzero(overlap) * 2 < len(overlap):
+            possible = ~overlap & np.all((local_second >= lower) & (local_second <= upper), axis=1)
+            if np.count_nonzero(overlap | possible) * 2 < len(overlap):
+                continue
+            overlap[possible] = _polygon_boundary_distance(local_second[possible], polygon) <= boundary_tolerance
+            if np.mean(overlap) < 0.5:
+                continue
+        kept = []
+        for patch_id in side_ids:
+            vertices = np.asarray(result_lookup[patch_id]["mesh"].vertices, dtype=float)
+            local_side = (vertices - origin) @ basis
+            possible = np.all((local_side >= lower) & (local_side <= upper), axis=1)
+            if np.count_nonzero(possible) * 2 < len(local_side):
+                continue
+            near = _polygon_boundary_distance(local_side[possible], polygon) <= boundary_tolerance
+            if np.count_nonzero(near) * 2 >= len(local_side):
+                kept.append(patch_id)
+        if not kept:
             continue
+        side_ids = kept
         axial = np.concatenate(
             [(vertices_first - origin) @ axis, (vertices_second - origin) @ axis]
         )
@@ -961,7 +967,7 @@ def _cap_pair_extrusion_candidates(results, graph, plane_ids, maximum_error=0.05
 
 
 def generate_extrusion_candidates(results, graph, min_plane_fit_rate=0.8, maximum_error=0.05):
-    """Generate polygonal-prism candidates from adjacent planar patches."""
+    """Generate extrusions from adjacent planar patches, including plane-clipped drafts."""
     result_lookup = _result_lookup(results)
     plane_ids = []
     for patch_id, result in enumerate(results):
@@ -1082,7 +1088,11 @@ def generate_extrusion_candidates(results, graph, min_plane_fit_rate=0.8, maximu
     ):
         key = tuple(candidate.patch_ids)
         previous = unique.get(key)
-        if previous is None or candidate.fitting_error < previous.fitting_error:
+        if (
+            previous is None or candidate.metadata.get("drafted_extrusion")
+            or (not previous.metadata.get("drafted_extrusion")
+                and candidate.fitting_error < previous.fitting_error)
+        ):
             unique[key] = candidate
     return list(unique.values())
 
@@ -1224,19 +1234,23 @@ def fit_cone(points, normals=None):
             current_apex = parameters[:3]
             current_axis = _normalize(parameters[3:6])
             if current_axis is None:
-                return np.full(len(points), 1e3)
+                return np.full(2 * len(points), 1e3)
             vectors_to_points = points - current_apex
             current_axial = vectors_to_points @ current_axis
             current_radial = np.linalg.norm(
                 vectors_to_points - current_axial[:, None] * current_axis, axis=1
             )
             geometric = current_radial - current_axial * np.tan(parameters[6])
-            negative_penalty = np.minimum(current_axial, 0.0)
-            return geometric + negative_penalty
+            # Keep the forward-nappe penalty independent of the radial error.
+            # Adding the signed terms lets a remote backward cone near 45°
+            # cancel both errors despite having no forward support.
+            return np.r_[geometric, np.minimum(current_axial, 0.0)]
 
         def jacobian(parameters):
             raw_axis = parameters[3:6]
             length = np.linalg.norm(raw_axis)
+            if length <= EPSILON:
+                return np.zeros((2 * len(points), 7))
             current_axis = raw_axis / length
             q = points - parameters[:3]
             t = q @ current_axis
@@ -1244,12 +1258,16 @@ def fit_cone(points, normals=None):
             r = np.linalg.norm(v, axis=1)
             unit_radial = v / np.maximum(r[:, None], EPSILON)
             tangent = np.tan(parameters[6])
-            negative = (t < 0).astype(float)
-            return np.column_stack([
-                -unit_radial + (tangent - negative)[:, None] * current_axis,
-                (-t[:, None] * unit_radial + (-tangent + negative)[:, None] * v) / length,
+            geometry_derivative = np.column_stack([
+                -unit_radial + tangent * current_axis,
+                (-t[:, None] * unit_radial - tangent * v) / length,
                 -t * (1.0 + tangent**2),
             ])
+            backward = (t < 0)[:, None]
+            penalty_derivative = np.column_stack([
+                -backward.astype(float) * current_axis, backward * v / length, np.zeros(len(points)),
+            ])
+            return np.vstack((geometry_derivative, penalty_derivative))
 
         initial = np.concatenate([apex, axis, [angle]])
         lower = np.concatenate([np.full(6, -np.inf), [np.deg2rad(0.5)]])
@@ -1257,7 +1275,13 @@ def fit_cone(points, normals=None):
         optimized = scipy.optimize.least_squares(
             residual, initial, jac=jacobian, bounds=(lower, upper), max_nfev=500
         )
-        error = float(np.sqrt(np.mean(residual(optimized.x) ** 2)) / scale)
+        current_axis = _normalize(optimized.x[3:6])
+        if current_axis is None:
+            continue
+        current_axial = (points - optimized.x[:3]) @ current_axis
+        if current_axial.max() <= max(0.0, current_axial.min()):
+            continue
+        error = float(np.linalg.norm(residual(optimized.x)) / (np.sqrt(len(points)) * scale))
         if best is None or error < best[0]:
             best = (error, optimized.x)
         if error <= 2e-7:
@@ -1290,8 +1314,12 @@ def fit_torus(points, normals=None):
         candidate_axes.extend(normal_vectors[:, index] for index in range(3))
     scale = max(np.linalg.norm(np.ptp(points, axis=0)), EPSILON)
     best = None
+    tried_axes = []
     for initial_axis in candidate_axes:
         axis = _normalize(initial_axis)
+        if any(abs(float(axis @ previous)) >= 1.0 - 1e-12 for previous in tried_axes):
+            continue
+        tried_axes.append(axis)
         relative = points - center
         axial = relative @ axis
         radial = np.linalg.norm(relative - axial[:, None] * axis, axis=1)
@@ -1316,15 +1344,38 @@ def fit_torus(points, normals=None):
             )
             return tube_distance - parameters[7]
 
+        def jacobian(parameters):
+            raw_axis = parameters[3:6]
+            length = np.linalg.norm(raw_axis)
+            if length <= EPSILON:
+                return np.zeros((len(points), 8))
+            current_axis = raw_axis / length
+            relative_points = points - parameters[:3]
+            axial = relative_points @ current_axis
+            radial_vector = relative_points - axial[:, None] * current_axis
+            radial = np.linalg.norm(radial_vector, axis=1)
+            radial_direction = radial_vector / np.maximum(radial[:, None], EPSILON)
+            major = parameters[6]
+            tube = np.maximum(np.hypot(radial - major, axial), EPSILON)
+            radial_weight = (radial - major) / tube
+            axial_weight = axial / tube
+            return np.column_stack((
+                -radial_weight[:, None]*radial_direction - axial_weight[:, None]*current_axis,
+                (axial_weight*major/length)[:, None]*radial_direction,
+                -radial_weight, -np.ones(len(points)),
+            ))
+
         initial = np.concatenate([center, axis, [major_radius, minor_radius]])
         lower = np.concatenate([np.full(6, -np.inf), [EPSILON, EPSILON]])
         upper = np.full(8, np.inf)
         optimized = scipy.optimize.least_squares(
-            residual, initial, bounds=(lower, upper), max_nfev=600
+            residual, initial, jac=jacobian, bounds=(lower, upper), max_nfev=600
         )
         error = float(np.sqrt(np.mean(residual(optimized.x) ** 2)) / scale)
         if best is None or error < best[0]:
             best = (error, optimized.x)
+        if error <= 2e-7 and optimized.x[6] > 1.1 * optimized.x[7]:
+            break  # A ring torus already fits to the input-coordinate noise floor.
     if best is None:
         raise ValueError("torus fitting failed")
     error, parameters = best
@@ -1334,6 +1385,15 @@ def fit_torus(points, normals=None):
         "major_radius": float(parameters[6]),
         "minor_radius": float(parameters[7]),
     }, error
+
+
+def _fit_sample(fitter, patch_ids, points, normals, fit_cache):
+    if fit_cache is None:
+        return fitter(points, normals)
+    key = fitter, tuple(patch_ids)
+    if key not in fit_cache:
+        fit_cache[key] = fitter(points, normals)
+    return fit_cache[key]
 
 
 def _curved_pair_compatible(first, second, primitive_type, model_scale):
@@ -1393,6 +1453,23 @@ def _curved_pair_compatible(first, second, primitive_type, model_scale):
     return True
 
 
+def _cylinder_facing(result):
+    """Identify well-supported inward and outward cylinder walls."""
+    rate, parameters = _seed_fit(result, "CYLINDER")
+    if rate < 0.8 or parameters.size < 7:
+        return 0
+    axis = _normalize(parameters[3:6])
+    if axis is None:
+        return 0
+    mesh = result["mesh"]
+    relative = mesh.triangles_center - parameters[:3]
+    radial = relative - np.outer(relative @ axis, axis)
+    length = np.linalg.norm(radial, axis=1)
+    alignment = np.einsum("ij,ij->i", radial, mesh.face_normals) / np.maximum(length, EPSILON)
+    facing = mesh.area_faces @ alignment / max(float(mesh.area), EPSILON)
+    return int(np.sign(facing)) if abs(facing) >= 0.8 else 0
+
+
 def _curved_patch_groups(results, graph, primitive_type, min_seed_rate, model_scale):
     result_lookup = _result_lookup(results)
     eligible = set()
@@ -1425,6 +1502,10 @@ def _curved_patch_groups(results, graph, primitive_type, min_seed_rate, model_sc
 
     if primitive_type in {"CYLINDER", "SPHERE"}:
         parent = {patch_id: patch_id for patch_id in eligible}
+        facing = {
+            patch_id: _cylinder_facing(result_lookup[patch_id])
+            for patch_id in eligible
+        } if primitive_type == "CYLINDER" else dict.fromkeys(eligible, 0)
 
         def find(patch_id):
             while parent[patch_id] != patch_id:
@@ -1435,8 +1516,11 @@ def _curved_patch_groups(results, graph, primitive_type, min_seed_rate, model_sc
         def union(first, second):
             first_root = find(first)
             second_root = find(second)
-            if first_root != second_root:
+            # Similar radii can describe the outer wall and bore of a thin
+            # tube. Unoriented fragments must not bridge those two groups.
+            if first_root != second_root and facing[first_root] * facing[second_root] >= 0:
                 parent[second_root] = first_root
+                facing[first_root] = facing[first_root] or facing[second_root]
 
         for first, second in itertools.combinations(sorted(eligible), 2):
             compatible = _curved_pair_compatible(
@@ -1680,6 +1764,8 @@ def generate_curved_candidates(
     primitive_types=("CYLINDER", "CONE", "SPHERE", "TORUS"),
     min_seed_rate=0.55,
     maximum_error=0.04,
+    *,
+    fit_cache=None,
 ):
     """Fit curved primitive candidates to compatible connected patch groups."""
     result_lookup = _result_lookup(results)
@@ -1705,7 +1791,7 @@ def generate_curved_candidates(
         for patch_ids in groups:
             points, normals = _sample_patch_points(results, patch_ids)
             try:
-                parameters, error = fitters[primitive_type](points, normals)
+                parameters, error = _fit_sample(fitters[primitive_type], patch_ids, points, normals, fit_cache)
             except (ValueError, np.linalg.LinAlgError, RuntimeError):
                 continue
             if not np.isfinite(error) or error > maximum_error:
@@ -1729,7 +1815,7 @@ def generate_curved_candidates(
                     # the cap is not (its torus fit degenerates to a
                     # near-zero major radius), so it stays a sphere.
                     try:
-                        torus_parameters, torus_error = fit_torus(points, normals)
+                        torus_parameters, torus_error = _fit_sample(fit_torus, patch_ids, points, normals, fit_cache)
                     except (ValueError, np.linalg.LinAlgError, RuntimeError):
                         torus_parameters, torus_error = None, np.inf
                     valid_torus = (
@@ -1902,7 +1988,7 @@ def _attach_cylinder_side_planes(candidate, results, plane_ids, neighbors, model
         candidate.metadata["side_plane_patch_ids"] = accepted
 
 
-def generate_inner_torus_candidates(results, graph, maximum_error=0.01):
+def generate_inner_torus_candidates(results, graph, maximum_error=0.01, *, fit_cache=None):
     """Recover an inward round where a cylinder meets a planar shoulder.
 
     The solid inside the concave toroidal surface is a short cylinder with
@@ -1936,7 +2022,7 @@ def generate_inner_torus_candidates(results, graph, maximum_error=0.01):
             continue
         points, normals = _sample_patch_points(results, [patch_id])
         try:
-            parameters, error = fit_torus(points, normals)
+            parameters, error = _fit_sample(fit_torus, [patch_id], points, normals, fit_cache)
         except (ValueError, np.linalg.LinAlgError, RuntimeError):
             continue
         major = float(parameters["major_radius"])
@@ -1955,7 +2041,7 @@ def generate_inner_torus_candidates(results, graph, maximum_error=0.01):
             # A genuine conical chamfer may be imperfectly segmented. Only
             # replace it when the inward torus is substantially more accurate.
             try:
-                _, cone_error = fit_cone(points, normals)
+                _, cone_error = _fit_sample(fit_cone, [patch_id], points, normals, fit_cache)
             except (ValueError, np.linalg.LinAlgError, RuntimeError):
                 continue
             if not np.isfinite(cone_error) or error >= 0.2 * cone_error:
@@ -2133,7 +2219,7 @@ def _sphere_cap_clip_bounds(results, graph, patch_ids, sphere_parameters, model_
     return np.stack([lower, upper])
 
 
-def generate_transition_curved_candidates(results, graph, maximum_error=0.04):
+def generate_transition_curved_candidates(results, graph, maximum_error=0.04, *, fit_cache=None):
     """Fit local torus/cone mother surfaces for fillet transition patches.
 
     The fitted primitive is clipped to the observed patch bounds.  This is
@@ -2175,7 +2261,7 @@ def generate_transition_curved_candidates(results, graph, maximum_error=0.04):
         clip_bounds = _patch_clip_bounds(results, [patch_id], model_scale)
 
         try:
-            cone_parameters, cone_error = fit_cone(points, normals)
+            cone_parameters, cone_error = _fit_sample(fit_cone, [patch_id], points, normals, fit_cache)
         except (ValueError, np.linalg.LinAlgError, RuntimeError):
             cone_parameters, cone_error = None, np.inf
         if cone_parameters is not None:
@@ -2213,7 +2299,7 @@ def generate_transition_curved_candidates(results, graph, maximum_error=0.04):
 
         if transition["feature_type"] == "FILLET_OR_CHAMFER":
             try:
-                torus_parameters, torus_error = fit_torus(points, normals)
+                torus_parameters, torus_error = _fit_sample(fit_torus, [patch_id], points, normals, fit_cache)
             except (ValueError, np.linalg.LinAlgError, RuntimeError):
                 torus_parameters, torus_error = None, np.inf
         else:
@@ -2524,7 +2610,7 @@ def _truncate_cubes_at_boundary_planes(candidates, results, graph, min_plane_fit
     tolerance = 1e-4 * model_scale
     axis_cosine = np.cos(np.deg2rad(2.0))
     for candidate in candidates:
-        if candidate.primitive_type != "CUBE":
+        if candidate.primitive_type != "CUBE" or candidate.metadata.get("drafted_extrusion"):
             continue
         member = set(candidate.patch_ids)
         if not member:
@@ -2598,7 +2684,7 @@ def _attach_oblique_cube_faces(candidates, results, graph):
     angle_max = np.cos(np.deg2rad(20.0))
     corners = np.asarray(list(itertools.product((-1.0, 1.0), repeat=3)))
     for candidate in candidates:
-        if candidate.primitive_type != "CUBE":
+        if candidate.primitive_type != "CUBE" or candidate.metadata.get("drafted_extrusion"):
             continue
         member = set(candidate.patch_ids)
         center = np.asarray(candidate.parameters["center"], dtype=float)
@@ -2987,6 +3073,122 @@ def _filter_mixed_orientation_extrusions(candidates, results):
     return filtered
 
 
+def _fit_drafted_cap_pair(results, normals, cap_ids, side_ids):
+    """Fit a variable-section convex extrusion using two caps and through walls."""
+    patch_ids = sorted(set(cap_ids) | set(side_ids))
+    meshes = [results[patch_id]["mesh"] for patch_id in patch_ids]
+    joined = trimesh.util.concatenate(meshes)
+    vertices, inverse = np.unique(joined.vertices, axis=0, return_inverse=True)
+    lower, upper = vertices.min(axis=0), vertices.max(axis=0)
+    center = (lower + upper) / 2.0
+    scale = float(np.linalg.norm(upper - lower))
+    if not np.isfinite(scale) or scale <= EPSILON:
+        return None
+    vertices = (vertices - center) / scale
+    shell = trimesh.Trimesh(vertices=vertices, faces=inverse[joined.faces], process=False)
+    if not shell.is_volume or shell.body_count != 1:
+        return None
+
+    tolerance = 1e-7
+    halfspaces = []
+    clips = []
+    max_error = 0.0
+    for patch_id, mesh in zip(patch_ids, meshes):
+        normal = normals[patch_id]
+        if not mesh.area > 0.0:
+            return None
+        outward = _normalize(np.average(mesh.face_normals, axis=0, weights=mesh.area_faces))
+        if outward is None or not np.all(np.isfinite(normal)) or abs(normal @ outward) < 0.99:
+            return None
+        if normal @ outward < 0.0:
+            normal = -normal
+        patch_vertices = (mesh.vertices - center) / scale
+        point = patch_vertices.mean(axis=0)
+        error = float(np.max(np.abs((patch_vertices - point) @ normal)))
+        offset = float(-point @ normal)
+        if error > tolerance or np.max(vertices @ normal + offset) > tolerance:
+            return None
+        max_error = max(max_error, error)
+        halfspaces.append(np.r_[normal, offset])
+        clips.append({"patch_id": patch_id, "normal": normal.tolist(),
+                      "point": (center + scale * point).tolist()})
+
+    halfspaces = np.asarray(halfspaces)
+    size = (upper - lower) / scale + 20.0 * tolerance
+    interior = shell.center_mass
+    if np.any(halfspaces[:, :3] @ interior + halfspaces[:, 3] >= -tolerance):
+        return None
+    box_planes = np.column_stack((np.vstack((np.eye(3), -np.eye(3))), -np.tile(size / 2, 2)))
+    try:
+        corners = scipy.spatial.HalfspaceIntersection(
+            np.vstack((halfspaces, box_planes)), interior
+        ).intersections
+        if np.any(np.abs(corners) >= size / 2 - tolerance):
+            return None
+        volume = scipy.spatial.ConvexHull(corners).volume
+    except scipy.spatial.QhullError:
+        return None
+    if abs(volume - shell.volume) > tolerance * shell.area:
+        return None
+    profile = _fit_scaled_cap_profiles(corners, normals[cap_ids[0]], tolerance)
+    return PrimitiveCandidate(
+        primitive_type="DRAFTED_EXTRUSION" if profile is not None else "CUBE",
+        parameters=(
+            {
+                **profile, "axis_point": center, "extent": profile["extent"] * scale,
+                "polygon": profile["polygon"] * scale, "top_offset": profile["top_offset"] * scale,
+            }
+            if profile is not None else {
+                "center": center, "size": size * scale, "rotation": np.eye(3),
+                "euler_xyz_degrees": np.zeros(3), "clip_planes": clips,
+            }
+        ),
+        patch_ids=patch_ids,
+        fitting_error=max_error,
+        confidence=1.0,
+        metadata={"cap_driven": True, "drafted_extrusion": True,
+                  "cap_patch_ids": list(cap_ids), "side_patch_ids": sorted(side_ids)},
+    )
+
+
+def _fit_scaled_cap_profiles(corners, axis, tolerance):
+    """Fit one convex profile with uniform scale and in-plane drift at the top."""
+    if axis[np.argmax(np.abs(axis))] < 0:
+        axis = -axis
+    basis = np.column_stack(_orthogonal_basis(axis))
+    heights = corners @ axis
+    extent = np.array([heights.min(), heights.max()])
+    on_lower = heights - extent[0] <= tolerance
+    on_upper = extent[1] - heights <= tolerance
+    if not np.all(on_lower ^ on_upper):
+        return None
+    lower, upper = (corners[mask] @ basis for mask in (on_lower, on_upper))
+    if len(lower) < 3 or len(lower) != len(upper):
+        return None
+    try:
+        lower = lower[scipy.spatial.ConvexHull(lower).vertices]
+        upper = upper[scipy.spatial.ConvexHull(upper).vertices]
+    except scipy.spatial.QhullError:
+        return None
+    if len(lower) < 3 or len(lower) != len(upper):
+        return None
+    lower_centered = lower - lower.mean(axis=0)
+    upper_centered = upper - upper.mean(axis=0)
+    squared_radius = np.sum(lower_centered**2)
+    for shift in range(len(lower)):
+        aligned = np.roll(upper_centered, shift, axis=0)
+        top_scale = float(np.sum(lower_centered * aligned) / squared_radius)
+        if top_scale <= 0:
+            continue
+        error = np.linalg.norm(top_scale * lower_centered - aligned, axis=1).max()
+        if error <= tolerance:
+            return {
+                "axis": axis, "basis": basis, "extent": extent, "polygon": lower,
+                "top_scale": top_scale, "top_offset": upper.mean(axis=0) - top_scale * lower.mean(axis=0),
+            }
+    return None
+
+
 def generate_primitive_candidates(
     results,
     graph,
@@ -3001,16 +3203,18 @@ def generate_primitive_candidates(
     if include_spline_extrusion:
         candidates.extend(generate_spline_extrusion_candidates(results, graph))
     curved_types = ["CYLINDER", "CONE", "SPHERE"]
+    fit_cache = {}
     if include_torus:
         curved_types.append("TORUS")
     candidates.extend(
         generate_curved_candidates(
-            results, graph, primitive_types=tuple(curved_types), min_seed_rate=min_seed_rate
+            results, graph, primitive_types=tuple(curved_types), min_seed_rate=min_seed_rate,
+            fit_cache=fit_cache,
         )
     )
     if include_torus:
-        candidates.extend(generate_inner_torus_candidates(results, graph))
-    candidates.extend(generate_transition_curved_candidates(results, graph))
+        candidates.extend(generate_inner_torus_candidates(results, graph, fit_cache=fit_cache))
+    candidates.extend(generate_transition_curved_candidates(results, graph, fit_cache=fit_cache))
     candidates.extend(generate_planar_notch_cutters(results, graph, candidates))
     candidates = _drop_cube_covered_rectangles(candidates, results)
     candidates.extend(generate_pocket_floor_cutters(results, graph, candidates))
@@ -3019,13 +3223,43 @@ def generate_primitive_candidates(
     candidates = _filter_mixed_orientation_extrusions(candidates, results)
     unique_candidates = {}
     for candidate in candidates:
-        key = (candidate.primitive_type, tuple(candidate.patch_ids), bool(candidate.metadata.get("transition")))
+        kind = "CUBE" if candidate.primitive_type == "DRAFTED_EXTRUSION" else candidate.primitive_type
+        key = (kind, tuple(candidate.patch_ids), bool(candidate.metadata.get("transition")))
         previous = unique_candidates.get(key)
-        if previous is None or candidate.fitting_error < previous.fitting_error:
+        if (
+            previous is None or candidate.metadata.get("drafted_extrusion")
+            or (not previous.metadata.get("drafted_extrusion")
+                and candidate.fitting_error < previous.fitting_error)
+        ):
             unique_candidates[key] = candidate
     candidates = list(unique_candidates.values())
     candidates.sort(key=lambda candidate: (-candidate.confidence, candidate.fitting_error))
     return candidates
+
+
+def _drafted_extrusion_rings(parameters):
+    origin = np.asarray(parameters["axis_point"], dtype=float)
+    axis = np.asarray(parameters["axis"], dtype=float)
+    basis = np.asarray(parameters["basis"], dtype=float)
+    extent = np.asarray(parameters["extent"], dtype=float)
+    lower = np.asarray(parameters["polygon"], dtype=float)
+    upper = parameters["top_scale"] * lower + parameters["top_offset"]
+    return origin + lower @ basis.T + extent[0] * axis, origin + upper @ basis.T + extent[1] * axis
+
+
+def _drafted_extrusion_planes(parameters):
+    lower, upper = _drafted_extrusion_rings(parameters)
+    axis = np.asarray(parameters["axis"], dtype=float)
+    side = np.cross(np.roll(lower, -1, axis=0) - lower, upper - lower)
+    side /= np.linalg.norm(side, axis=1, keepdims=True)
+    return np.vstack((side, -axis, axis)), np.vstack((lower, lower[0], upper[0]))
+
+
+def _drafted_plane_distances(parameters, points):
+    normals, origins = _drafted_extrusion_planes(parameters)
+    center = origins[0]
+    offsets = np.einsum("ij,ij->i", origins - center, normals)
+    return (points - center) @ normals.T - offsets, normals
 
 
 def primitive_bounds(candidate):
@@ -3081,6 +3315,9 @@ def primitive_bounds(candidate):
         center = np.asarray(parameters["center"])
         radius = float(parameters["major_radius"] + parameters["minor_radius"])
         return clipped(np.stack([center - radius, center + radius]))
+    if primitive_type == "DRAFTED_EXTRUSION":
+        vertices = np.vstack(_drafted_extrusion_rings(parameters))
+        return np.stack([vertices.min(axis=0), vertices.max(axis=0)])
     if primitive_type in {"EXTRUSION", "SPLINE_EXTRUSION"}:
         origin = np.asarray(parameters["axis_point"], dtype=float)
         axis = np.asarray(parameters["axis"], dtype=float)
@@ -3102,6 +3339,9 @@ def _primitive_normals(candidate, points, point_patch_ids=None):
     points = np.asarray(points, dtype=float)
     parameters = candidate.parameters
     primitive_type = candidate.primitive_type
+    if primitive_type == "DRAFTED_EXTRUSION":
+        distances, normals = _drafted_plane_distances(parameters, points)
+        return normals[np.argmin(np.abs(distances), axis=1)]
     if primitive_type == "CUBE":
         center = np.asarray(parameters["center"])
         rotation = np.asarray(parameters["rotation"])
@@ -3186,6 +3426,9 @@ def _primitive_normals(candidate, points, point_patch_ids=None):
 
 def primitive_contains(operation, parameters, points, tolerance=EPSILON):
     points = np.asarray(points, dtype=float)
+    if operation == "DRAFTED_EXTRUSION":
+        distances, _ = _drafted_plane_distances(parameters, points)
+        return np.all(distances <= tolerance, axis=1)
 
     def clipped(mask):
         clip_bounds = parameters.get("clip_bounds")

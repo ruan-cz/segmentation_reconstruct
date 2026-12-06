@@ -207,6 +207,8 @@ def fit_patch_primitives(
                 "fit_rate": fit_rate,
                 "params": parameters,
             }
+        except TimeoutError:
+            raise
         except Exception as error:
             fits[primitive_type] = {
                 "fit_rate": 0.0,

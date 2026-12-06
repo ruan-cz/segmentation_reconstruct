@@ -1,3 +1,7 @@
+from collections import OrderedDict
+from contextvars import ContextVar
+from functools import cached_property, wraps
+
 import numpy as np
 from scipy.spatial import cKDTree
 
@@ -8,9 +12,26 @@ from primitive_fitting.geometry_primitive import (
     Plane,
     Sphere,
     Torus,
+    _index_array,
 )
 from primitive_fitting.primitives_2d import fit_circle as fit_circle_2d
 from primitive_fitting.parameters import named_parameters, FittingParameters
+from utils.seg_timing import stage
+
+
+_curved_fit_cache = ContextVar('curved_fit_cache', default=None)
+
+
+def reuse_curved_fits(function):
+    """Share exact curved-support fits between prefixes of one cut hierarchy."""
+    @wraps(function)
+    def wrapper(*args, **kwargs):
+        token = _curved_fit_cache.set(OrderedDict())
+        try:
+            return function(*args, **kwargs)
+        finally:
+            _curved_fit_cache.reset(token)
+    return wrapper
 
 
 def _normalized_rows(values):
@@ -119,9 +140,12 @@ class PrimitiveFitting:
             vertex_normals = estimate_point_normals(self.v)
         self.v_normal = _normalized_rows(vertex_normals)
 
+    @cached_property
+    def _plane(self):
+        return Plane(self.v, self.f, self.f_normal, self.f_area, self.f_center)
+
     def fit_planar(self, f_id, is_v_id=False):
-        plane = Plane(self.v, self.f, self.f_normal, self.f_area, self.f_center)
-        rate, params = plane.fit(f_id, is_v_id)
+        rate, params = self._plane.fit(f_id, is_v_id)
         return rate, named_parameters('Plane', params)
 
     def fit_extrusion_direction(self, f_id, is_v_id=False, visualize=False):
@@ -163,8 +187,9 @@ class PrimitiveFitting:
 
     fit_spline_extrusion = fit_extrusion
 
-    def fit_cylinder(self, f_id, is_v_id=False, visualize=False):
-        cylinder = Cylinder(
+    @cached_property
+    def _cylinder(self):
+        return Cylinder(
             self.v,
             self.f,
             self.f_normal,
@@ -172,14 +197,17 @@ class PrimitiveFitting:
             self.f_area,
             self.v_normal,
         )
-        rate, params = cylinder.fit(f_id, is_v_id, visualize=visualize)
+
+    def fit_cylinder(self, f_id, is_v_id=False, visualize=False):
+        rate, params = self._cylinder.fit(f_id, is_v_id, visualize=visualize)
         return rate, named_parameters('Cylinder', params)
 
     def fit_circle(self, points):
         return fit_circle_2d(points)
 
-    def fit_sphere(self, f_id, is_v_id=False):
-        sphere = Sphere(
+    @cached_property
+    def _sphere(self):
+        return Sphere(
             self.v,
             self.f,
             self.f_normal,
@@ -187,21 +215,51 @@ class PrimitiveFitting:
             self.f_center,
             self.v_normal,
         )
-        rate, params = sphere.fit(f_id, is_v_id)
+
+    def fit_sphere(self, f_id, is_v_id=False):
+        rate, params = self._sphere.fit(f_id, is_v_id)
         return rate, named_parameters('Sphere', params)
 
-    def fit_cone(self, f_id, is_v_id=False):
-        cone = Cone(
-            self.v,
-            self.f,
-            self.f_normal,
-            self.f_center,
-            self.v_normal,
+    def _fit_curved_support(self, kind, ids, is_v_id, max_nfev, probe_rate, solve):
+        cache = _curved_fit_cache.get()
+        if cache is None or is_v_id:
+            return solve(ids)
+        ids = _index_array(ids, len(self.f))
+        if len(ids) > 256:
+            return solve(ids)
+        faces = self.f[ids]
+        key = (
+            kind, max_nfev, probe_rate, self.v[np.unique(faces)].tobytes(),
+            self.v[faces].tobytes(), self.f_center[ids].tobytes(), self.f_normal[ids].tobytes(),
         )
-        rate, params = cone.fit_on_all_points(f_id, is_v_id)
+        if key in cache:
+            with stage('fit.cache_hit'):
+                cache.move_to_end(key)
+                return cache[key]
+        result = solve(ids)
+        cache[key] = result
+        if len(cache) > 512:
+            cache.popitem(last=False)
+        return result
+
+    @cached_property
+    def _cone(self):
+        return Cone(self.v, self.f, self.f_normal, self.f_center, self.v_normal)
+
+    def fit_cone(self, f_id, is_v_id=False, *, max_nfev=None, probe_rate=None):
+        def solve(ids):
+            return self._cone.fit_on_all_points(ids, is_v_id, max_nfev=max_nfev, probe_rate=probe_rate)
+
+        rate, params = self._fit_curved_support('Cone', f_id, is_v_id, max_nfev, probe_rate, solve)
         return rate, named_parameters('Cone', params)
 
-    def fit_torus(self, f_id, is_v_id=False):
-        torus = Torus(self.v, self.f, self.f_normal, v_normal=self.v_normal)
-        rate, params = torus.fit(f_id, is_v_id)
+    @cached_property
+    def _torus(self):
+        return Torus(self.v, self.f, self.f_normal, v_normal=self.v_normal)
+
+    def fit_torus(self, f_id, is_v_id=False, *, max_nfev=None, probe_rate=None):
+        def solve(ids):
+            return self._torus.fit(ids, is_v_id, max_nfev=max_nfev, probe_rate=probe_rate)
+
+        rate, params = self._fit_curved_support('Torus', f_id, is_v_id, max_nfev, probe_rate, solve)
         return rate, named_parameters('Torus', params)

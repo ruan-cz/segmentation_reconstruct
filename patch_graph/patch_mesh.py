@@ -10,12 +10,13 @@ import openmesh as om
 
 from cutting.cut import ConcaveCurveCut, GraphCut
 from cutting.graph_cut import graph_min_cut
-from geometry.geometry_process import v_pair2e_h
+from patch_graph.hole_features import _ring
+from patch_graph.region_topology import region_topology
 from patch_segment.surface_fitting import SurfaceFitter, TERMINAL_FIT_THRESHOLD
 from primitive_fitting.fitting import PrimitiveFitting
 from utils.mesh_utils import (
     colors, connect_edge_to_line, detect_circle_in_edge,
-    get_single_edge_convexity, get_submesh,
+    face_pair_convexity, get_submesh,
 )
 
 
@@ -51,7 +52,7 @@ class InitPatchMesh:
         self.f_normal = self._primitive_fitter.f_normal
         self.f_center = self._primitive_fitter.f_center
         self.f_area = self._primitive_fitter.f_area
-        self.om_mesh = om.TriMesh(self.v, self.f)
+        self._om_mesh = None
         self._edge_faces = defaultdict(list)
         self._vertex_faces = defaultdict(list)
         self._vertex_neighbors = defaultdict(set)
@@ -64,6 +65,12 @@ class InitPatchMesh:
                 self._vertex_neighbors[u].add(v)
                 self._vertex_neighbors[v].add(u)
         self.set_partition(self.patch2f)
+
+    @property
+    def om_mesh(self):
+        if self._om_mesh is None:
+            self._om_mesh = om.TriMesh(self.v, self.f)
+        return self._om_mesh
 
     @timed('mesh.partition')
     def set_partition(self, patches):
@@ -281,12 +288,9 @@ class BorderType:
         interface_edges = self._interface_edges(p1, p2)
         edge_weights = defaultdict(float)
         for edge in interface_edges:
-            kind = get_single_edge_convexity(
-                self.patch_mesh.om_mesh,
-                self.patch_mesh.f_center,
-                self.patch_mesh.f_normal,
-                v_pair2e_h(self.patch_mesh.om_mesh, *edge)
-            )
+            faces = self.patch_mesh._edge_faces[edge]
+            kind = (face_pair_convexity(self.patch_mesh.f_center, self.patch_mesh.f_normal, *faces)
+                    if len(faces) == 2 else 3)
             edge_weights[kind] += np.linalg.norm(
                 self.patch_mesh.v[edge[1]] - self.patch_mesh.v[edge[0]]
             )
@@ -536,7 +540,7 @@ class BorderType:
             - sub objects, if seperable 
     '''
     def cut_by_concave_border(self):
-        graph_cut = GraphCut(self.patch_mesh)
+        graph_cut = GraphCut(self.patch_mesh, verbose=self.verbose)
         return graph_cut.result(viz=False)
      
 
@@ -703,7 +707,8 @@ class BorderType:
             a, b = graph.nodes[first], graph.nodes[second]
             samples = self._seam_samples(first, second)
             stats['attempts'] += 1
-            if not fitting.accepts_seam(samples):
+            if (not fitting.accepts_seam(samples)
+                    or SurfaceFitter.has_supported_crease(samples, a, b)):
                 stats['rejected_seams'] += 1
                 continue
             groups = (a['f'], b['f'])
@@ -1165,12 +1170,36 @@ class BorderType:
             if (not interfaces or seam_length < max(item[0] for item in interfaces)
                     or float(mesh.f_area[graph.nodes[target]['f']].sum()) <= area):
                 continue
+            if self._is_outward_cylinder_band(graph.nodes[patch]):
+                continue
             fallbacks = [neighbor for _, neighbor, _ in
                          sorted(interfaces, reverse=True) if neighbor != target]
             stats['candidates'].append(dict(source=int(patch), target=int(target),
                                              fallback_targets=fallbacks,
                                              area_ratio=area / total_area))
         return stats
+
+    def _is_outward_cylinder_band(self, node):
+        """Protect a complete convex cylindrical side from label suppression."""
+        if node.get('type') != 'Cylinder':
+            return False
+        mesh = self.patch_mesh
+        faces = np.asarray(node['f'], dtype=int)
+        params = np.asarray(node['params'], dtype=float)
+        radial = SurfaceFitter.normals_at('Cylinder', params, mesh.f_center[faces])
+        radial /= np.maximum(np.linalg.norm(radial, axis=1)[:, None], np.finfo(float).tiny)
+        outward = np.einsum('ij,ij->i', radial, mesh.f_normal[faces]) > .8
+        if np.average(outward, weights=mesh.f_area[faces]) < .95:
+            return False
+        topology = region_topology(mesh.f, faces)
+        if (not topology['manifold'] or not topology['closed_boundary'] or
+                topology['components'] != 1 or topology['chi'] != 0 or
+                len(topology['loops']) != 2):
+            return False
+        tolerance = 1e-5*float(np.linalg.norm(np.ptp(mesh.v, axis=0)))
+        axis = (params[:3], params[3:6])
+        first, second = (_ring(mesh, loop, axis, tolerance) for loop in topology['loops'])
+        return first is not None and second is not None and abs(first['z']-second['z']) > tolerance
 
     def _interface_edges(self, first, second):
         edge = self.patch_mesh.graph.edges[first, second]
@@ -1192,12 +1221,13 @@ class BorderType:
         return edge['border_v']
 
 
-    def cut_by_concave_curve(self, *, try_special_cases=True):
+    def cut_by_concave_curve(self, *, try_special_cases=True, automatic=False):
         concave_curve_cut = ConcaveCurveCut(
             self.patch_mesh, visualize=self.visualize, verbose=self.verbose,
             visualize_selection=self.visualize_selection, input_fn=self.input_fn,
             try_special_cases=try_special_cases,
             surface_cut_backend=self.surface_cut_backend,
             parametric_fallback=self.parametric_fallback,
+            automatic=automatic,
         )
         return concave_curve_cut.aggrete_all_borders()

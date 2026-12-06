@@ -1,0 +1,2714 @@
+{
+  "benchmark": "ABC v00 chunk 0000, 1000 cases, ours, historical fixed-box protocol",
+  "initial_reconstruction_status": {
+    "ok": 764,
+    "timeout": 224,
+    "failed": 12
+  },
+  "initial_timeout_counts_by_visible_stage": {
+    "segmentation.patch_fit_merge": 93,
+    "segmentation.auto_cut": 49,
+    "segmentation.terminal_vsa": 39,
+    "csg.primitive_candidates": 11,
+    "csg.tree_selection": 9,
+    "segmentation.initial_surface_fit": 8,
+    "segmentation.joint_cut": 8,
+    "unavailable": 6,
+    "csg.patch_graph": 1
+  },
+  "initial_exception_counts": {
+    "IndexError: index 0 is out of bounds for axis 0 with size 0": 6,
+    "ValueError: empty CSG": 4,
+    "ValueError: some mesh faces have no patch": 2
+  },
+  "initial_failures": [
+    {
+      "id": "00000125_e18c7feacfb54f3880659b43_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000230_a01a91841c8f48a5bf75924b_000",
+      "status": "timeout",
+      "stage": "unavailable",
+      "location": null,
+      "error": "hard case timeout"
+    },
+    {
+      "id": "00000302_39b08d62a677414f86fdae52_000",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:933:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000330_12a935cd9b684f879c0505fe_001",
+      "status": "timeout",
+      "stage": "segmentation.initial_surface_fit",
+      "location": "patch_graph/patch_mesh.py:636:get_patch_type",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000379_239bbf0e92974a32bd214366_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000383_239bbf0e92974a32bd214366_004",
+      "status": "failed",
+      "stage": "csg.empty_tree",
+      "location": null,
+      "error": "ValueError: empty CSG"
+    },
+    {
+      "id": "00000404_f3759bbb4682423caf207e8e_001",
+      "status": "timeout",
+      "stage": "segmentation.initial_surface_fit",
+      "location": "patch_graph/patch_mesh.py:636:get_patch_type",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000407_f3759bbb4682423caf207e8e_004",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:933:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000466_11951e51b89249dba38ded3e_001",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:810:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000477_0fc8cc17c6af48dabe36c8f2_002",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:931:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000501_5499914343bd4f549b38046d_002",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:933:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000502_5499914343bd4f549b38046d_003",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:931:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000590_2417b410de78416ebe50d460_003",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000643_bb55eaa4e9e24c2ea9d18ee0_000",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:810:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000688_b9f3563b403143dbb86ab2b8_001",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:810:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000698_6f0fc559e8f3422c908b6060_001",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000764_9cab8335065e4d439bbff471_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000765_9cab8335065e4d439bbff471_001",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000818_6bbad2756d7845bd8d731d60_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000819_6bbad2756d7845bd8d731d60_001",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000822_c98978894f544f89aa10633f_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000823_c98978894f544f89aa10633f_001",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000864_029c2575dd474650ba1b8d21_004",
+      "status": "timeout",
+      "stage": "csg.primitive_candidates",
+      "location": "csg/csg_core/candidates.py:790:_fit_extrusion_group",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000873_029c2575dd474650ba1b8d21_013",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000874_029c2575dd474650ba1b8d21_014",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000877_029c2575dd474650ba1b8d21_017",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:810:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00000973_209426c5054945fab8a4af1b_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001003_6962bc8aad2c4e27b046d5b4_005",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001004_6962bc8aad2c4e27b046d5b4_006",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001024_21adcacb9707488ea6655fd2_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001025_21adcacb9707488ea6655fd2_001",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001035_be3ed2c9696e4e6a91b34f79_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001036_be3ed2c9696e4e6a91b34f79_001",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001052_2fd6155fa34f418083d0bd0f_001",
+      "status": "failed",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "IndexError: index 0 is out of bounds for axis 0 with size 0"
+    },
+    {
+      "id": "00001061_284effca5a19488fa8a228e2_002",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001212_4be610c137ba42ae9933e69b_002",
+      "status": "timeout",
+      "stage": "segmentation.initial_surface_fit",
+      "location": "patch_graph/patch_mesh.py:636:get_patch_type",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001240_96503b6a26c64074ad598927_002",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001244_96503b6a26c64074ad598927_006",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001255_3df9015915ff4fa7b57f0a71_000",
+      "status": "failed",
+      "stage": "csg.empty_tree",
+      "location": null,
+      "error": "ValueError: empty CSG"
+    },
+    {
+      "id": "00001374_2e314c6e080b40fcb6a6db96_017",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001447_a45f6c99e2154f3b94955175_031",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001541_e1d62958d7ca4ad18fefd54d_008",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001651_f79d807a033e4d0da2ae5d3a_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001721_cc59c214e242473d96a72940_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001816_1adf3db22c764c3685da5d5b_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001824_ba7989baf7ae4fc6804d0697_000",
+      "status": "timeout",
+      "stage": "csg.primitive_candidates",
+      "location": "csg/csg_core/candidates.py:1322:fit_torus",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001836_20d9a75d813046fe97ff87d3_004",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001837_20d9a75d813046fe97ff87d3_005",
+      "status": "timeout",
+      "stage": "csg.primitive_candidates",
+      "location": "csg/csg_core/candidates.py:1322:fit_torus",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001842_20d9a75d813046fe97ff87d3_010",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001862_2aa112dc030f4962a5942ce6_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001865_2aa112dc030f4962a5942ce6_003",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001866_2aa112dc030f4962a5942ce6_004",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001867_2aa112dc030f4962a5942ce6_005",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00001990_526cdba17072493b9d374927_000",
+      "status": "timeout",
+      "stage": "csg.primitive_candidates",
+      "location": "csg/csg_core/candidates.py:781:_fit_extrusion_group",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002031_f5f0cb8f8edf486a9023ef1d_005",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002032_f5f0cb8f8edf486a9023ef1d_006",
+      "status": "timeout",
+      "stage": "csg.primitive_candidates",
+      "location": "csg/csg_core/candidates.py:1257:fit_cone",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002133_05091350f8cd4cdda2981cab_003",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002147_578f7d4b77504b83a3acd24d_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002301_4809f34e75cd44d393946d41_001",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002311_4809f34e75cd44d393946d41_011",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002313_4809f34e75cd44d393946d41_013",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002316_96a1886a20204327b8f8d136_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002339_f5a5af9c002e4bfba983a31d_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002384_c2ddbd82b3f840f3a16ef838_002",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002474_6cc6f38a62ff444abe4d7120_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002498_a6da4aea6b0047b6abb890a7_000",
+      "status": "timeout",
+      "stage": "csg.tree_selection",
+      "location": "csg/csg_core/candidates.py:568:_point_in_polygon",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002526_4cda48e8579349d6a4becfbf_016",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:931:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002674_54a463dac9fe4974b07f6d5c_005",
+      "status": "timeout",
+      "stage": "segmentation.joint_cut",
+      "location": "cutting/cut.py:1905:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002848_0ab8870939c94a83bd4d756b_000",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:933:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002917_bc8a6e930c404316833d09a5_002",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002934_903b4cf8c77746f99c4be99d_000",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:931:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00002968_37330ce9a2664ad382091962_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003073_a7d9266fc0a542148831dbb5_002",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003176_d5b472eab2a9413998084d69_001",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003182_be15e32dafb344babacbaa5a_001",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003183_be15e32dafb344babacbaa5a_002",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003194_2b97354c71234352a346768e_001",
+      "status": "failed",
+      "stage": "csg.empty_tree",
+      "location": null,
+      "error": "ValueError: empty CSG"
+    },
+    {
+      "id": "00003205_7bec57689ee04fb4aecca452_010",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003206_7bec57689ee04fb4aecca452_011",
+      "status": "timeout",
+      "stage": "csg.tree_selection",
+      "location": "csg/csg_core/boolean.py:217:_selection_score",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003209_7bec57689ee04fb4aecca452_014",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003213_7bec57689ee04fb4aecca452_018",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003227_2f0bf783bb0d4f02b63206c0_000",
+      "status": "timeout",
+      "stage": "csg.tree_selection",
+      "location": "csg/csg_core/candidates.py:568:_point_in_polygon",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003251_df7a3eec4f5f4e849c3ebcb2_002",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:931:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003264_85a3fae4f6be46b9a1c7c5df_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003345_dd2281fd5b874c50b5930664_002",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003379_11b03b171d434a038db147f3_000",
+      "status": "timeout",
+      "stage": "segmentation.joint_cut",
+      "location": "cutting/cut.py:1905:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003460_a51abce06a2e4071ae9cd533_011",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003540_f8a70fd3c80a412bb0c040b9_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003702_6ebd53ae9f35478bb908be54_001",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003712_939d7f2bcd8443da97eddf78_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003819_3ddfbb9694b443d78397f858_009",
+      "status": "timeout",
+      "stage": "unavailable",
+      "location": null,
+      "error": "hard case timeout"
+    },
+    {
+      "id": "00003821_3ddfbb9694b443d78397f858_011",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:933:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003916_1f103ae876d64e4b88f94d77_006",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003937_d5d839a9e4434055a593ed32_000",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:931:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003955_cb29926b8a244c868ae5ed86_005",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00003979_30214440d29b401c8b860c42_014",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004127_d06a5c3a89af43dcb8f12e0d_014",
+      "status": "failed",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "IndexError: index 0 is out of bounds for axis 0 with size 0"
+    },
+    {
+      "id": "00004146_25c63692f99a42f6bee0033d_001",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:810:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004245_186f54934d224388a501077b_000",
+      "status": "timeout",
+      "stage": "csg.primitive_candidates",
+      "location": "csg/csg_core/candidates.py:1322:fit_torus",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004411_2f3c47ebc0054b4f8e0e4cf4_009",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004413_2f3c47ebc0054b4f8e0e4cf4_011",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004419_2f3c47ebc0054b4f8e0e4cf4_017",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004432_0395a675e5dd499385a92d7e_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004446_50a5c011c1d44d7ca5c90fbf_000",
+      "status": "timeout",
+      "stage": "segmentation.initial_surface_fit",
+      "location": "patch_graph/patch_mesh.py:636:get_patch_type",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004478_5b28f02b27d04b67b1c31d16_000",
+      "status": "timeout",
+      "stage": "segmentation.initial_surface_fit",
+      "location": "patch_graph/patch_mesh.py:636:get_patch_type",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004492_1556f286354442d8967d28b7_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004502_b35a02085832408da54244bd_002",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:931:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004514_3c257db02f65455d94c5ebe9_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004515_3c257db02f65455d94c5ebe9_001",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004543_a9de53e862dd4ad197873cc0_005",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004600_976c446b3cc344ac89fb8425_004",
+      "status": "timeout",
+      "stage": "unavailable",
+      "location": null,
+      "error": "hard case timeout"
+    },
+    {
+      "id": "00004650_d580779d75894bb291e63623_001",
+      "status": "timeout",
+      "stage": "segmentation.joint_cut",
+      "location": "cutting/cut.py:1905:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004672_85142ff83bb34a21af797185_000",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:810:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004689_c8f221d17ef349ecb805abb4_003",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004721_9c428a57184f47ec9235ae67_001",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00004950_d6f9da33017048c683ac514f_014",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005020_0a675fbb89444f1a91da0315_005",
+      "status": "timeout",
+      "stage": "segmentation.joint_cut",
+      "location": "cutting/cut.py:1905:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005129_b1721210d59544ada810caa1_002",
+      "status": "timeout",
+      "stage": "csg.primitive_candidates",
+      "location": "csg/csg_core/candidates.py:789:_fit_extrusion_group",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005159_e0ad136598ff4a6998c1cde0_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005214_e85b98fbe73143b9b7ce7b73_038",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005292_7bf855de16b54fb6add38973_002",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005346_846f1715ed254a9c80f26ec1_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005347_f0831c3d5d8346928faf4678_000",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:933:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005390_245758b5c5d64c0e8a694dca_003",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005445_3c849aec1cc940888a3d827b_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005447_2ccd2dfb9ffc4cf29e94e0cf_001",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:810:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005453_2ccd2dfb9ffc4cf29e94e0cf_007",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005504_d8936016e18d4c75a71e6256_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005559_570264e4b164482e98d68f89_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005584_fa66c67ee67d4c96b831d626_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005599_64f8481ba1f246f8a9ba51ad_000",
+      "status": "timeout",
+      "stage": "unavailable",
+      "location": null,
+      "error": "hard case timeout"
+    },
+    {
+      "id": "00005775_157148e03e934eb58a2a45ee_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005781_157148e03e934eb58a2a45ee_006",
+      "status": "timeout",
+      "stage": "csg.tree_selection",
+      "location": "csg/csg_core/candidates.py:564:_point_in_polygon",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005914_a54c1bf056fa476a9329a2e3_000",
+      "status": "timeout",
+      "stage": "segmentation.initial_surface_fit",
+      "location": "patch_graph/patch_mesh.py:636:get_patch_type",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00005949_3c9e73d0c40f41a99ff0900b_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006023_cfab66be97f648649340e006_007",
+      "status": "timeout",
+      "stage": "csg.tree_selection",
+      "location": "csg/csg_core/candidates.py:568:_point_in_polygon",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006045_cfab66be97f648649340e006_029",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006056_cfab66be97f648649340e006_040",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006057_cfab66be97f648649340e006_041",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006086_b6e075a7dd534de3be9c0300_002",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006213_4eaf4323c5af4d758a782423_023",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006280_f01f29cc959c40eba59e0593_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006321_a1fd3e274fc446008cbbaa1f_001",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006460_5cd0e4becff44cb39cbd6d03_006",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006461_5cd0e4becff44cb39cbd6d03_007",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006536_e1253e53f7d04acbb9ba827d_001",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006537_e1253e53f7d04acbb9ba827d_002",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006628_44c8fda2d5dc48fa894ab054_001",
+      "status": "failed",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "IndexError: index 0 is out of bounds for axis 0 with size 0"
+    },
+    {
+      "id": "00006634_44c8fda2d5dc48fa894ab054_007",
+      "status": "timeout",
+      "stage": "segmentation.joint_cut",
+      "location": "cutting/cut.py:1905:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006688_24b92fbff191422d9e346284_021",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006689_24b92fbff191422d9e346284_022",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006712_9b75eba3fa2645a180ed6665_000",
+      "status": "timeout",
+      "stage": "segmentation.initial_surface_fit",
+      "location": "patch_graph/patch_mesh.py:636:get_patch_type",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006777_edfc854d229f4870ab72cb02_039",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006829_2a1f88e9ebff4d1898529af0_002",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006887_5434c72be4b04a159d9063e9_014",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006899_5434c72be4b04a159d9063e9_026",
+      "status": "timeout",
+      "stage": "csg.tree_selection",
+      "location": "csg/csg_core/candidates.py:3218:primitive_contains",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006909_5434c72be4b04a159d9063e9_036",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006924_5434c72be4b04a159d9063e9_051",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00006925_5434c72be4b04a159d9063e9_052",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007040_7f4fb763ddf246fbbe5c57aa_000",
+      "status": "failed",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "IndexError: index 0 is out of bounds for axis 0 with size 0"
+    },
+    {
+      "id": "00007099_8301ebd678bc485697c121a4_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007107_63eb0e96fd5d47b0bb2b54d2_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007119_437d570e5ddd4cd2b0f1b487_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007259_051ae1e042e641068d2faf4e_010",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007276_6ff8175bd9fb45159e19333b_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007493_5efdabe646f0454ab9b28da8_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007509_095d25daa73a45aa9723a1f2_001",
+      "status": "failed",
+      "stage": "segmentation.patch_partition",
+      "location": "patch_graph/patch_mesh.py:152:__init__",
+      "error": "ValueError: some mesh faces have no patch"
+    },
+    {
+      "id": "00007526_42e506551a7446debe523c00_000",
+      "status": "timeout",
+      "stage": "csg.primitive_candidates",
+      "location": "csg/csg_core/candidates.py:49:_normalize",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007538_36443e7c51ab46259376775d_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007745_0a052510fcc94c9c850654f6_000",
+      "status": "timeout",
+      "stage": "segmentation.joint_cut",
+      "location": "cutting/cut.py:1905:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007826_befd015fc048421784455f8b_000",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:933:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007828_e90c749d02164646bf63c403_000",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:933:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007842_5213be020db445adb49d3127_003",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:931:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007872_698149bf1e9340128a8a3297_000",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:810:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007877_698149bf1e9340128a8a3297_005",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007888_499de854f038441a852e1745_001",
+      "status": "timeout",
+      "stage": "segmentation.joint_cut",
+      "location": "cutting/cut.py:1905:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007956_21d93d7fa07f4e049c1e2344_005",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:933:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007985_c477dc6595b64b47a46dd1f7_008",
+      "status": "timeout",
+      "stage": "segmentation.initial_surface_fit",
+      "location": "patch_graph/patch_mesh.py:636:get_patch_type",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00007996_c477dc6595b64b47a46dd1f7_019",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:810:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008055_1141a15ceefd46a3be93ce6f_002",
+      "status": "failed",
+      "stage": "csg.empty_tree",
+      "location": null,
+      "error": "ValueError: empty CSG"
+    },
+    {
+      "id": "00008104_e8e13b789a2d4b20805d944d_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008107_e8e13b789a2d4b20805d944d_003",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008109_e8e13b789a2d4b20805d944d_005",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008111_e8e13b789a2d4b20805d944d_007",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008116_7990dde3454c42a283b14f58_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008222_d0a04676bb3b46dfaba09434_061",
+      "status": "timeout",
+      "stage": "csg.primitive_candidates",
+      "location": "csg/csg_core/candidates.py:1322:fit_torus",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008255_e9b6c4027505446c9fa5cb24_001",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008309_e92a3521855f4d86979289d6_003",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:931:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008337_75b44178dbe14c99b75a0738_007",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008346_0e4eac35db6940c184bb1bd1_005",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008425_644376a77a4c4bd69dc3088f_002",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:842:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008426_644376a77a4c4bd69dc3088f_003",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:931:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008431_644376a77a4c4bd69dc3088f_008",
+      "status": "timeout",
+      "stage": "unavailable",
+      "location": null,
+      "error": "hard case timeout"
+    },
+    {
+      "id": "00008552_0b640e3ce4114ae4a671b9e3_002",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008623_04064e7816064beeadf8acb2_001",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008633_19fd27d135684d3387a84519_003",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:931:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008664_b53e4452cc6f4aa396db5165_001",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008683_f60dbb6ba1a04b87a182f832_004",
+      "status": "timeout",
+      "stage": "unavailable",
+      "location": null,
+      "error": "hard case timeout"
+    },
+    {
+      "id": "00008732_3fa945f0793044bf999dc831_000",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:810:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008767_8ee5f61d47534a1da52e576e_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008804_d566416c50d74cafa8767ffe_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008805_d566416c50d74cafa8767ffe_001",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:933:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008826_07aad0360f8a4605ab651529_006",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008866_6d7ddc2443ed4cff85df4efd_003",
+      "status": "failed",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "IndexError: index 0 is out of bounds for axis 0 with size 0"
+    },
+    {
+      "id": "00008869_6d7ddc2443ed4cff85df4efd_006",
+      "status": "failed",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "IndexError: index 0 is out of bounds for axis 0 with size 0"
+    },
+    {
+      "id": "00008976_cf68f6b5e1094373abc29449_001",
+      "status": "timeout",
+      "stage": "csg.tree_selection",
+      "location": "csg/csg_core/boolean.py:207:_selection_score",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008985_3ae80a8605b14d7d8382f01a_000",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:931:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00008998_a4cb04c2dba34b93a567057c_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009023_07adfeff8e15435da2f25aef_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009024_07adfeff8e15435da2f25aef_001",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009054_db052b5bf35a4468a55d80ee_000",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:931:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009113_eb2eece282204cf7bfef296f_016",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009117_eb2eece282204cf7bfef296f_020",
+      "status": "timeout",
+      "stage": "csg.patch_graph",
+      "location": "csg/graph_construct.py:323:_mesh_edge_faces",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009128_cd921dc18bf1401cb94b98ea_000",
+      "status": "timeout",
+      "stage": "csg.tree_selection",
+      "location": "csg/csg_core/candidates.py:568:_point_in_polygon",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009187_3b04d21485c54f6c944a8835_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009277_4f81e6a923aa4f63a6fc5639_012",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009296_f8dbe7d6802d4f918bc23332_000",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009303_f8dbe7d6802d4f918bc23332_007",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009339_83fcc9cbf86a47e1b4207490_000",
+      "status": "failed",
+      "stage": "segmentation.patch_partition",
+      "location": "patch_graph/patch_mesh.py:152:__init__",
+      "error": "ValueError: some mesh faces have no patch"
+    },
+    {
+      "id": "00009347_609e188d04c54c8e8d86e355_004",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:809:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009508_48f21d6478e64f7d8eea685f_019",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009556_1571c6ef7ea44ad09511a0bc_008",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009610_8d32e289231d4ed2abfc84c9_003",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:933:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009614_72451709da1e4d4f9fb036c5_001",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009673_e0fa6eb40ac946f69e8bbee5_011",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:730:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009682_e0fa6eb40ac946f69e8bbee5_020",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009689_5c2a6dddb4834c01881312e0_000",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009692_5c2a6dddb4834c01881312e0_003",
+      "status": "timeout",
+      "stage": "segmentation.auto_cut",
+      "location": "cutting/cut.py:1915:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009694_5c2a6dddb4834c01881312e0_005",
+      "status": "timeout",
+      "stage": "segmentation.joint_cut",
+      "location": "cutting/cut.py:1905:aggrete_all_borders",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009742_bdb26e9a610c417cbccd6c20_019",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:933:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009743_bdb26e9a610c417cbccd6c20_020",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:933:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009775_9b346438bff54f71ae35db1e_000",
+      "status": "timeout",
+      "stage": "csg.tree_selection",
+      "location": "csg/csg_core/candidates.py:568:_point_in_polygon",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009791_fedca2ae40b44dce9b504277_006",
+      "status": "timeout",
+      "stage": "segmentation.terminal_vsa",
+      "location": "patch_graph/patch_mesh.py:931:refine_unfitted_patches",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009833_bba73493c25a414eae596fe1_015",
+      "status": "timeout",
+      "stage": "segmentation.patch_fit_merge",
+      "location": "patch_graph/patch_mesh.py:719:combine_patches_by_fitting",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009870_086229ea796640d29acd68ff_005",
+      "status": "timeout",
+      "stage": "csg.primitive_candidates",
+      "location": "csg/csg_core/candidates.py:1322:fit_torus",
+      "error": "TimeoutError: per-case time budget exceeded"
+    },
+    {
+      "id": "00009879_086229ea796640d29acd68ff_014",
+      "status": "timeout",
+      "stage": "csg.primitive_candidates",
+      "location": "csg/csg_core/candidates.py:1257:fit_cone",
+      "error": "TimeoutError: per-case time budget exceeded"
+    }
+  ],
+  "valid_iou_count": 763,
+  "below_iou_counts": {
+    "0.05": 20,
+    "0.1": 41,
+    "0.25": 88,
+    "0.5": 176
+  },
+  "score_error_ids": [
+    "00002855_86a580f378754e7ea677bb55_000"
+  ],
+  "low_iou_cases": [
+    {
+      "id": "00008263_616df7875bdd4522ae5f5d9a_005",
+      "iou": 0.004095563139931741,
+      "missing_ratio": 0.9948630136986302,
+      "extra_ratio": 0.2542808219178082,
+      "primitives": 6
+    },
+    {
+      "id": "00009690_5c2a6dddb4834c01881312e0_001",
+      "iou": 0.004293381037567084,
+      "missing_ratio": 0.0,
+      "extra_ratio": 231.91666666666666,
+      "primitives": 8
+    },
+    {
+      "id": "00003150_c512dd93c86845e7ac875d12_000",
+      "iou": 0.007011393514460999,
+      "missing_ratio": 0.9903930830197742,
+      "extra_ratio": 0.3701865343046994,
+      "primitives": 25
+    },
+    {
+      "id": "00006037_cfab66be97f648649340e006_021",
+      "iou": 0.01169004676018704,
+      "missing_ratio": 0.27335640138408307,
+      "extra_ratio": 61.15916955017301,
+      "primitives": 17
+    },
+    {
+      "id": "00009472_0503eb9dd8ae4370bc159a52_000",
+      "iou": 0.015028348930937905,
+      "missing_ratio": 0.9534588533953882,
+      "extra_ratio": 2.0968902052041463,
+      "primitives": 6
+    },
+    {
+      "id": "00007836_029ece8fdd484162922b42d0_000",
+      "iou": 0.01619160060718502,
+      "missing_ratio": 0.0,
+      "extra_ratio": 60.760416666666664,
+      "primitives": 15
+    },
+    {
+      "id": "00004909_4d0817c82a684de48cbe9816_000",
+      "iou": 0.01706894252567009,
+      "missing_ratio": 0.98293105747433,
+      "extra_ratio": 0.0,
+      "primitives": 1
+    },
+    {
+      "id": "00005358_8b751460405b49f789a2e056_001",
+      "iou": 0.019704433497536946,
+      "missing_ratio": 0.6,
+      "extra_ratio": 19.3,
+      "primitives": 1
+    },
+    {
+      "id": "00003990_30214440d29b401c8b860c42_025",
+      "iou": 0.022518382352941176,
+      "missing_ratio": 0.9774505292222734,
+      "extra_ratio": 0.0013805798435342844,
+      "primitives": 6
+    },
+    {
+      "id": "00007852_283f76a28bb84583bf6dbcc4_000",
+      "iou": 0.022700119474313024,
+      "missing_ratio": 0.9155555555555556,
+      "extra_ratio": 2.72,
+      "primitives": 4
+    },
+    {
+      "id": "00008914_c3ee2bcb0981492092ef32fc_019",
+      "iou": 0.02574661330049261,
+      "missing_ratio": 0.534446764091858,
+      "extra_ratio": 17.082115518441196,
+      "primitives": 1
+    },
+    {
+      "id": "00002514_4cda48e8579349d6a4becfbf_004",
+      "iou": 0.026834997064004697,
+      "missing_ratio": 0.017204301075268817,
+      "extra_ratio": 35.623655913978496,
+      "primitives": 5
+    },
+    {
+      "id": "00008639_bf507ee6fc9547e8ac320fe5_000",
+      "iou": 0.029411764705882353,
+      "missing_ratio": 0.8709677419354839,
+      "extra_ratio": 3.3870967741935485,
+      "primitives": 8
+    },
+    {
+      "id": "00001723_b84068373fb64badb04d8f35_000",
+      "iou": 0.030513554011715027,
+      "missing_ratio": 0.9403779611392068,
+      "extra_ratio": 0.953952621772691,
+      "primitives": 5
+    },
+    {
+      "id": "00000004_1ffb81a71e5b402e966b9341_003",
+      "iou": 0.03574806128239077,
+      "missing_ratio": 0.7025963808025177,
+      "extra_ratio": 7.319433516915814,
+      "primitives": 16
+    },
+    {
+      "id": "00008551_0b640e3ce4114ae4a671b9e3_001",
+      "iou": 0.038245038438032744,
+      "missing_ratio": 0.005437055625261397,
+      "extra_ratio": 25.005018820577163,
+      "primitives": 21
+    },
+    {
+      "id": "00003403_a77cf5d003fc4ab09e843c54_005",
+      "iou": 0.04302342714012082,
+      "missing_ratio": 0.4112903225806452,
+      "extra_ratio": 12.683467741935484,
+      "primitives": 26
+    },
+    {
+      "id": "00008305_424b9c270c244a5f9a19b106_000",
+      "iou": 0.04399457749661093,
+      "missing_ratio": 0.3333333333333333,
+      "extra_ratio": 14.15338263489455,
+      "primitives": 26
+    },
+    {
+      "id": "00000172_b21aa794b6b64d87a57c245e_002",
+      "iou": 0.045346062052505964,
+      "missing_ratio": 0.0,
+      "extra_ratio": 21.05263157894737,
+      "primitives": 22
+    },
+    {
+      "id": "00001134_ccbe24039255442e99b77030_001",
+      "iou": 0.04904789382573572,
+      "missing_ratio": 0.07047387606318348,
+      "extra_ratio": 17.951397326852977,
+      "primitives": 16
+    },
+    {
+      "id": "00001703_46556a3837274c098a5fc60a_000",
+      "iou": 0.05300932591985468,
+      "missing_ratio": 0.33913283623308477,
+      "extra_ratio": 11.466998066832367,
+      "primitives": 11
+    },
+    {
+      "id": "00000868_029c2575dd474650ba1b8d21_008",
+      "iou": 0.05434274651178316,
+      "missing_ratio": 0.6543524416135881,
+      "extra_ratio": 5.360509554140127,
+      "primitives": 12
+    },
+    {
+      "id": "00000070_767e4372b5f94a88a7a17d90_011",
+      "iou": 0.05466970387243736,
+      "missing_ratio": 0.6470588235294118,
+      "extra_ratio": 5.455882352941177,
+      "primitives": 5
+    },
+    {
+      "id": "00002571_44034419756c4e408087e6e1_000",
+      "iou": 0.05625810635538262,
+      "missing_ratio": 0.07957559681697612,
+      "extra_ratio": 15.360742705570292,
+      "primitives": 10
+    },
+    {
+      "id": "00001909_84deecba8b6449b5988f2e56_005",
+      "iou": 0.05796663899162201,
+      "missing_ratio": 0.7818181818181819,
+      "extra_ratio": 2.7639204545454548,
+      "primitives": 21
+    },
+    {
+      "id": "00005670_5e0ef96e565645c98f1cc988_000",
+      "iou": 0.06799272687200397,
+      "missing_ratio": 0.04930662557781202,
+      "extra_ratio": 12.982280431432974,
+      "primitives": 3
+    },
+    {
+      "id": "00007302_91facfc67b1741e9acc039b4_000",
+      "iou": 0.0691464732211761,
+      "missing_ratio": 0.2808988764044944,
+      "extra_ratio": 9.39967897271268,
+      "primitives": 1
+    },
+    {
+      "id": "00007323_54ee9dff2f014cccbd1d4aaf_009",
+      "iou": 0.0691464732211761,
+      "missing_ratio": 0.2808988764044944,
+      "extra_ratio": 9.39967897271268,
+      "primitives": 1
+    },
+    {
+      "id": "00007301_c2477df5c6e94bea98c3fdf5_000",
+      "iou": 0.06984889028805288,
+      "missing_ratio": 0.112056028014007,
+      "extra_ratio": 11.712356178089044,
+      "primitives": 1
+    },
+    {
+      "id": "00008416_9df53fb0efae4659a9bb171b_000",
+      "iou": 0.07015861053064301,
+      "missing_ratio": 0.5369658602758309,
+      "extra_ratio": 5.59981912728917,
+      "primitives": 18
+    },
+    {
+      "id": "00000889_e2d3a4dc5f7c438bb240e9d1_000",
+      "iou": 0.0706627374757038,
+      "missing_ratio": 0.012269938650306749,
+      "extra_ratio": 12.97808939526731,
+      "primitives": 22
+    },
+    {
+      "id": "00006016_cfab66be97f648649340e006_000",
+      "iou": 0.07112670440953672,
+      "missing_ratio": 0.07851239669421488,
+      "extra_ratio": 11.955578512396695,
+      "primitives": 13
+    },
+    {
+      "id": "00005198_e85b98fbe73143b9b7ce7b73_022",
+      "iou": 0.08392226148409894,
+      "missing_ratio": 0.18017782426778242,
+      "extra_ratio": 8.768828451882845,
+      "primitives": 14
+    },
+    {
+      "id": "00009300_f8dbe7d6802d4f918bc23332_004",
+      "iou": 0.08554552243872632,
+      "missing_ratio": 0.904797884397431,
+      "extra_ratio": 0.1128825085001889,
+      "primitives": 9
+    },
+    {
+      "id": "00005854_1595ce1af2fd4cefb2ce2eb2_000",
+      "iou": 0.08690641955154367,
+      "missing_ratio": 0.9062952992337958,
+      "extra_ratio": 0.07822530544626216,
+      "primitives": 8
+    },
+    {
+      "id": "00006148_d8389ed7d75648cea995d33d_009",
+      "iou": 0.08838901199983276,
+      "missing_ratio": 0.5949415596857636,
+      "extra_ratio": 3.5826786740754932,
+      "primitives": 16
+    },
+    {
+      "id": "00005199_e85b98fbe73143b9b7ce7b73_023",
+      "iou": 0.09080657287079798,
+      "missing_ratio": 0.26796536796536796,
+      "extra_ratio": 7.061471861471862,
+      "primitives": 9
+    },
+    {
+      "id": "00006432_43471a5379674083a925c281_001",
+      "iou": 0.09160749621697124,
+      "missing_ratio": 0.0019023462270133164,
+      "extra_ratio": 9.895370957514267,
+      "primitives": 14
+    },
+    {
+      "id": "00000262_845fb06d7f2f4802a806a600_007",
+      "iou": 0.09632,
+      "missing_ratio": 0.15921787709497207,
+      "extra_ratio": 7.729050279329609,
+      "primitives": 2
+    },
+    {
+      "id": "00009819_bba73493c25a414eae596fe1_001",
+      "iou": 0.09699550508634966,
+      "missing_ratio": 0.0,
+      "extra_ratio": 9.309756097560976,
+      "primitives": 13
+    },
+    {
+      "id": "00000636_5ae45a997c76423aba2fcc11_001",
+      "iou": 0.09747693026515594,
+      "missing_ratio": 0.7771100427350427,
+      "extra_ratio": 1.2865918803418803,
+      "primitives": 20
+    }
+  ],
+  "spatial_audit_top_six": [
+    {
+      "id": "00008263_616df7875bdd4522ae5f5d9a_005",
+      "iou": 0.004095563139931741,
+      "missing_ratio": 0.9948630136986302,
+      "extra_ratio": 0.2542808219178082,
+      "primitives": 6,
+      "reference_cells": 1168,
+      "missing_box_relative_to_reference": [
+        [
+          0.0156,
+          0.0156,
+          0.0156
+        ],
+        [
+          0.9844,
+          0.9844,
+          0.9531
+        ]
+      ],
+      "extra_box_relative_to_reference": [
+        [
+          0.3594,
+          0.3906,
+          0.7031
+        ],
+        [
+          0.7031,
+          0.6094,
+          0.9844
+        ]
+      ],
+      "reference_coverage_before_difference": 0.005136986301369863,
+      "false_positive_leading_positive_branch": {
+        "op": "CYLINDER",
+        "patch_ids": [
+          19
+        ],
+        "share_of_extra_cells": 0.9158249158249159
+      }
+    },
+    {
+      "id": "00009690_5c2a6dddb4834c01881312e0_001",
+      "iou": 0.004293381037567084,
+      "missing_ratio": 0.0,
+      "extra_ratio": 231.91666666666666,
+      "primitives": 8,
+      "reference_cells": 72,
+      "missing_box_relative_to_reference": null,
+      "extra_box_relative_to_reference": [
+        [
+          0.0156,
+          0.0156,
+          0.0156
+        ],
+        [
+          0.9844,
+          0.9844,
+          0.5469
+        ]
+      ],
+      "reference_coverage_before_difference": 1.0,
+      "false_positive_leading_positive_branch": {
+        "op": "EXTRUSION",
+        "patch_ids": [
+          1,
+          2,
+          6,
+          10,
+          14,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          24,
+          27,
+          29,
+          30,
+          31,
+          33,
+          34,
+          36,
+          37,
+          39,
+          43,
+          47
+        ],
+        "share_of_extra_cells": 1.0
+      }
+    },
+    {
+      "id": "00003150_c512dd93c86845e7ac875d12_000",
+      "iou": 0.007011393514460999,
+      "missing_ratio": 0.9903930830197742,
+      "extra_ratio": 0.3701865343046994,
+      "primitives": 25,
+      "reference_cells": 12491,
+      "missing_box_relative_to_reference": [
+        [
+          0.0156,
+          0.0156,
+          0.0156
+        ],
+        [
+          0.9844,
+          0.9844,
+          0.9844
+        ]
+      ],
+      "extra_box_relative_to_reference": [
+        [
+          0.0156,
+          0.3594,
+          -0.2344
+        ],
+        [
+          0.3281,
+          0.9844,
+          1.2344
+        ]
+      ],
+      "reference_coverage_before_difference": 0.009606916980225762,
+      "false_positive_leading_positive_branch": {
+        "op": "CYLINDER",
+        "patch_ids": [
+          1
+        ],
+        "share_of_extra_cells": 0.766219723183391
+      }
+    },
+    {
+      "id": "00006037_cfab66be97f648649340e006_021",
+      "iou": 0.01169004676018704,
+      "missing_ratio": 0.27335640138408307,
+      "extra_ratio": 61.15916955017301,
+      "primitives": 17,
+      "reference_cells": 289,
+      "missing_box_relative_to_reference": [
+        [
+          0.0156,
+          0.0156,
+          0.0469
+        ],
+        [
+          0.9219,
+          0.9531,
+          0.9844
+        ]
+      ],
+      "extra_box_relative_to_reference": [
+        [
+          -0.2344,
+          -0.1719,
+          -0.2344
+        ],
+        [
+          1.2344,
+          1.2344,
+          1.2344
+        ]
+      ],
+      "reference_coverage_before_difference": 0.8512110726643599,
+      "false_positive_leading_positive_branch": {
+        "op": "CYLINDER",
+        "patch_ids": [
+          6,
+          16,
+          17,
+          27,
+          48
+        ],
+        "share_of_extra_cells": 0.8775106082036775
+      }
+    },
+    {
+      "id": "00009472_0503eb9dd8ae4370bc159a52_000",
+      "iou": 0.015028348930937905,
+      "missing_ratio": 0.9534588533953882,
+      "extra_ratio": 2.0968902052041463,
+      "primitives": 6,
+      "reference_cells": 9454,
+      "missing_box_relative_to_reference": [
+        [
+          0.0156,
+          0.0781,
+          0.0156
+        ],
+        [
+          0.9844,
+          0.9844,
+          0.9844
+        ]
+      ],
+      "extra_box_relative_to_reference": [
+        [
+          0.0156,
+          0.0156,
+          0.0156
+        ],
+        [
+          0.9844,
+          0.9531,
+          1.0156
+        ]
+      ],
+      "reference_coverage_before_difference": 0.9980960440025386,
+      "false_positive_leading_positive_branch": {
+        "op": "EXTRUSION",
+        "patch_ids": [
+          0,
+          2,
+          7,
+          8
+        ],
+        "share_of_extra_cells": 0.9993946731234867
+      }
+    },
+    {
+      "id": "00007836_029ece8fdd484162922b42d0_000",
+      "iou": 0.01619160060718502,
+      "missing_ratio": 0.0,
+      "extra_ratio": 60.760416666666664,
+      "primitives": 15,
+      "reference_cells": 768,
+      "missing_box_relative_to_reference": null,
+      "extra_box_relative_to_reference": [
+        [
+          -0.0156,
+          -0.0156,
+          -0.2344
+        ],
+        [
+          1.0156,
+          1.0156,
+          1.2344
+        ]
+      ],
+      "reference_coverage_before_difference": 1.0,
+      "false_positive_leading_positive_branch": {
+        "op": "CYLINDER",
+        "patch_ids": [
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "share_of_extra_cells": 0.815446596948397
+      }
+    }
+  ],
+  "spatial_coordinates": "Boxes bound discrepant voxel centers in each reference bounding-box axis, from [0,0,0] to [1,1,1] over the reference. Outer positives traverse unions and the first child of differences.",
+  "historical_timeout_locations": "Deepest visible stage in the stored traceback; alarm location may differ from the cumulative bottleneck.",
+  "verified_root_causes": {
+    "curved_merge_trials": "cProfile of ABC 00006925 and 00009113 showed 22.1 s and 23.4 s in cone/torus solves within 35 s wall time respectively, including startup and other stages.",
+    "closed_plane_cut": "Full traceback of ABC 00001052 stopped at the opposite-vertex lookup. Boundary edge adjacency with face -1 incorrectly accessed the last triangle.",
+    "source_face_partition": {
+      "00007509": {
+        "input_faces": 12022,
+        "openmesh_faces": 12007
+      },
+      "00009339": {
+        "input_faces": 15892,
+        "openmesh_faces": 15880
+      }
+    }
+  },
+  "empty_tree_replay": {
+    "00003194": "No primitives generated from 5 segmented patches.",
+    "00001255": "No primitives generated from 7 segmented patches.",
+    "00000383": "One ADD selected, but tree assembly returned EMPTY.",
+    "00008055": "Two ADD and two SUBTRACT selected, but tree assembly returned EMPTY."
+  },
+  "replay_grid": "Fixed-box protocol, seed 13 for ray classification. Historical IoU may be compared with before_iou_same_grid if occupied reference counts differ.",
+  "optimization": {
+    "merge_search": "64 residual evaluations per start for cone/torus hypotheses supported by neither existing patch type. Fitter parameter, distance and normal checks and merge group/seam acceptance still apply.",
+    "source_topology": "Feature regions, patch borders and closed cuts use source triangle incidence, preserving face IDs and ignoring missing neighbors on open edges.",
+    "test_scope": "Purposefully selected failure and control cases. Use only for diagnosis and recovery verification.",
+    "csg_search": "Bounded local caches reuse cutter samples and support masks for the same primitive pair across beam states."
+  },
+  "targeted_replay": [
+    {
+      "id": "00001052_2fd6155fa34f418083d0bd0f_001",
+      "category": "historical_auto_cut_exception",
+      "before_status": "failed",
+      "before_seconds": 19.764519822783768,
+      "before_iou": null,
+      "after_status": "ok",
+      "after_seconds": 74.2814355159644,
+      "historical_reference_cells": 1024,
+      "after_iou": 1.0,
+      "after_missing_ratio": 0.0,
+      "after_extra_ratio": 0.0,
+      "reference_cells": 1024,
+      "parts": 10,
+      "patches": 42,
+      "primitives": 21,
+      "segmentation_seconds": 65.86069942289032,
+      "csg_seconds": 8.382904243189842
+    },
+    {
+      "id": "00004127_d06a5c3a89af43dcb8f12e0d_014",
+      "category": "historical_auto_cut_exception",
+      "before_status": "failed",
+      "before_seconds": 29.714384023100138,
+      "before_iou": null,
+      "after_status": "ok",
+      "after_seconds": 45.119669191073626,
+      "historical_reference_cells": 9397,
+      "after_iou": 0.9990422475258061,
+      "after_missing_ratio": 0.0009577524741938917,
+      "after_extra_ratio": 0.0,
+      "reference_cells": 9397,
+      "parts": 5,
+      "patches": 98,
+      "primitives": 16,
+      "segmentation_seconds": 25.118128611007705,
+      "csg_seconds": 19.97346461704001
+    },
+    {
+      "id": "00006628_44c8fda2d5dc48fa894ab054_001",
+      "category": "historical_auto_cut_exception",
+      "before_status": "failed",
+      "before_seconds": 17.967218023957685,
+      "before_iou": null,
+      "after_status": "ok",
+      "after_seconds": 36.47973086498678,
+      "historical_reference_cells": 6476,
+      "after_iou": 0.9764776839565742,
+      "after_missing_ratio": 0.0,
+      "after_extra_ratio": 0.024088943792464484,
+      "reference_cells": 6476,
+      "parts": 3,
+      "patches": 88,
+      "primitives": 25,
+      "segmentation_seconds": 23.196193245938048,
+      "csg_seconds": 13.217138530919328
+    },
+    {
+      "id": "00007040_7f4fb763ddf246fbbe5c57aa_000",
+      "category": "historical_auto_cut_exception",
+      "before_status": "failed",
+      "before_seconds": 27.688401143997908,
+      "before_iou": null,
+      "after_status": "ok",
+      "after_seconds": 72.97835277789272,
+      "historical_reference_cells": 9697,
+      "after_iou": 0.22843883248133054,
+      "after_missing_ratio": 0.0,
+      "after_extra_ratio": 3.377539445189234,
+      "reference_cells": 9697,
+      "parts": 7,
+      "patches": 56,
+      "primitives": 8,
+      "segmentation_seconds": 63.93074621492997,
+      "csg_seconds": 9.016828363062814
+    },
+    {
+      "id": "00008866_6d7ddc2443ed4cff85df4efd_003",
+      "category": "historical_auto_cut_exception",
+      "before_status": "failed",
+      "before_seconds": 75.4029566720128,
+      "before_iou": null,
+      "after_status": "timeout",
+      "after_seconds": 120.00571725284681,
+      "after_error": "TimeoutError: per-case time budget exceeded",
+      "after_location": "csg/csg_core/candidates.py:560:_point_in_polygon",
+      "after_call_path": [
+        "reconstruct_ours",
+        "reconstruct_csg_tree",
+        "_can_append_candidate",
+        "primitive_contains",
+        "_point_in_polygon"
+      ]
+    },
+    {
+      "id": "00008869_6d7ddc2443ed4cff85df4efd_006",
+      "category": "historical_auto_cut_exception",
+      "before_status": "failed",
+      "before_seconds": 70.23561002197675,
+      "before_iou": null,
+      "after_status": "ok",
+      "after_seconds": 113.74650812102482,
+      "historical_reference_cells": 12525,
+      "after_iou": 0.29606215616253256,
+      "after_missing_ratio": 0.02035928143712575,
+      "after_extra_ratio": 2.3089021956087823,
+      "reference_cells": 12525,
+      "parts": 8,
+      "patches": 73,
+      "primitives": 33,
+      "segmentation_seconds": 93.67964524100535,
+      "csg_seconds": 19.995376934064552
+    },
+    {
+      "id": "00000383_239bbf0e92974a32bd214366_004",
+      "category": "historical_empty_tree",
+      "before_status": "failed",
+      "before_seconds": 6.390668628970161,
+      "before_iou": null,
+      "after_status": "failed",
+      "after_seconds": 5.894818817032501,
+      "after_error": "ValueError: empty CSG",
+      "after_location": "experiments/abc0000_reconstruction/benchmark.py:134:reconstruct_ours",
+      "after_call_path": [
+        "reconstruct_ours"
+      ]
+    },
+    {
+      "id": "00001255_3df9015915ff4fa7b57f0a71_000",
+      "category": "historical_empty_tree",
+      "before_status": "failed",
+      "before_seconds": 21.681686108000576,
+      "before_iou": null,
+      "after_status": "failed",
+      "after_seconds": 27.10396014014259,
+      "after_error": "ValueError: empty CSG",
+      "after_location": "experiments/abc0000_reconstruction/benchmark.py:134:reconstruct_ours",
+      "after_call_path": [
+        "reconstruct_ours"
+      ]
+    },
+    {
+      "id": "00003194_2b97354c71234352a346768e_001",
+      "category": "historical_empty_tree",
+      "before_status": "failed",
+      "before_seconds": 2.174302989151329,
+      "before_iou": null,
+      "after_status": "failed",
+      "after_seconds": 1.6330674970522523,
+      "after_error": "ValueError: empty CSG",
+      "after_location": "experiments/abc0000_reconstruction/benchmark.py:134:reconstruct_ours",
+      "after_call_path": [
+        "reconstruct_ours"
+      ]
+    },
+    {
+      "id": "00008055_1141a15ceefd46a3be93ce6f_002",
+      "category": "historical_empty_tree",
+      "before_status": "failed",
+      "before_seconds": 7.2832239479757845,
+      "before_iou": null,
+      "after_status": "failed",
+      "after_seconds": 6.558406756957993,
+      "after_error": "ValueError: empty CSG",
+      "after_location": "experiments/abc0000_reconstruction/benchmark.py:134:reconstruct_ours",
+      "after_call_path": [
+        "reconstruct_ours"
+      ]
+    },
+    {
+      "id": "00006910_5434c72be4b04a159d9063e9_037",
+      "category": "historical_high_iou",
+      "before_status": "ok",
+      "before_seconds": 6.339402680983767,
+      "before_iou": 0.9408482142857143,
+      "after_status": "ok",
+      "after_seconds": 3.8141383309848607,
+      "before_iou_same_grid": 0.9408482142857143,
+      "historical_reference_cells": 24447,
+      "after_iou": 0.9408482142857143,
+      "after_missing_ratio": 0.0,
+      "after_extra_ratio": 0.06287069988137604,
+      "reference_cells": 24447,
+      "parts": 1,
+      "patches": 3,
+      "primitives": 1,
+      "segmentation_seconds": 3.0688886621501297,
+      "csg_seconds": 0.7314078670460731
+    },
+    {
+      "id": "00007350_e336112202bd41878f93b845_003",
+      "category": "historical_high_iou",
+      "before_status": "ok",
+      "before_seconds": 6.21380847110413,
+      "before_iou": 1.0,
+      "after_status": "ok",
+      "after_seconds": 1.0654240308795124,
+      "before_iou_same_grid": 1.0,
+      "historical_reference_cells": 32768,
+      "after_iou": 1.0,
+      "after_missing_ratio": 0.0,
+      "after_extra_ratio": 0.0,
+      "reference_cells": 32768,
+      "parts": 1,
+      "patches": 8,
+      "primitives": 1,
+      "segmentation_seconds": 0.8643312042113394,
+      "csg_seconds": 0.18913062592037022
+    },
+    {
+      "id": "00007509_095d25daa73a45aa9723a1f2_001",
+      "category": "historical_incomplete_face_partition",
+      "before_status": "failed",
+      "before_seconds": 1.3860639438498765,
+      "before_iou": null,
+      "after_status": "ok",
+      "after_seconds": 86.41714206407778,
+      "historical_reference_cells": 4637,
+      "after_iou": 0.9727643148187862,
+      "after_missing_ratio": 0.021781324131981885,
+      "after_extra_ratio": 0.005607073538926029,
+      "reference_cells": 4637,
+      "parts": 7,
+      "patches": 38,
+      "primitives": 19,
+      "segmentation_seconds": 72.15665454301052,
+      "csg_seconds": 14.198731766082346
+    },
+    {
+      "id": "00009339_83fcc9cbf86a47e1b4207490_000",
+      "category": "historical_incomplete_face_partition",
+      "before_status": "failed",
+      "before_seconds": 1.3415890098549426,
+      "before_iou": null,
+      "after_status": "ok",
+      "after_seconds": 12.666066890116781,
+      "historical_reference_cells": 17853,
+      "after_iou": 0.9881308929561842,
+      "after_missing_ratio": 0.0017369866083935676,
+      "after_extra_ratio": 0.01025382417212977,
+      "reference_cells": 17847,
+      "parts": 7,
+      "patches": 38,
+      "primitives": 7,
+      "segmentation_seconds": 9.523088539019227,
+      "csg_seconds": 3.0634850380010903
+    },
+    {
+      "id": "00005376_264a4d4786e34d9898f87b2d_017",
+      "category": "historical_low_iou",
+      "before_status": "ok",
+      "before_seconds": 17.827003306010738,
+      "before_iou": 0.36679505039744326,
+      "after_status": "ok",
+      "after_seconds": 16.08200563909486,
+      "before_iou_same_grid": 0.36679505039744326,
+      "historical_reference_cells": 4485,
+      "after_iou": 0.36679505039744326,
+      "after_missing_ratio": 0.002006688963210702,
+      "after_extra_ratio": 1.7208472686733556,
+      "reference_cells": 4485,
+      "parts": 1,
+      "patches": 24,
+      "primitives": 8,
+      "segmentation_seconds": 10.487710322020575,
+      "csg_seconds": 5.512043758993968
+    },
+    {
+      "id": "00008263_616df7875bdd4522ae5f5d9a_005",
+      "category": "historical_low_iou",
+      "before_status": "ok",
+      "before_seconds": 24.48037958983332,
+      "before_iou": 0.004095563139931741,
+      "after_status": "ok",
+      "after_seconds": 21.801926029846072,
+      "before_iou_same_grid": 0.004095563139931741,
+      "historical_reference_cells": 1168,
+      "after_iou": 0.004095563139931741,
+      "after_missing_ratio": 0.9948630136986302,
+      "after_extra_ratio": 0.2542808219178082,
+      "reference_cells": 1168,
+      "parts": 1,
+      "patches": 21,
+      "primitives": 6,
+      "segmentation_seconds": 19.701079142978415,
+      "csg_seconds": 2.015456761000678
+    },
+    {
+      "id": "00009690_5c2a6dddb4834c01881312e0_001",
+      "category": "historical_low_iou",
+      "before_status": "ok",
+      "before_seconds": 76.34664830099791,
+      "before_iou": 0.004293381037567084,
+      "after_status": "ok",
+      "after_seconds": 79.95451114093885,
+      "before_iou_same_grid": 0.004293381037567084,
+      "historical_reference_cells": 72,
+      "after_iou": 0.004293381037567084,
+      "after_missing_ratio": 0.0,
+      "after_extra_ratio": 231.91666666666666,
+      "reference_cells": 72,
+      "parts": 9,
+      "patches": 50,
+      "primitives": 8,
+      "segmentation_seconds": 74.61669986997731,
+      "csg_seconds": 5.310454898979515
+    },
+    {
+      "id": "00006925_5434c72be4b04a159d9063e9_052",
+      "category": "historical_timeout",
+      "before_status": "timeout",
+      "before_seconds": 120.00754012702964,
+      "before_iou": null,
+      "after_status": "timeout",
+      "after_seconds": 120.0052268311847,
+      "after_error": "TimeoutError: per-case time budget exceeded",
+      "after_location": "primitive_fitting/geometry_primitive.py:251:fit",
+      "after_call_path": [
+        "reconstruct_ours",
+        "mesh_segment",
+        "_prepare_part",
+        "combine_patches_by_fitting",
+        "fit",
+        "_fit_types",
+        "fit_sphere"
+      ]
+    },
+    {
+      "id": "00008985_3ae80a8605b14d7d8382f01a_000",
+      "category": "historical_timeout",
+      "before_status": "timeout",
+      "before_seconds": 120.01668008207344,
+      "before_iou": null,
+      "after_status": "timeout",
+      "after_seconds": 120.0372727138456,
+      "after_error": "TimeoutError: per-case time budget exceeded",
+      "after_location": "primitive_fitting/geometry_primitive.py:578:fit",
+      "after_call_path": [
+        "reconstruct_ours",
+        "mesh_segment",
+        "finish_part",
+        "refine_unfitted_patches",
+        "combine_patches_by_fitting",
+        "fit",
+        "_fit_types",
+        "fit_torus"
+      ]
+    },
+    {
+      "id": "00009113_eb2eece282204cf7bfef296f_016",
+      "category": "historical_timeout",
+      "before_status": "timeout",
+      "before_seconds": 120.00739275990054,
+      "before_iou": null,
+      "after_status": "ok",
+      "after_seconds": 93.8344104969874,
+      "historical_reference_cells": 26016,
+      "after_iou": 0.6574585635359116,
+      "after_missing_ratio": 0.3413284132841328,
+      "after_extra_ratio": 0.0018450184501845018,
+      "reference_cells": 26016,
+      "parts": 3,
+      "patches": 24,
+      "primitives": 7,
+      "segmentation_seconds": 84.97361624613404,
+      "csg_seconds": 8.804573563858867
+    }
+  ],
+  "targeted_replay_count": 20,
+  "targeted_replay_selected_count": 20,
+  "relevant_tests_passed": 256,
+  "merge_ab": {
+    "id": "00006925_5434c72be4b04a159d9063e9_052",
+    "scope": "First patch merge after identical feature segmentation, initial fits, and border construction. Each trial had a 120 s allowance. Source-incidence implementation used in both trials.",
+    "original_budget": {
+      "seconds": 120.00026324787177,
+      "finished": false,
+      "final_patches": 141
+    },
+    "bounded_budget": {
+      "seconds": 40.911425528116524,
+      "finished": true,
+      "final_patches": 115,
+      "attempts": 1086,
+      "merges": 343,
+      "stale": 1955,
+      "reused_fits": 219,
+      "rejected_seams": 546
+    }
+  },
+  "targeted_replay_scope": "Source-incidence fixes and bounded merge trials, before the separate beam-search cache experiment.",
+  "csg_cache_replay": [
+    {
+      "id": "00008866_6d7ddc2443ed4cff85df4efd_003",
+      "before_status": "timeout",
+      "before_seconds": 120.00571725284681,
+      "after_status": "ok",
+      "after_seconds": 114.03863717895001,
+      "after_iou": 0.24679136404337876,
+      "after_missing_ratio": 0.25077399380804954,
+      "after_extra_ratio": 2.0358680057388807,
+      "parts": 8,
+      "patches": 76,
+      "primitives": 34,
+      "segmentation_seconds": 95.64318483904935,
+      "csg_seconds": 18.324133814079687
+    },
+    {
+      "id": "00009690_5c2a6dddb4834c01881312e0_001",
+      "before_status": "ok",
+      "before_seconds": 79.95451114093885,
+      "after_status": "ok",
+      "after_seconds": 80.41164713888429,
+      "after_iou": 0.004293381037567084,
+      "after_missing_ratio": 0.0,
+      "after_extra_ratio": 231.91666666666666,
+      "parts": 9,
+      "patches": 50,
+      "primitives": 8,
+      "segmentation_seconds": 75.07492301403545,
+      "csg_seconds": 5.3059691588860005,
+      "ir_identical": true,
+      "before_csg_seconds": 5.310454898979515,
+      "before_iou_same_grid": 0.004293381037567084
+    }
+  ],
+  "relevant_test_counts": {
+    "segmentation_and_geometry": 230,
+    "csg_reconstruction": 26
+  },
+  "combined_targeted_outcomes": {
+    "historical_auto_cut_exception": {
+      "ok": 6
+    },
+    "historical_empty_tree": {
+      "failed": 4
+    },
+    "historical_high_iou": {
+      "ok": 2
+    },
+    "historical_incomplete_face_partition": {
+      "ok": 2
+    },
+    "historical_low_iou": {
+      "ok": 3
+    },
+    "historical_timeout": {
+      "ok": 1,
+      "timeout": 2
+    }
+  }
+}

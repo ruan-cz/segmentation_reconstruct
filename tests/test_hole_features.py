@@ -1,4 +1,6 @@
 """Closed lathed solids with explicit surface truth and independent hole types."""
+from pathlib import Path
+
 import numpy as np
 import networkx as nx
 import pytest
@@ -180,6 +182,56 @@ def test_exterior_surface_is_not_a_hole():
     assert line_hole_info(pm,[0,1])['type']=='unknown'
 
 
+def test_polygonal_counterbore_certifies_the_exterior_mouth_and_cone_tip():
+    from cutting.hierarchical import _prepare_part
+    from utils.mesh_utils import read_triangle_mesh
+
+    path = (Path(__file__).resolve().parents[1] / 'example_data' / 'selected' /
+            '00023582_9c917172a61b472fb0e6ae3c_trimesh_002.obj')
+    v, f = read_triangle_mesh(path)
+    controls = dict(visualize=False, verbose=False, visualize_selection=False)
+    _, borders = _prepare_part(v, f, None, None, None, controls, print, 83, .95)
+    pm = borders.patch_mesh
+    feature, = [item for item in annotate_holes(pm) if item['type'] == 'blind'
+                and item['shoulder_patches']]
+    mouth, = feature['mouths']
+    np.testing.assert_allclose(pm.v[mouth['vertices'], 2], v[:, 2].max(), atol=1e-5)
+    assert len(feature['bottom_patches']) == 1
+    assert sum(pm.graph.nodes[p]['type'] == 'Plane' for p in feature['wall_patches']) == 6
+    for p, q, edge in pm.graph.edges(data=True):
+        if edge['border_type'] == 1 and {p, q} <= set(feature['patches']):
+            assert all(line_hole_info(pm, border)['hole_id'] == feature['id']
+                       for border in edge['border_v'])
+
+
+def test_00025728_certifies_and_keeps_the_four_faceted_conical_bottoms():
+    from cutting.hierarchical import _prepare_part
+    from utils.mesh_utils import read_triangle_mesh
+
+    path = (Path(__file__).resolve().parents[1] / 'example_data' / 'selected' /
+            '00025728_6fe81cf35e2740b3bbde9aa6_trimesh_038.obj')
+    v, f = read_triangle_mesh(path)
+    controls = dict(visualize=False, verbose=False, visualize_selection=False)
+    _, borders = _prepare_part(v, f, None, None, None, controls, print, 83, .95)
+    pm = borders.patch_mesh
+    features = annotate_holes(pm)
+    assert len(features) == 4
+    for feature in features:
+        assert feature['type'] == 'blind' and feature['chi'] == 1
+        assert len(feature['mouths']) == 1
+        assert sorted(pm.graph.nodes[p]['type'] for p in feature['bottom_patches']) == [
+            'Cone', 'Cone', 'Plane',
+        ]
+    success, children = borders.cut_by_concave_border()
+    assert success and len(children) < 17
+    owners = np.empty(len(f), dtype=int)
+    for child_id, child in enumerate(children):
+        owners[child['source_faces']] = child_id
+    for feature in features:
+        faces = [fid for p in feature['patches'] for fid in pm.patch2f[p]]
+        assert len(set(owners[faces])) == 1
+
+
 def test_conical_actual_bottom_is_not_a_second_mouth():
     pm=lathe([(3,0),(3,3),(1,3),(1,1.5),(0,1),(0,0)])
     feature=annotate_holes(pm)[0]
@@ -237,6 +289,23 @@ def test_graph_cut_keeps_certified_hole_border_connected(monkeypatch):
     monkeypatch.setattr('cutting.cut.split_objects',lambda objects: objects)
     success,objects=GraphCut(pm).result(viz=False)
     assert not success and len(objects)==1
+
+
+def test_hole_only_concavity_allows_terminal_refinement(monkeypatch):
+    from cutting import hierarchical
+
+    pm = hole('blind', step=True)
+    borders = BorderType(pm, visualize=False, verbose=False, visualize_selection=False)
+    borders.get_all_borders()
+    pm.graph.nodes[0]['type'] = 'Others'
+    refined = []
+    monkeypatch.setattr(borders, 'refine_unfitted_patches', lambda **_: refined.append(True))
+    monkeypatch.setattr(hierarchical, '_prepare_part',
+                        lambda *_: (dict(v=pm.v, f=pm.f, patch=pm.patch2f), borders))
+    result = hierarchical.mesh_segment(pm.v, pm.f, visualize=False, verbose=False,
+                                       input_fn=lambda prompt: pytest.fail(prompt))
+    assert len(result) == 1
+    assert refined == [True]
 
 
 def test_planar_rectangular_through_hole_is_certified_before_line_selection():
