@@ -6,10 +6,11 @@
 
 ### 工作区与结果归档约定
 
-- 第三方项目默认部署在同级 `../csg/<project>/`。SECAD-Net、CAD-Recode、cadrille 与 NeurCADRecon 部署在 `/pub/data/ruancz`，各项目保留独立 Git 仓库。
+- 第三方项目默认部署在同级 `../csg/<project>/`。CADFit、SECAD-Net、CAD-Recode、cadrille 与 NeurCADRecon 的实际目录在 `/pub/data/ruancz`，各项目保留独立 Git 仓库。`../csg/CADFit` 为兼容链接。
 - checkpoint、数据集缓存与逐样本原件保留在独立工作区或数据盘。Notebook 逐件结果通过 `experiments/<method>/test/` 访问。
 - `experiments/deployment_status.md` 记录部署状态、输入适配、环境、数据、结果位置及本轮验证情况；本文件保留实验设计、需求指标和数学定义。
 - 可复现实验的样本 ID、配置索引及汇总表放在 `experiments/`。统计必须记录项目 commit、工作区是否有差异、数据集 split、输入转换、checkpoint、命令／配置、失败数和原始结果相对路径。
+- Ours 逐件产物放在 `our_auto/test/<model_id>/`，单方法汇总放在 `our_auto/`，配对和跨方法对照放在 `compare/`。配额限制时登记数据盘实址。
 - 外部项目已有修改或结果时只登记，不覆盖、清理或据此声称本轮验证通过。
 
 ## 1. 实验分类与评价指标
@@ -94,7 +95,8 @@
 
 | 项目 | 类型 | 部署与输出要求 | 需求指标 | 进度 |
 |---|---|---|---|---:|
-| Ours | 自动分割 → CSG | OBJ 输入，归档 CSG IR、SCAD、OpenSCAD OBJ 和可验证 STEP | C1–C7 | Notebook 32/32 SCAD 与 OBJ，29 件 SCAD 网格水密，30 件 STEP |
+| Ours | 自动分割 → CSG | OBJ 输入，归档分割、CSG IR、SCAD、B-rep 或占据场 OBJ 与可验证 STEP | C1–C7 | 新跑冻结 32 件和当前示例共 33 件，33 个水密 OBJ，32 件 STEP |
+| CADFit | 几何草图／拉伸及 CSG | 原始 OBJ 转 STL，输出程序、OBJ 和 STEP | C1–C7 | Notebook 28/32 完成，26 件 OBJ 水密，4 件超时 |
 | D2CSG | CSG | 先核实现有工作区，再导出可执行 CSG 树与实体 | C1–C7 | 已有／未核实 |
 | CAPRI-Net | CSG | 导出 primitive、布尔关系与实体 | C1–C7 | 0% |
 | CSG-Stump | CSG | 导出可执行程序与实体 | C1–C7 | 0% |
@@ -117,7 +119,7 @@
 
 ### 2.4 Notebook 32 件回归集
 
-共同输入为 `mesh_segmentation.ipynb` 的 32 个模型，已冻结在 [输入清单](point2cyl/test/manifest.json)。导出完成率、网格水密率和几何精度独立记录。Ours 的 `csg.obj` 是 SCAD 渲染产物，`reconstruction.obj` 来自 B-rep 或占据场。汇总评测时先固定使用的网格版本，保留两个定向恢复案例的配置。逐件结果见 [Notebook 基线索引](notebook_baseline_results.json) 与 [部署记录](deployment_status.md)。
+共同输入为 `mesh_segmentation.ipynb` 的 32 个模型，已冻结在 [输入清单](point2cyl/test/manifest.json)。导出完成率、网格水密率和几何精度独立记录。历史 Ours 的 `csg.obj` 是 SCAD 渲染产物，`reconstruction.obj` 来自 B-rep 或占据场；归档含两件定向恢复配置。当前纯自动 Ours 重跑见 2.10，CADFit 见 2.11。各批评分使用对应的逐件网格和清单。[历史基线索引](notebook_baseline_results.json) · [部署记录](deployment_status.md)
 
 NeurCADRecon 的 600 步批跑用于排查。旧结果有 31 件水密，体积 IoU 中位数为 0.940，10 件低于 0.75。采样域修复和 3,600 步定向对照见 [几何复核](deployment_status.md#3-neurcadrecon-几何复核)，内容包含仍未解决的几何缺失。
 
@@ -134,7 +136,7 @@ ABC v00 chunk `0000` 中固定抽取 1,000 个有限、正体积、水密、单�
 
 配对平均 IoU 差值为 0.320，按源文档聚类自举的 95% 置信区间为 [0.294, 0.344]。还有 1 件共用评分失败，未进入 999 件分母。固定域指标仅覆盖评分域内的占据，远离参考包围盒的误加体积需独立排查。论文初稿采用 [固定域汇总](abc0000_reconstruction/fixed.json) 和 [逐件 CSV](abc0000_reconstruction/fixed.csv)。样本与版本见 [输入清单](abc0000_reconstruction/manifest.json) 和 [运行记录](abc0000_reconstruction/run_metadata.json)。
 
-历史批跑中，Ours 超时堆栈最常落在 patch 拟合与合并（93 件）、自动切割（49 件）、终末 VSA（39 件）。另有 41 件有效 IoU 低于 0.1，局部缺失与误加体素包围盒已保存。定向复跑中，6 件闭环切割异常和 2 件源面遗漏均恢复；4 件空 CSG 仍失败。修正后的方法尚未按固定协议重跑全量。[逐件错误、位置与复跑](abc0000_reconstruction/failure_analysis.json)
+历史批跑中，Ours 超时堆栈最常落在 patch 拟合与合并（93 件）、自动切割（49 件）、终末 VSA（39 件）。另有 41 件有效 IoU 低于 0.1，局部缺失与误加体素包围盒已保存。当时定向复跑恢复了 6 件闭环切割异常和 2 件源面遗漏，4 件空 CSG 仍失败。12 月 6 日的 Ours 单方法重跑单列于第 2.9 节。[历史错误与复跑](abc0000_reconstruction/failure_analysis.json)
 
 原始批跑与固定域复评分的逐件原件存于同级 `../csg/abc0000_pair_20261130/`。协议、运行预算和版本分别以输入清单、运行记录中的源码摘要及结果表为准。固定域评分复用原重建产物，定向复跑的 20 件单独统计。
 
@@ -154,7 +156,7 @@ ABC v00 chunk `0000` 中固定抽取 1,000 个有限、正体积、水密、单�
 
 20 对最终 IR 的相互 IoU@96 均为 1；对原模型的两组 IoU@96 中位数均约 0.99973。`00140553` 的目标后端记录为 `voxel: ValueError`（射线失败后回退），两组对原模型的 IoU@96 均约 0.86585；配对一致不代表与目标完全一致。`00025611`、`00140553`、`00140982` 的最终 auto 归档含 GT 指导的局部重新归属；`00141097` 沿用既有 GT 辅助自动标签。另有 `00024448`、`00024792`、`00025183` 的定向分区脚本与保留的已核查标签，故不能把整个归档称为全自动端到端结果。逐件选择及来源见 [汇总](our_auto_vs_gt/summary.json) 和 [结果表](our_auto_vs_gt/results.csv)。
 
-`our_auto/test/<model_id>/` 和 `our_gt/test/<model_id>/` 各有 20 套 `csg.json`、`csg.scad`、`report.json`、SCAD 渲染的 `reconstruction.obj`；auto 另有 7 件仅分割：`00023576`、`00024040`、`00024082`、`00024132`、`00024961`、`00025633`、`00025749`。`our_manual/test/` 保留分割，不属于本批 CSG 对照。这里的 `reconstruction.obj` 与 32 件旧归档里同名的 B-rep／占据场网格不是同一路径或格式来源。
+该批冻结时，auto 和 GT 各归档 20 套 IR、SCAD、报告及 SCAD 渲染的 OBJ，auto 另有 7 件仅分割。`our_auto/test/<model_id>/` 现已发布后续纯自动重跑的产物。历史对照以本节冻结表中的输入来源和指标为准。`our_manual/test/` 属于独立分割归档。
 
 ### 2.8 ABC iteration_01：旧 IR 审计与拉伸假设
 
@@ -162,7 +164,66 @@ ABC v00 chunk `0000` 中固定抽取 1,000 个有限、正体积、水密、单�
 
 [审计](abc0000_reconstruction/iteration_01/audit.json) 共 1,000 行：763 件可评分，保留旧超时 224 件、失败 12 件，另有 1 件因参考占据在 48/96 均为空而无法评分。仅 81 件写入 `iteration_01/proposals/<完整模型名>/csg.json`，其中 1 件被标记为几何认证的双端盖拉伸；其余为通过评分门禁的近似候选。只在这 81 件上，粗网格平均体积 IoU 从 0.265 升至 0.813，边界体素 IoU 从 0.237 升至 0.766，不是 1,000 件的总体成绩。20 个 Success 对照保持原 CSG，均未接受提案；另有定向环面恢复，以及 5 个选例的水密渲染记录。[对照](abc0000_reconstruction/iteration_01/controls.json) · [渲染](abc0000_reconstruction/iteration_01/render.json)。`verified/` 仅保存两个选例的 IR 和 SCAD；未覆盖旧归档，亦不代表提案全量渲染或新版端到端验收。
 
-剩余共性：Seg 跨构造件混合支撑会丢失 CSG 的候选边界；CSG 无封闭轮廓、缺主体或不当大尺度刀具须分别查候选支撑和布尔组合；薄体被采样网格漏掉首先是评分限制。具体历史失败见 [逐件记录](abc0000_reconstruction/failure_analysis.json)，用于复现的完整模型名在 [Seg Notebook](../mesh_segmentation.ipynb) 的 `ABC_SAMPLE_NAME` 列表。文档交接仅核对记录，未重跑评分或几何实验。
+当时观察到混合支撑丢失候选边界、布尔树缺主体、大尺度刀具引入误加或误减，以及薄体漏采。后续定向定位和修复见第 2.9 节。[历史逐件记录](abc0000_reconstruction/failure_analysis.json)
+
+### 2.9 2026-12-06 ABC 千件重跑与后续定向验证
+
+**协议与入口。** 沿用第 2.5 节的固定 [1,000 件清单](abc0000_reconstruction/manifest.json)，覆盖 541 个源文档，首轮只重跑 Ours。输入 OBJ 焊接重合顶点后以包围盒中心为原点、对角线为尺度。按种子 13 执行自动 Seg→CSG，预分割角度 83°，粗拟合与终末阈值为 0.95／0.97，VSA 上限 50 个代理和 50 轮，残片比例 0.03，沿面切割后端为 `mesh`。主流程单件墙钟预算 120 秒。`benchmark.py` 的 `ours_profile` 是针对已有失败报告的独立源轮廓复试，按自己的单件预算运行。
+
+**固定域评分。** 参考域为归一化源网格的 AABB，每轴两侧各外扩该轴长度的 25%。每轴先用 48 格，参考占据为空时使用 96 格。参考网格用射线占据，预测用 CSG IR 的包含查询。额外体积比例以参考占据为分母。边界正确率在参考网格上用种子 42 面积加权采样 1,024 点，两侧各偏移 0.005 倍包围盒对角线，只统计能验证一内一外的采样对。1 件参考网格在两档固定网格上均无占据，计零均值的分母为其余 999 件。
+
+| 指标 | 首轮全量端到端 | 合并复用与复试 |
+|---|---:|---:|
+| 重建完成／超时／失败 | 873／122／5 | 884／112／4 |
+| 可评分输出／网格上非空 | 872／870 | 883／883 |
+| IoU 与边界正确率均 ≥ 0.95 | 394 | 512 |
+| 平均 IoU（失败、超时等无结果记零） | 0.6400 | 0.7328 |
+| 平均边界正确率（无结果记零） | 0.7012 | 0.7763 |
+
+合并结果保留首轮可用结果。309 棵旧 IR 采用经复核的替代树，体积 IoU 均未下降，`00004950` 的边界正确率下降约 1.86 个百分点。24 件定向端到端复跑新增 3 件完成，127 件独立轮廓复试恢复 8 件。两件退化圆锥的 IoU 从零升至约 0.506。首轮用 48 个 worker，24 件复跑用 28 个。源码快照以 `64cc88c` 为基底并包含当时工作区改动。初版与验证版以源码散列区分。[汇总](abc0000_reconstruction/ours_20261206/summary.json) · [千件表](abc0000_reconstruction/ours_20261206/cases.csv) · [源码散列](abc0000_reconstruction/ours_20261206/source_hashes.json)
+
+**超时与 GT 定向复核。** 对上述 112 件超时归类为曲面拟合 43 件、CSG 28 件、切割 16 件、边界优化或支撑重拟合 12 件、原先未定位 13 件。对 135 件 IoU < 0.5 的分割按源面面积与 ABC GT 标签对照，51 件混合、22 件主要为碎分、62 件整体对齐。15 件用 GT 标签进入同一 CSG 阶段做对照诊断。GT 取自本机 `ABC/seg` 与 `ABC/raw/0000/feat`，用于比对面归属和曲面类型。自动结果仍使用自动分割和源几何。切割修复使 `00009187` 在 111.6 秒完成。VSA 与边界优化修复后，`00000407` 在 107.8 秒完成且 IoU 约 0.961。`00008552` 通过原先卡住的三角剖分后在 CSG 环面拟合超时，`00006829` 仅在单独验证切割加速时完成，合并版仍超时。混合块端盖恢复使 `00003150` 的 IoU 从 0.007 升至 0.388。薄壁内外圆柱分组修复使 `00005358`、`00008914`、`00000262` 分别达到 1.000、0.891、0.818。[超时堆栈](abc0000_reconstruction/ours_20261206_followup/timeouts.csv) · [低分件 GT 对照](abc0000_reconstruction/ours_20261206_followup/low_quality_gt.csv) · [定向结果](abc0000_reconstruction/ours_20261206_followup/targeted_validation.csv)
+
+**按可表达性筛查。** 135 件低分与 4 件失败的 GT 表面按面积筛为解析或显式扫掠组 99 件、混合自由曲面组 34 件、自由曲面占优组 6 件。该筛查只用于排序，整件的 CSG 可表达性由几何证据和验证确定。定向端到端复跑中，`00002032` 从空树恢复至 IoU 0.997，`00007836`、`00008639`、`00009724` 和 `00000172` 达 1.000，`00001990` 达 0.997，`00009555` 达 0.975。`00009555` 的边界正确率从 0.978 降至 0.966。`00001244`、`00001255` 复跑仍为空，B 样条占主导的 `00008055` 暂缓，`00008263` 仍缺少能表达主体的候选。三个成功对照 `00003194`、`00005358`、`00008510` 的 IR 逐字节一致。[筛查和复跑表](abc0000_reconstruction/ours_20261206_supported/triage.csv) · [汇总](abc0000_reconstruction/ours_20261206_supported/summary.json)
+
+**实际验证与归档。** 实现阶段的最终分组分别记录了 48 项相关回归、随后 32 项切割回归、最后 9 项截面与验证回归通过。各组会重叠，按阶段保留。两轮后续定向结果独立归档，合并千件表保持生成当时的口径。最终源码上的千件端到端情况仍待验收，定向结果使用固定域 IR 占据评分。
+
+| 阶段 | 运行主机上的逐件原件 |
+|---|---|
+| 千件首轮、快照复核、定向复跑、独立轮廓 | `/tmp/abc-ours-20261206.9SvvOB/` 中的 `baseline/`、`final_reuse/`、`released/`、`direct/` |
+| 超时和 GT 审计 | `/tmp/abc-gt-cut-review.3kg2bV/` 中的 `profile/`、`gt_before/`、`gt_low_all/`、`quality_after/`、`vsa_after/`、`cut_order/` |
+| 可表达性与截面恢复 | `/tmp/abc-supported-csg.E7mcc3/` 中的 `failures/`、`final/`、`layers/`、`layer_check/` |
+
+仓库保存清单、源码摘要及 CSV／JSON 结果。运行主机的临时目录保存 CSG、快照、报告和堆栈，跨设备需要单独核对。
+
+**本轮文档核对。** 对照当前代码、清单散列、报告、逐件表及本机归档路径更新本节。该记录对应静态核对，实验数据、状态和测试计数来自上述实现阶段。
+
+### 2.10 跨组件 patch 的全新配对回归
+
+批次 `20261208` 从冻结清单的 32 件源 OBJ 加 `csg_process.ipynb` 当前的 `00003194` 重新分割。基础配置为 bbox 对角线归一化、自动切割、种子 13、预分割 83°、拟合阈值 0.95／0.97、VSA 50／50、残片比例 0.03、`mesh` 后端、启用参数回退、`min_patch_faces=1` 与 torus。同一批新分割用于既有 CSG 与跨组件 CSG 配对。`00141097` 另从源 OBJ 以 70° 独立重跑，作为保留解析圆角的补充路线，逐件报告记录该配置。两路都来自本阶段新求值。实现基于 `feb7725` 加当时工作区改动，完整批次没有独立的源码提交号。
+
+跨组件策略按连通性和沿边平面证据提出临时分片，用源网格的实测截面提出候选，并在需要时用投影轮廓限制过量占据。候选通过两组探针和共同域 IoU@96 复核才进入导出。实际 OBJ 再与新跑基线配对，用参考及两输出联合包围盒上的等距网格，最长轴 96 格。候选 OBJ 退步时发布本轮新跑的基线产物。发布后从正式文件重新计算 IoU、表面距离，检查水密与 STEP 回读。历史已修模型、GT 辅助标签和旧输出单独存档。
+
+| 配对范围 | 样本 | IR 平均 IoU@96 | OBJ 平均 IoU@96 | OBJ 提升件数 | STEP |
+|---|---:|---:|---:|---:|---:|
+| 冻结 Notebook | 32 | 0.8300 → 0.9872 | 0.8274 → 0.9874 | 13 | 31 |
+| `csg_process` 的 `# not consistent` | 9 | 0.6744 → 0.9734 | 0.6669 → 0.9744 | 7 | 9 |
+| `# free surface/body & not consistent` | 3 | 0.4930 → 0.9604 | 0.4937 → 0.9604 | 3 | 3 |
+| 含当前示例的全量 | 33 | 0.8351 → 0.9876 | 0.8327 → 0.9878 | 13 | 32 |
+
+提升件数按 OBJ IoU 增益大于 0.0001 统计。全量新基线中 IoU ≥ 0.98 的 19 件均无下降，`00003194` 两路均为 1.0000。33 个 OBJ 水密，其中 30 个由验证过的 B-rep 三角化，3 个由 224 格占据场生成。`00024132` 的候选 IR 从 0.9446 升至 0.9994，候选 OBJ 未达配对门槛，发布基线 0.9446。`00025633` 的最终 OBJ 为 0.8571。`00023582` 的 STEP 回读未通过。6 项跨组件定向测试通过。
+
+正式逐件产物和 `report.json` 位于 [our_auto/test](our_auto/test)，仓库有 [精简汇总](our_auto/ours_notebook_quality_report.csv)。仓库配额限制期间，完整表保存在 `/pub/data/ruancz/Ours/shared_patch_20261208_reports/ours_notebook_quality_report.csv`，配对表为同目录 `ours_shared_patches_20261208.csv`。历史 Ours／CADFit 配对仍使用 2.11 对应的冻结输出。
+
+### 2.11 CADFit 几何基线
+
+CADFit `e225bbca0a27edab55794996eaaad777feb0a739` 以 geometry-only 配置运行。适配器读原始 OBJ、焊接重合顶点、写原坐标 STL；上游对最长边归一化，输出 OBJ 和 STEP 后恢复原坐标，程序坐标的逆变换存入 `transform.json`。随机种子 0、最大迭代 1、关闭 sketch filter 和 fillet/chamfer，几何路线关闭学习模块。Notebook 批量参数为 5 个样本并行、每件内部 12 worker、3600 秒上限。复用独立先导 `00025183`（内部 24 worker），批量早期与 ABC 部分并行，计时按样本墙钟记录。
+
+Notebook 32 件均有结局，28 件导出程序、OBJ 与可验证 STEP，4 件超时（`00140982`、`00141097`、`00024082`、`00025633`）。26 件水密 OBJ 的公共体素 IoU@96 均值 0.9812，中位数 0.9907。另两件 `00024448`、`00024792` 的 OBJ 不水密，体积评分留空。含先导的 28 件平均上游耗时 1167.1 秒，平均完整脚本耗时 1176.5 秒。原批次汇总的耗时统计另按新跑的 27 件给出。ABC 千件试跑按用户要求停止，现存记录为 416 件超时，未形成完整千件成绩。CADFit 原生 IoU 与公共网格 IoU 分列。
+
+历史 Ours（2026-11-30 的 SCAD 导出 OBJ）与 CADFit 相同 28 件的对照中，Ours 分割加 CSG 平均 39.1 秒，CADFit 上游平均 1167.1 秒。24 件双方均水密，共同网格平均 IoU@96 为 0.7730／0.9798。在双方都有 STEP 的 26 件上，STEP 回读实体总数为 34／110。这两张表对应历史 Ours 的几何和计时口径。[质量与耗时](compare/notebook_ours_comparison.csv) · [实体计数](compare/notebook_ours_step_solids.csv)
+
+CADFit 真实目录为 `/pub/data/ruancz/CADFit`，兼容入口为 `../csg/CADFit`。适配器用 `TemporaryDirectory` 隔离每件模型的固定临时文件名，获授权重跑时将 `TMPDIR` 指向家目录或数据盘允许范围内的可写目录。[适配器](notebook_baselines/cadfit.py) · [先导配置](cadfit/deployment.json) · [批量报告](cadfit/notebook_summary.json) · [逐件 CSV](cadfit/notebook_results.csv) · [批量原件](cadfit/full_20261207) · [先导原件](cadfit/test)
 
 ## 3. 指标的数学定义
 

@@ -54,7 +54,7 @@ def _ocp():
             api.update({name: getattr(module, name) for name in names.split()})
     except ImportError as error:
         raise ImportError(
-            "STEP export requires Open CASCADE: install the optional dependency "
+            "STEP and OBJ export require Open CASCADE: install the optional dependency "
             "with `python -m pip install -r csg/requirements-step.txt` in the "
             "notebook's Python environment. OpenSCAD export does not require it."
         ) from error

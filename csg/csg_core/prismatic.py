@@ -204,3 +204,103 @@ def layered_prismatic_hypothesis(mesh):
     if min(volume, mesh.volume) < MIN_PROFILE_AGREEMENT * max(volume, mesh.volume):
         return None
     return {"op": "UNION", "children": terms}
+
+
+def component_support_axes(mesh):
+    """Yield distinct plane normals ranked by the area supporting them."""
+    normals = mesh.face_normals
+    dominant = np.argmax(np.abs(normals), axis=1)
+    directions = normals * np.sign(normals[np.arange(len(normals)), dominant])[:, None]
+    _, indices, groups = np.unique(
+        np.round(directions, 5), axis=0, return_index=True, return_inverse=True,
+    )
+    weights = np.bincount(groups.reshape(-1), weights=mesh.area_faces)
+    tried = []
+    for index in np.argsort(-weights, kind="stable"):
+        if weights[index] < 0.015 * mesh.area or len(tried) == 3:
+            break
+        axis = directions[indices[index]]
+        if any(abs(float(axis @ previous)) > 1.0 - 1e-5 for previous in tried):
+            continue
+        tried.append(axis)
+        yield axis
+
+
+def component_section_hypotheses(mesh):
+    """Propose independent profiles between planes observed on the source mesh.
+
+    A cap or wall can span more than one component without giving those
+    components the same profile. Planes are area-supported and every slab
+    uses its own section with distinct outer loops and holes. These are
+    approximations until an independent mesh check confirms the result.
+    """
+    origin = mesh.bounds.mean(axis=0)
+    vertices = np.asarray(mesh.vertices) - origin
+    tolerance = 1e-6 * float(np.linalg.norm(mesh.extents))
+    for axis in component_support_axes(mesh):
+        heights = vertices @ axis
+        lower, upper = heights.min(), heights.max()
+        face_heights = heights[mesh.faces]
+        horizontal = np.flatnonzero(np.ptp(face_heights, axis=1) <= tolerance)
+        centers = face_heights[horizontal].mean(axis=1)
+        order = np.argsort(centers)
+        breaks = np.flatnonzero(np.diff(centers[order]) > tolerance) + 1
+        stations = [lower]
+        for group in np.split(order, breaks):
+            areas = mesh.area_faces[horizontal[group]]
+            if areas.sum() < 0.001 * mesh.area:
+                continue
+            station = float(np.average(centers[group], weights=areas))
+            if station - stations[-1] > tolerance and upper - station > tolerance:
+                stations.append(station)
+        stations.append(upper)
+        if not 2 <= len(stations) <= 12:
+            continue
+        basis = np.column_stack(_orthogonal_basis(axis))
+        terms, volume = [], 0.0
+        for lo, hi in zip(stations[:-1], stations[1:]):
+            section = mesh.section(plane_origin=origin + (lo + hi) * 0.5 * axis, plane_normal=axis)
+            if section is None or not section.is_closed:
+                break
+            polygons = [_simplify_polygon((ring[:-1] - origin) @ basis, tolerance)
+                        for ring in section.discrete]
+            if not polygons or any(len(polygon) < 3 for polygon in polygons):
+                break
+            profile = _profile_ir(origin, axis, basis, np.array([lo, hi]), polygons, directed=False)
+            if profile is None:
+                break
+            term, layer_volume = profile
+            terms.append(term)
+            volume += layer_volume
+        if len(terms) != len(stations) - 1 or min(volume, mesh.volume) < 0.85 * max(volume, mesh.volume):
+            continue
+        yield terms[0] if len(terms) == 1 else {"op": "UNION", "children": terms}
+
+
+def component_footprint_envelopes(mesh):
+    """Extrude source silhouettes to bound overextended component hypotheses."""
+    from shapely import polygons, union_all
+    from shapely.geometry import Polygon
+
+    origin = mesh.bounds.mean(axis=0)
+    vertices = np.asarray(mesh.vertices) - origin
+    scale = float(np.linalg.norm(mesh.extents))
+    tolerance = 1e-6 * scale
+    min_area = 1e-8 * scale ** 2
+    for axis in component_support_axes(mesh):
+        basis = np.column_stack(_orthogonal_basis(axis))
+        faces = mesh.faces[mesh.face_normals @ axis > 1e-6]
+        projection = union_all(polygons((vertices @ basis)[faces]), grid_size=tolerance * 0.1)
+        parts = [projection] if projection.geom_type == "Polygon" else getattr(projection, "geoms", ())
+        rings = []
+        for part in parts:
+            if part.geom_type != "Polygon" or part.area < min_area:
+                continue
+            simplified = part.simplify(tolerance, preserve_topology=True)
+            rings.append(np.asarray(simplified.exterior.coords)[:-1])
+            rings.extend(np.asarray(hole.coords)[:-1] for hole in simplified.interiors if Polygon(hole).area >= min_area)
+        heights = vertices @ axis
+        extent = np.array([heights.min() - tolerance, heights.max() + tolerance])
+        profile = _profile_ir(origin, axis, basis, extent, rings, directed=False)
+        if profile is not None:
+            yield profile[0]

@@ -33,8 +33,8 @@ def write_json(path, data):
     temp.replace(path)
 
 
-def run_cases(args, predict):
-    cases = json.loads(MANIFEST.read_text())["samples"]
+def run_cases(args, predict, manifest=MANIFEST):
+    cases = json.loads(manifest.read_text())["samples"]
     if args.sample:
         cases = [case for case in cases if case["id"] in args.sample]
         if len(cases) != len(set(args.sample)):

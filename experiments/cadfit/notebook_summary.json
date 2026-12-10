@@ -1,0 +1,205 @@
+{
+  "method": "CADFit geometry-only",
+  "commit": "e225bbca0a27edab55794996eaaad777feb0a739",
+  "started_at": "2026-12-07T01:33:22.108770+00:00",
+  "summary_at": "2026-12-07T05:05:20.389362+00:00",
+  "manifest": "/home/ruancz/project/segmentation_reconstruct/experiments/point2cyl/test/manifest.json",
+  "manifest_sha256": "efd5dc1e6a83055dd628994051777abb8a98a7cd576be5f17f59418de8aa2f1c",
+  "workers": 5,
+  "inner_workers": 12,
+  "per_case_timeout_seconds": 3600,
+  "reused_case": "00025183",
+  "reuse_path": "/home/ruancz/project/csg/CADFit/test_00025183/00025183",
+  "raw_results": "experiments/cadfit/full_20261207/notebook",
+  "seed": 0,
+  "max_iterations": 1,
+  "sketch_filter": false,
+  "fillet_chamfer": false,
+  "timing": "Wall time per case. Aggregate timings exclude the reused case. The first part of the batch ran concurrently with ABC.",
+  "abc": {
+    "status": "stopped_on_user_request",
+    "reported": 416,
+    "statuses": {
+      "timeout": 416
+    },
+    "raw_results": "experiments/cadfit/full_20261207/abc"
+  },
+  "expected": 32,
+  "reported": 32,
+  "status_counts": {
+    "ok": 28,
+    "timeout": 4
+  },
+  "score_counts": {
+    "ok": 26,
+    "partial": 2,
+    "unavailable": 4
+  },
+  "watertight": 26,
+  "reused": 1,
+  "timing_seconds": {
+    "all": {
+      "seconds": {
+        "n": 31,
+        "total": 46411.10066438047,
+        "mean": 1497.1322794961443,
+        "median": 1223.9957205741666,
+        "p95": 3600.271295444574,
+        "minimum": 97.92415908677503,
+        "maximum": 3600.468012069352
+      },
+      "reconstruction_seconds": {
+        "n": 31,
+        "total": 46383.96651604632,
+        "mean": 1496.256984388591,
+        "median": 1223.3982017440721,
+        "p95": 3600.2432179953903,
+        "minimum": 97.0596087789163,
+        "maximum": 3600.4338736170903
+      },
+      "cadfit_wall_seconds": {
+        "n": 31,
+        "total": 46364.835608611815,
+        "mean": 1495.6398583423165,
+        "median": 1222.9689816748723,
+        "p95": 3599.911658527795,
+        "minimum": 96.54286792082712,
+        "maximum": 3600.06587347202
+      },
+      "cadfit_seconds": {
+        "n": 27,
+        "total": 31757.730153799057,
+        "mean": 1176.2122279184837,
+        "median": 1069.8510780334473,
+        "p95": 2220.2582594394685,
+        "minimum": 87.89570164680481,
+        "maximum": 3235.9569413661957
+      },
+      "scoring_seconds": {
+        "n": 27,
+        "total": 25.805365062784404,
+        "mean": 0.9557542615846075,
+        "median": 0.7352586318738759,
+        "p95": 2.241403329744935,
+        "minimum": 0.03810575697571039,
+        "maximum": 2.5799547261558473
+      }
+    },
+    "ok": {
+      "seconds": {
+        "n": 27,
+        "total": 32009.971263668966,
+        "mean": 1185.5544912469986,
+        "median": 1077.4837359921075,
+        "p95": 2229.3784752112815,
+        "minimum": 97.92415908677503,
+        "maximum": 3241.847415171098
+      },
+      "reconstruction_seconds": {
+        "n": 27,
+        "total": 31982.94852590235,
+        "mean": 1184.5536491074945,
+        "median": 1076.580539911054,
+        "p95": 2228.873668368766,
+        "minimum": 97.0596087789163,
+        "maximum": 3241.7542001027614
+      },
+      "cadfit_wall_seconds": {
+        "n": 27,
+        "total": 31965.204673439264,
+        "mean": 1183.8964693866394,
+        "median": 1075.8569910372607,
+        "p95": 2228.2188570931553,
+        "minimum": 96.54286792082712,
+        "maximum": 3241.031261980068
+      },
+      "cadfit_seconds": {
+        "n": 27,
+        "total": 31757.730153799057,
+        "mean": 1176.2122279184837,
+        "median": 1069.8510780334473,
+        "p95": 2220.2582594394685,
+        "minimum": 87.89570164680481,
+        "maximum": 3235.9569413661957
+      },
+      "scoring_seconds": {
+        "n": 27,
+        "total": 25.805365062784404,
+        "mean": 0.9557542615846075,
+        "median": 0.7352586318738759,
+        "p95": 2.241403329744935,
+        "minimum": 0.03810575697571039,
+        "maximum": 2.5799547261558473
+      }
+    },
+    "timeout": {
+      "seconds": {
+        "n": 4,
+        "total": 14401.129400711507,
+        "mean": 3600.2823501778767,
+        "median": 3600.271295444574,
+        "p95": 3600.4465337187285,
+        "minimum": 3600.118797753006,
+        "maximum": 3600.468012069352
+      },
+      "reconstruction_seconds": {
+        "n": 4,
+        "total": 14401.01799014397,
+        "mean": 3600.2544975359924,
+        "median": 3600.2432179953903,
+        "p95": 3600.412926164479,
+        "minimum": 3600.097680536099,
+        "maximum": 3600.4338736170903
+      },
+      "cadfit_wall_seconds": {
+        "n": 4,
+        "total": 14399.63093517255,
+        "mean": 3599.9077337931376,
+        "median": 3599.911658527795,
+        "p95": 3600.0495404723797,
+        "minimum": 3599.74174464494,
+        "maximum": 3600.06587347202
+      },
+      "cadfit_seconds": {
+        "n": 0
+      },
+      "scoring_seconds": {
+        "n": 0
+      }
+    }
+  },
+  "iou": {
+    "cadfit_iou": {
+      "n": 28,
+      "total": 27.426609907075342,
+      "mean": 0.9795217823955479,
+      "median": 0.989993660420175,
+      "p95": 0.9997650846627084,
+      "minimum": 0.8203083973067967,
+      "maximum": 0.9999587596143936
+    },
+    "voxel_iou_48": {
+      "n": 26,
+      "total": 25.431168034400642,
+      "mean": 0.9781218474769475,
+      "median": 0.9942522283988886,
+      "p95": 1.0,
+      "minimum": 0.8167198298777246,
+      "maximum": 1.0
+    },
+    "voxel_iou_96": {
+      "n": 26,
+      "total": 25.511481996915958,
+      "mean": 0.9812108460352291,
+      "median": 0.9906988614781367,
+      "p95": 1.0,
+      "minimum": 0.8217381587139414,
+      "maximum": 1.0
+    },
+    "fixed_iou": {
+      "n": 0
+    }
+  },
+  "wall_seconds": 12718.062082235701,
+  "worker_errors": 0
+}

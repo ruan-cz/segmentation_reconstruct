@@ -1,0 +1,77 @@
+{
+  "method": "CADFit",
+  "paper": "https://proceedings.mlr.press/v306/nehme26a.html",
+  "source": "https://github.com/ghadinehme/CADFit",
+  "project": "../csg/CADFit",
+  "commit": "e225bbca0a27edab55794996eaaad777feb0a739",
+  "tracked_source_modified": false,
+  "python": "3.10.12",
+  "dependencies": {
+    "cadquery": "2.6.1",
+    "cadquery-ocp": "7.8.1.1.post1",
+    "manifold3d": "3.4.1",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "matplotlib": "3.10.9",
+    "shapely": "2.1.2",
+    "scikit-learn": "1.7.2",
+    "trimesh": "4.11.5",
+    "networkx": "3.4.2",
+    "rtree": "1.4.1",
+    "tqdm": "4.70.1",
+    "pymeshlab": "2025.7",
+    "fast-simplification": "0.2.0"
+  },
+  "split": "Frozen 32-case Notebook manifest, selected model 00025183",
+  "manifest": "experiments/point2cyl/test/manifest.json",
+  "manifest_sha256": "efd5dc1e6a83055dd628994051777abb8a98a7cd576be5f17f59418de8aa2f1c",
+  "samples": [
+    "00025183"
+  ],
+  "checkpoint": null,
+  "input_conversion": "Load the original OBJ with coincident vertex welding, then export binary STL in source coordinates. CADFit applies its default mesh processing and normalizes the reference's longest side to [-1, 1].",
+  "program_coordinates": "Native normalized coordinates. transform.json maps the program to source coordinates; OBJ and STEP are exported in source coordinates.",
+  "controls": {
+    "max_iterations": 1,
+    "sketch_filter": false,
+    "fillet_chamfer": false,
+    "cadfit_seed": 0,
+    "inner_workers": 24,
+    "case_workers": 1,
+    "timeout_seconds": 3600
+  },
+  "voxel_protocol": "Common mesh validator on an isotropic grid spanning both meshes, at 48 and 96 cells along the largest axis. No scoring-time repair.",
+  "surface_protocol": "Common mesh validator, 8192 samples per mesh, seed 0, distances in source units.",
+  "timing": "Elapsed wall time per case; seconds includes input conversion, reconstruction, export and scoring. cadfit_seconds is the upstream pipeline time. CADFit runs in an isolated per-model work directory.",
+  "run": {
+    "cwd": "repository root",
+    "environment": {
+      "LD_LIBRARY_PATH": "/home/ruancz/package/miniconda3/pkgs/xorg-libxrender-0.9.10-h7f98852_1003/lib",
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    },
+    "argv": [
+      "../csg/CADFit/.venv/bin/python",
+      "-B",
+      "-m",
+      "experiments.notebook_baselines.cadfit",
+      "--project",
+      "../csg/CADFit",
+      "--output",
+      "../csg/CADFit/test_00025183",
+      "--inner-workers",
+      "24",
+      "--timeout",
+      "3600",
+      "--sample",
+      "00025183"
+    ]
+  },
+  "status_counts": {
+    "ok": 1
+  },
+  "result_link": "experiments/cadfit/test",
+  "storage": "../csg/CADFit/test_00025183",
+  "results_csv": "experiments/cadfit/results.csv"
+}

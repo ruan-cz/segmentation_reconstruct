@@ -1,71 +1,71 @@
 {
-  "surface_coverage": 0.7563645568346787,
-  "missing_patch_ids": [
-    1,
-    10,
-    11
-  ],
-  "mean_fitting_error": 2.811315725341157e-08,
-  "voxel_iou": null,
-  "missing_volume_ratio": null,
-  "extra_volume_ratio": null,
-  "volume_consistency": null,
-  "model": "00025710",
-  "input_mode": "auto",
-  "input_sha256": "211d6432a3a9da32968f90db2b1022985b04d4a23983cdb96b788bcc9bb12b07",
-  "patches": 16,
-  "candidates": 7,
-  "primitives": 5,
-  "edges": 845,
-  "watertight": true,
-  "primitive_types": {
-    "CUBE": 3,
-    "CYLINDER": 2
+  "id": "00025710",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025710_6fe81cf35e2740b3bbde9aa6_trimesh_020.obj",
+  "notebook_group": "success",
+  "status": "ok",
+  "seed": 13,
+  "segmentation": {
+    "cut_mode": "auto",
+    "pre_split_angle_degrees": 83,
+    "primitive_fit_threshold": 0.95,
+    "terminal_fit_threshold": 0.97,
+    "vsa_max_proxies": 50,
+    "vsa_max_iters": 50,
+    "max_fragment_area_ratio": 0.03,
+    "surface_cut_backend": "mesh",
+    "parametric_fallback": true,
+    "visualize": false,
+    "verbose": false,
+    "visualize_selection": false,
+    "visualize_vsa": false
   },
-  "input": "experiments/our_auto/test/00025710/seg.ply",
-  "search": {
-    "search_score": 0.7813645052955835,
-    "patch_coverage": 0.7563645568346787
+  "reconstruction_wall_seconds": 13.088995506055653,
+  "parts": 5,
+  "patches": 28,
+  "primitives": 7,
+  "segmentation_seconds": 11.254211341030896,
+  "csg_seconds": 1.6397775961086154,
+  "reconstruction_path": "segmented",
+  "mesh_refined": false,
+  "component_refinement": {
+    "status": "baseline_high_agreement"
   },
-  "selected_variant": "fresh",
-  "selection_reason": "automatic rerun with terminal boundary reconciliation",
-  "validation": {
-    "48": {
-      "voxel_iou": 1.0,
-      "missing_volume_ratio": 0.0,
-      "extra_volume_ratio": 0.0,
-      "volume_consistency": 1.0,
-      "voxel_pitch": 0.020364042073488235,
-      "target": "ray",
-      "occupied_cells": 1816,
-      "target_cells": 1816
-    },
-    "96": {
-      "voxel_iou": 0.9992016322185754,
-      "missing_volume_ratio": 0.000798367781424643,
-      "extra_volume_ratio": 0.0,
-      "volume_consistency": 0.9992016322185754,
-      "voxel_pitch": 0.010182021036744118,
-      "target": "ray",
-      "occupied_cells": 11264,
-      "target_cells": 11273
-    },
-    "boundary_correctness": 0.999755859375,
-    "csg_bounds": [
-      [
-        -0.47915393114089966,
-        -0.09374751150608063,
-        -0.1078096330165863
-      ],
-      [
-        0.47915393114089966,
-        0.09374751150608063,
-        0.1078096330165863
-      ]
-    ],
-    "bounds_overshoot": 0.0,
-    "outside_reference_volume_ratio": 0.0
+  "provenance": "fresh_auto_component_csg",
+  "csg_frame": "source",
+  "mesh_backend": "validated_brep_tessellation",
+  "obj_watertight": true,
+  "step": true,
+  "step_error": null,
+  "obj_export_error": null,
+  "ir_metrics": {
+    "voxel_iou": 0.9999177022467287,
+    "missing_volume_ratio": 8.229775327133569e-05,
+    "extra_volume_ratio": 0.0,
+    "volume_consistency": 0.9999177022467287,
+    "voxel_pitch": 0.00998237356543541
   },
-  "exact_vertex_weld": true,
-  "comparison_file": "experiments/our_auto_vs_gt/summary.json"
+  "baseline_ir_metrics": {
+    "voxel_iou": 0.9999177022467287,
+    "missing_volume_ratio": 8.229775327133569e-05,
+    "extra_volume_ratio": 0.0,
+    "volume_consistency": 0.9999177022467287,
+    "voxel_pitch": 0.00998237356543541
+  },
+  "baseline_obj_metrics": {
+    "voxel_iou": 0.9999177022467287,
+    "missing_volume_ratio": 8.229775327133569e-05,
+    "extra_volume_ratio": 0.0,
+    "volume_consistency": 0.9999177022467287,
+    "voxel_pitch": 0.009982373617593946
+  },
+  "obj_metrics": {
+    "voxel_iou": 0.9999177022467287,
+    "missing_volume_ratio": 8.229775327133569e-05,
+    "extra_volume_ratio": 0.0,
+    "volume_consistency": 0.9999177022467287,
+    "voxel_pitch": 0.009982373617593946
+  },
+  "surface_distance_mean_pct": 0.4373510217185197,
+  "component_seconds": 0.8876595860347152,
+  "export_scoring_seconds": 5.621189875062555
 }

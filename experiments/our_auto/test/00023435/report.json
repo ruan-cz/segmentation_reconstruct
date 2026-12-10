@@ -1,66 +1,71 @@
 {
-  "surface_coverage": 1.0,
-  "missing_patch_ids": [],
-  "mean_fitting_error": 0.0,
-  "voxel_iou": null,
-  "missing_volume_ratio": null,
-  "extra_volume_ratio": null,
-  "volume_consistency": null,
-  "model": "00023435",
-  "input_mode": "auto",
-  "input_sha256": "c076604bf897dbfd69bfd3afd5ea3835631df9e8d4d5dfb788d4dddbc59e8b06",
+  "id": "00023435",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023435_385b221a0d58490b84f3edee_trimesh_000.obj",
+  "notebook_group": "success",
+  "status": "ok",
+  "seed": 13,
+  "segmentation": {
+    "cut_mode": "auto",
+    "pre_split_angle_degrees": 83,
+    "primitive_fit_threshold": 0.95,
+    "terminal_fit_threshold": 0.97,
+    "vsa_max_proxies": 50,
+    "vsa_max_iters": 50,
+    "max_fragment_area_ratio": 0.03,
+    "surface_cut_backend": "mesh",
+    "parametric_fallback": true,
+    "visualize": false,
+    "verbose": false,
+    "visualize_selection": false,
+    "visualize_vsa": false
+  },
+  "reconstruction_wall_seconds": 11.212195543106645,
+  "parts": 3,
   "patches": 21,
-  "candidates": 6,
   "primitives": 4,
-  "edges": 1274,
-  "watertight": true,
-  "primitive_types": {
-    "CUBE": 4
+  "segmentation_seconds": 9.555523009970784,
+  "csg_seconds": 1.2111250748857856,
+  "reconstruction_path": "segmented",
+  "mesh_refined": false,
+  "component_refinement": {
+    "status": "baseline_high_agreement"
   },
-  "input": "experiments/our_auto/test/00023435/seg.ply",
-  "search": {
-    "search_score": 1.0499999999999998,
-    "patch_coverage": 1.0
+  "provenance": "fresh_auto_component_csg",
+  "csg_frame": "source",
+  "mesh_backend": "validated_brep_tessellation",
+  "obj_watertight": true,
+  "step": true,
+  "step_error": null,
+  "obj_export_error": null,
+  "ir_metrics": {
+    "voxel_iou": 1.0,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.0,
+    "volume_consistency": 1.0,
+    "voxel_pitch": 0.007928675565129823
   },
-  "selected_variant": "raw",
-  "selection_reason": "automatic rerun retaining cross-part CSG interfaces",
-  "validation": {
-    "48": {
-      "voxel_iou": 1.0,
-      "missing_volume_ratio": 0.0,
-      "extra_volume_ratio": 0.0,
-      "volume_consistency": 1.0,
-      "voxel_pitch": 0.016174498349428176,
-      "target": "ray",
-      "occupied_cells": 5874,
-      "target_cells": 5874
-    },
-    "96": {
-      "voxel_iou": 1.0,
-      "missing_volume_ratio": 0.0,
-      "extra_volume_ratio": 0.0,
-      "volume_consistency": 1.0,
-      "voxel_pitch": 0.008087249174714088,
-      "target": "ray",
-      "occupied_cells": 44592,
-      "target_cells": 44592
-    },
-    "boundary_correctness": 1.0,
-    "csg_bounds": [
-      [
-        -0.3805764317512512,
-        -0.14328628778457642,
-        -0.2909134328365326
-      ],
-      [
-        0.3805764317512512,
-        0.14328628778457642,
-        0.2909134328365326
-      ]
-    ],
-    "bounds_overshoot": 0.0,
-    "outside_reference_volume_ratio": 0.0
+  "baseline_ir_metrics": {
+    "voxel_iou": 1.0,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.0,
+    "volume_consistency": 1.0,
+    "voxel_pitch": 0.007928675565129823
   },
-  "exact_vertex_weld": true,
-  "comparison_file": "experiments/our_auto_vs_gt/summary.json"
+  "baseline_obj_metrics": {
+    "voxel_iou": 1.0,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.0,
+    "volume_consistency": 1.0,
+    "voxel_pitch": 0.0079286756614844
+  },
+  "obj_metrics": {
+    "voxel_iou": 1.0,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.0,
+    "volume_consistency": 1.0,
+    "voxel_pitch": 0.0079286756614844
+  },
+  "surface_distance_mean_pct": 0.5874949355983445,
+  "component_seconds": 2.579074062872678,
+  "export_scoring_seconds": 7.9887623796239495
 }

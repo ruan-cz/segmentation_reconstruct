@@ -1,6 +1,6 @@
 # Mesh segmentation 技术文档
 
-更新于 2026-12-03，核对 `HEAD=64cc88c` 及工作区。当前自动切割和源面邻接见第 2、4 节，实验及验证范围见第 13 节。CSG 见 [技术文档](CSG_TECHNICAL_DOCUMENTATION.md)。
+2026-12-06 交接核对代码 `feb7725`。当前自动切割和源面邻接见第 2、4 节，超时修复见第 5、8、9 节，实跑和本轮文档核对见第 13 节。CSG 见 [技术文档](CSG_TECHNICAL_DOCUMENTATION.md)。
 
 ## 1. 目标与范围
 
@@ -24,7 +24,7 @@ mesh_segmentation.ipynb → pre_split(use_vsa=False) → mesh_segment
     默认 auto：闭环 GraphCut → 过滤后的特殊策略 → 候选试切与排序
     非闭合 tracing 可选精确 mesh 后端或实验 parametric 后端
     tracing 可人工选线及参考面，auto 可通过 input_fn 回放旧选择
-    全部切割失败：保留 part 并记录剩余凹边，不执行终末 VSA/边界后处理
+    全部切割失败：保留 part 并记录剩余凹边；无交互 auto 可恢复明确的平行端面标签
     成功：拆出全部面连通分量；每个子 part 重新特征分区/拟合/切割
   merge_segmented_objects → 可选导出 seg.ply / seg.seg / seg.npz
 ```
@@ -37,7 +37,9 @@ mesh_segmentation.ipynb → pre_split(use_vsa=False) → mesh_segment
 
 未传初始分区时调用非 VSA pre_split；Notebook 已有分区可以复用。子 part 不沿用旧 VSA 标签。所有切割结果按共享完整边分解，只有顶点接触的面不算连通，一刀可返回三个以上 Object，不只保留两侧大块。
 
-在配置中按 `INPUT_SOURCE` 选择 `example_data/selected/<EXAMPLE_SAMPLE_NAME>.obj` 或 `/pub/data/ruancz/ABC/obj/<ABC_SAMPLE_NAME>.obj`；样本名不含 `.obj`。当前配置的最后一次 `INPUT_SOURCE` 赋值为 `abc`，选中 `00003194_2b97354c71234352a346768e_001`。`OUTPUT_MODE="auto"` 使用 `auto`，`"manual"` 使用交互 `tracing`。VSA 上限 50/50；输入使用 trimesh 保序读取，保存的 Notebook 输出不保证对应当前配置。32 件批跑另有固定 [清单](experiments/point2cyl/test/manifest.json)。ABC 原 OBJ 复制到 `example_data/abc/` 的功能未实现，当前输入仍指向数据盘。
+配置按 `INPUT_SOURCE` 选择 `example_data/selected/<EXAMPLE_SAMPLE_NAME>.obj` 或 `/pub/data/ruancz/ABC/obj/<ABC_SAMPLE_NAME>.obj`，样本名省略 `.obj`。保存值为 `INPUT_SOURCE="abc"`，各 ABC 名称均被注释，`ABC_SAMPLE_NAME=()`，须先给一个有效样本名。`COPY_INPUT_TO_EXAMPLE_ABC=True` 在有效输入下把原文件复制到 `example_data/selected/<INPUT_MESH.name>`，遇到已有文件或符号链接即跳过。需求中的 `example_data/abc/` 目的地仍待处理。
+
+`OUTPUT_MODE="auto"` 对应 `auto`，`"manual"` 对应交互 `tracing`。当前保存 VSA 上限 50/50，切割和候选显示开关均开启。输入用 trimesh 保序读取。32 件批跑另有固定 [清单](experiments/point2cyl/test/manifest.json)。
 
 | 参数 | 库默认值 | 当前 Notebook |
 |---|---|---|
@@ -91,7 +93,7 @@ cut.py中旧PlaneTracingCut/CylinderTracingCut类仍可被外部直接调用；�
 
 pre_split(use_vsa=False)只做凹凸特征分区；主循环先使用Plane/Cylinder/Sphere/Cone/Torus五类，按 `primitive_fit_threshold`（默认0.9）拟合与合并，再反复cut。完整样条挤出不在粗阶段抢先解释多个平滑连接的解析基元。独立pre_split(use_vsa=True)不是主循环的启用方式。`SurfaceFitter` 对高自由度 Torus 使用`rate > max(调用方阈值, 0.99)` 的接受门槛，终末识别及合并参数复用一致执行；普通解析面仍使用调用方阈值。该规则用于阻止双曲抛物面等被近似 Torus 提前吸收，不表示真实 Torus 必须覆盖任意复杂混合 patch。
 
-`finish_part` 只在无凹线分支获准细化；`refine_unfitted_patches(fit_threshold=TERMINAL_FIT_THRESHOLD)` 仅选择未细化版本的Others，主流程传入终末阈值（当前Notebook为0.97）。切割失败但仍有凹边时直接保留；粗阶段已接受的解析面不进入试验。
+`finish_part` 的终末 VSA 适用于无凹线或仅剩认证孔线的 part。`refine_unfitted_patches(fit_threshold=TERMINAL_FIT_THRESHOLD)` 仅选择未细化版本的 Others，主流程传入终末阈值（当前 Notebook 为 0.97）。切割失败且剩余非孔凹线时保留几何，自动端面恢复见第 9 节。粗阶段已接受的解析面不进入终末 VSA。
 
 1. 对每个Others运行局部VSA（默认50代理/50迭代），严格五类拟合/相邻合并，再通过父part面ID映回原分区。
 2. 若仍含Others且至少3个严格接受、半径不超过局部bbox对角线的Cylinder，按面积中心确定有向轴、5°内分组；至少3个方向组且各组重拟合为Cylinder时，尝试最低距离/法向代价分面及再拟合。该分支没有独立连通/拓扑或布尔语义证明。
@@ -101,6 +103,8 @@ pre_split(use_vsa=False)只做凹凸特征分区；主循环先使用Plane/Cylin
 每轮 VSA 区域生长同时返回面标签和下一颗种子。在非种子面中，按各面本轮实际归属的代理计算误差，误差最大者成为候选种子。下一轮保留旧种子并加入该候选，所有非种子面从未分配状态重新生长。旧标签只参与选种子，分区范围可跨旧边界。此前需用同一组种子重跑一次生长来找候选，现在直接使用上一轮返回值。代理、随机数顺序、误差与停止条件保持。VSA不增删几何、不跨part，输出proxy_cluster（全局face簇）、region_cluster及显示用face_color。随机初始代理采用无放回采样，代理数超过面数或参数非正时明确报错；面邻接通过 NumPy 排序/批量填充构造，超过两个面的非流形边明确拒绝。L2 代理矩阵、总体误差和法向误差使用批量 NumPy 计算。组件内部仍保持既有 DFS 遍历顺序，以保留固定随机种子下的历史确定性；实际proxy数受面数、连通分量、迭代/零误差门控影响，不保证固定K。退化几何和噪声输入仍没有普遍质量保证。
 
 `merge_jagged_g1_components` 仅在 finish_part 获准细化且细化确实改变结果后尝试。候选边须为flat（border_type=3）、两侧均为五类解析面、接缝至少20顶点、无分支、端点数为0或2、局部转角95分位>20°，且拟合法向G1夹角90分位≤15°。仅处理包含至少2条候选接缝的连通网络；网络内所有邻接边还须flat/G1。一个SplineExtrusion须同时在并集和每个原patch上得分严格大于调用方终末阈值，才将整组归并为最小patch ID。该步骤保持v/f，但会减少patch数量、删除内部接缝；与下述保持ID/数量/拓扑的二元窄带优化是不同操作。当前没有相同的区域拓扑/孔语义保护或样条复杂度比较，不能把“锯齿且近G1”当成语义缝必为伪边界的证明。统计为 `boundary_regularization_stats` 的 candidate_seams/attempted_components/merged_components/merged_patches，计时阶段为 `boundary.regularize`。
+
+VSA 按种子面缓存固定代理度量下已计算的面代价，新增种子单独计算，沿用原生长和选种顺序。边界优化在同一模型轮次内缓存区域的初始拓扑签名，只有保持该签名的标签移动才会通过拓扑验收。
 
 `optimize_boundaries(border_type, allowed_faces, band_rings=3, length_weight=.35, g1_length_weight=.5, g1_angle_degrees=10., max_passes=2, *, max_model_passes=3)` 在现有边图上逐对相邻标签做窄带二元min-cut。标签优化后重拟合支持，默认最多3个模型轮次；本轮没有接受移动即停止。每个模型轮次内最多2遍标签优化。以24040为例，第一轮按旧Cylinder计算归属，换标签后重新拟合得到Plane。重拟合只更新模型，第二轮才按Plane重算接缝归属。数据项含固定解析支撑的顶点距离、法向残差、观测与解析主曲率差；长度/距离/面积按中位边长和正面积归一化。非负边代价使用曲率跳跃和主方向置信度，未实现高阶转角项。
 
@@ -207,7 +211,11 @@ BorderType.cut_by_concave_curve通过ConcaveCurveCut分派。auto模式先过滤
 
 `ReferenceSurface`支持Plane/Cylinder/Sphere/Cone/Torus/SplineExtrusion；非闭合候选由`SurfaceTracingCut`沿选定支持面追踪。闭合候选的既有PlaneCut/CylinderCut参数分派保留。旧PlaneTracingCut/CylinderTracingCut不是默认活动分派，旧类直接调用不据此宣称更快或更准。
 
-统一内核在原三角形上构造支持面的零值交线图，缓存支持值/边根/样条采样，必要时自适应细分求交；共面片作为二维区域处理，不把其内部三角边任意当返回路径。默认距离容差2e−6L、曲线容差max(10倍距离容差,2e−4L)、最大深度7；L为bbox对角线。仅受影响的面做受约束三角化，保留来源patch。
+统一内核在原三角形上构造支持面的零值交线图，共面片按二维区域处理。`SurfaceTracingCut` 的默认距离容差为 `max(1e-7*L, 100*eps*max(abs(vertices)))`，曲线容差为 `max(10*distance_tolerance, 2e-4*L)`，最大细分深度为 7。L 为包围盒对角线。`JointSurfaceCut` 单独使用 `max(2e-6*L, 1e-12)` 的默认距离容差。
+
+一次求交固定支持面参数，复用标量求值、边根与样条采样。同一支持面的多次兼容试切可复用已准备交线。自适应细分以支撑函数的区间界或距离界排除远离零集的子三角形。圆柱、球、圆锥凸域和平面包络可按整个子三角形的内侧证明剪枝。环面内侧另用子午面 `(rho, z)` 整盒落在管截面内的条件，避免漏掉跨孔折返的交线。
+
+受影响的原三角形才执行约束三角化，并保留来源 patch。原边存在分点时采用已排序的短边链，删除覆盖同一链的冗余长约束。二维坐标含非有限值或重复点时拒绝候选，Triangle 拒绝结果会转为 `SurfaceCutError`。已有面积、连通与 guide 分离验收仍在提交前执行。
 
 移除guide内部与原guide边后，按连接长度枚举返回路径，默认max_paths=32。guide与返回路径的并集必须连通且各顶点度为2；阻断精化面邻接后必须可分离、每条必需guide内部边确实跨分量，且无超过两面的边。按最短可接受闭环优先，并非保证所有几何上可能的闭合路径都已搜索。Torus上闭环可不分离，不能仅靠“找到了环”宣布切割成功。
 
@@ -244,7 +252,9 @@ _prepare_part中的HoleFilling提示、调用和补面追加仍注释。统一�
 
 独立HoleFilling仍有单boundary_loop/多环覆盖限制；CylinderHoleFilling的调用次序翻面问题没有在本迭代统一解决。独立补洞实现存在不等于主链已启用。
 
-无凹边时进入finish_part，按第5节的Others门控细化后结束；两类cut都失败时保留part与剩余凹边日志，不执行终末VSA/后处理。每轮Continue cutting及其y/n停止判断已移除。成功但没有返回任何子part时报错，所有子part重新特征分区并独立迭代。当前有供残片标签后处理使用的逐层根源面映射，以及第5.1节的完整原孔继承；两者尚未形成通用导出契约。无进展检测、cap来源、全局封口及实体体积一致性仍未完成。
+无凹边或仅剩认证孔线时进入 `finish_part`，按第 5 节的 Others 门控细化后结束。无交互 `auto` 切割失败且仍有非孔凹线时，`recover_planar_ends` 可从混合 Others 中提取法向相反、位于轴向两端的精确平面。每端至少 3 面、面积至少占该 patch 的 5%，并检查所有三角形顶点贴合对应端平面。剩余面按连通分量保留，重建 patch 图并更新孔注解。该分支仅改面标签，原始顶点与三角形保持，并跳过常规终末 VSA。其他切割失败场景保留 part 和剩余凹边日志。
+
+成功切割但未返回子 part 时报错。所有子 part 重新特征分区并独立迭代。残片处理的逐层根源面映射及第 5.1 节的原孔继承尚未形成通用导出契约。无进展检测、切口封盖来源、全局封口和实体体积一致性仍待处理。
 
 ## 10. 与 CSG 的接口现状和目标
 
@@ -254,11 +264,11 @@ _prepare_part中的HoleFilling提示、调用和补面追加仍注释。统一�
 
 若并集可沿同一方向拉伸，该方向必须与所有非平面侧面的法向垂直。两块抛物柱面的法向分别与 (2x,0,1) 和 (2x,1,0) 平行，各自要求拉伸方向平行于 y、z，因而没有共同的非零方向。这些抛物柱面开区域也不属于其余五类的标准曲面。已按方程绘制合并、拆分和底面图，PNG 为本机产物，不随 Git 同步。 [本机渲染图](C:/Users/ruan/.codex/visualizations/2026/11/04/01a1a52c-dee2-7891-bc46-9220e27cde94/orthogonal_extrusions_counterexample.png)。
 
-下一步先确定一致性相对于原构造历史还是所选重建实例。单实体候选需要用整个封闭块的边界与占据检验共同参数。无法通过单实体检验时，可用多个候选的平面覆盖范围提出局部细分，再验证各子片归属及布尔结果。整实体认证和跨实例细分仍未接入 Seg 或 CSG。
+单实体候选的共同参数需要用整个封闭块的边界与占据检验。当前 CSG 后置复核已经接入连通性／平面证据拆分、源截面和轮廓约束。拆分只构造临时 CSG patch 图，保存的分割仍是原自动切割的面标签。完全共面且连通的归属、一般曲面分解和整实体认证仍需独立处理。[CSG 端实现与验证](CSG_TECHNICAL_DOCUMENTATION.md#1010-跨组件支撑复核与导出一致性)
 
 ### 10.1 合并 objects 与分离保存 PLY / SEG
 
-Notebook 最终展示/导出单元取完整样本名第一个 `_` 之前的数字前缀（保留前导零）作为 `MODEL_ID`，写到 `experiments/our_{OUTPUT_MODE}/test/<MODEL_ID>/`。`WRITE_FINAL_RESULT` 默认 `False`，打开后写固定名称 `seg.ply`、`seg.seg`、`seg.npz`。任一同名产物存在时，默认提前报错；只有主动设 `OVERWRITE_FINAL_RESULT=True` 才继续。结果展示独立于保存开关。
+Notebook 最终展示与导出单元取完整样本名首个 `_` 前的数字前缀（保留前导零）作为 `MODEL_ID`，写入 `experiments/our_{OUTPUT_MODE}/test/<MODEL_ID>/`。当前保存的 `WRITE_FINAL_RESULT=True` 与 `OVERWRITE_FINAL_RESULT=True` 会覆盖该目录中的 `seg.ply`、`seg.seg`、`seg.npz`。将写出开关设为 `False` 可单独查看结果。写出开启且覆盖关闭时，任一同名文件存在即报错。
 
 - `merge_segmented_objects(objects) -> (v, f, face_seg_ids)`：仅合并，不写文件。按 objects 顺序拼接顶点/面，面索引增加累计顶点偏移，不焊接重合顶点、不删面、不重排面。`patch` 支持列表或字典，按列表顺序或字典插入顺序遍历非空 patch，分配连续全局 ID `0..K-1`；不同 object 的相同局部 patch_id 仍分配不同 ID。空 patch 不占编号。缺失/重复面归属、非整数及越界索引报错；不静默修复分区。
 - `write_seg_ply(v, f, face_seg_ids, ply_path)`：独立保存 `seg.ply`，通过 `trimesh.Trimesh(..., process=False)` 保留面顺序。第 i 个分块使用公用 `colors[i]`，RGB 按 `(colors[face_seg_ids] * 255).astype(uint8)` 写入面属性。当前调色板有 500 色；ID 超出颜色表时明确报错，不循环复用颜色。
@@ -328,18 +338,20 @@ Notebook分开控制VISUALIZE_VSA/PARTS/CUTS/SELECTION、VERBOSE及写出开关�
 
 ## 12. 环境与验证边界
 
-当前仓库路径为 `/home/ruancz/project/segmentation_reconstruct`，`HEAD=64cc88c`。Seg 与 CSG Notebook 元数据均为 py39 / Python 3.9.23；元数据只表示保存时内核，不证明未来运行实际选中同一解释器。本次交接未安装或重查依赖，也未运行 Ruff。
+当前仓库路径为 `/home/ruancz/project/segmentation_reconstruct`，核对基线为 `feb7725`。Seg 与 CSG Notebook 保存的内核元数据均为 py39 / Python 3.9.23。本轮只做文档核对。
 
 验证优先使用同模型分割阶段快照，比较面积、绕向、共享边连通性、patch完整覆盖、source-face 归属与拓扑。边界顶点或隐式场残差都不是整条离散折线对解析曲面的 Hausdorff 上界。参数后端还需单独验证最终 CSG 占据、表面和法向。
 
 ## 13. 验证与交接边界
 
 - 实现阶段此前在本机实跑的相关分组为：参数切割与控制参数 49 项、精确 surface cut 12 项、样条 7 项、分割合并 25 项通过。测试组可能交叉，不机械相加；24082 两种后端及第11节 7 个样例的模型实验也在实现阶段完成。
-- ABC 1,000 件的原始自动批跑、固定域评分和定向复跑已归档。曲面合并中，若现有两个 patch 均不支持所试的圆锥或环面类型，每个初值最多执行 64 次残差评估，最终仍按已有几何与接缝条件验收。定向复跑恢复了 6 件闭环切割异常与 2 件源面遗漏，完整千件尚未重跑。详见 [实验清单](experiments/baseline.md#25-abc-chunk-0000-自动重建实验)。
+- 历史 ABC 自动批跑的定向修复恢复了 6 件闭环切割异常与 2 件源面遗漏。若合并的两个 patch 均无所试圆锥或环面类型的支持，每个初值最多执行 64 次残差评估，仍按既有几何与接缝条件验收。[历史实验](experiments/baseline.md#25-abc-chunk-0000-自动重建实验)
+- 2026-12-06 的实跑产物包括同一清单的 1,000 件基准、随后复用产物生成的合成对照，以及独立超时和低分复查。跟进阶段的切割相关分组为 32 项通过。`00009187` 修复退化三角化后端到端完成（111.586 s，IoU 约 0.329），`00008552` 推进到 CSG 环面拟合仍超时。`00000407` 在独立复跑中完成（107.827 s，IoU 约 0.961）。最终代码的全量指标仍待实跑。[协议、快照与逐件记录](experiments/baseline.md#29-2026-12-06-abc-千件重跑与后续定向验证)
 - 2026-11-29 实跑的 27 个 Success 自动结果均进入 CSG，13 个带标注样本另有人工回放。切割的源面归属对照与 CSG 几何指标层次不同。`00140750` 在未被任一方案切穿的源三角面上，面积加权归属一致率 94.87%，该范围覆盖 98.57% 原始表面积。两种结果的 CSG 配对指标一致。[协议与产物](experiments/baseline.md#26-success-自动与人工切割配对实验)
 - 20 件自动／GT 的归档中，`00025611`、`00140553`、`00140982` 的明显差距定位到分割跨支撑混合，依据 GT 对照局部重新归属；`00025183` 同时涉及自动分区与 CSG 样条接触表达。定向方案和已保留的 GT 辅助结果不等于默认分割器解决了这些情况。[逐件来源](experiments/our_auto_vs_gt/summary.json)
-- 路径配置实现阶段曾检查四种输入／输出组合及三个临时导出文件。本轮文档收尾只核对配置段、相关代码及已有结果，没有重跑 pytest、模型、导出或 Notebook 内核。
+- 路径配置实现阶段曾检查四种输入／输出组合及三个临时导出文件。2026-12-06 文档核对检查了保存配置、相关代码、产物路径和已有结果。本轮未执行 pytest、模型、导出、重评分或 Notebook 内核，可视化仍缺浏览器验收。
 - 参数路线已有 7 样例的离散分区对照，另有 2 件 Notebook 案例用参数路线恢复 CSG 和 SCAD 导出。仍待在同一批输入上按统一设置与精确路线比较实体、多分辨率占据、表面与法向。
-- 仍待专项验收：多-guide/trimmed 参数域、cap/封口/体积、全局来源导出、Seg→CSG 回读、多圆柱分组、G1 网络归并、孔启发式及跨实例共面归属。
+- 跨组件实验已从源 OBJ 新跑冻结 32 件及当前示例。前后共用新分割，局部拆分和截面假设发生在 CSG 端。2026-12-10 文档核对复核了这些记录，本轮未执行任何分割测试、模型或几何评分。[最新配对协议](experiments/baseline.md#210-跨组件-patch-的全新配对回归)
+- 仍待专项验收：多-guide/trimmed 参数域、cap/封口/体积、全局来源导出、完整 Seg→CSG 数据契约、多圆柱分组、G1 网络归并、孔启发式及连通共面区域的精确归属。
 
 快照、渲染产物与清理范围统一记录在 `PROJECT_CONTEXT.md`。

@@ -84,6 +84,49 @@ def test_openscad_export_does_not_load_ocp(tmp_path, monkeypatch):
         export_csg(box(), tmp_path / "model.stl")
 
 
+def test_openscad_export_preserves_shared_box_face_coordinates(tmp_path):
+    angles = [0, 0, 0]
+    right = box(center=(34.41416311264038, 0, 0), size=(43.98312854766846, 2, 1), euler_xyz_degrees=angles)
+    left = box(center=(6.211299419403076, 0, 0), size=(12.422598838806152, 2, 2), euler_xyz_degrees=angles)
+    path = export_csg({"op": "UNION", "children": [right, left]}, tmp_path / "joint.scad")
+    source = path.read_text(encoding="utf8")
+    for node in (right, left):
+        params = node["parameters"]
+        assert f"translate([{params['center'][0]}," in source
+        assert f"cube([{params['size'][0]}," in source
+
+
+@requires_ocp
+def test_obj_export_fuses_touching_solids_and_rejects_empty_output(tmp_path):
+    import trimesh
+
+    path = tmp_path / "joint.obj"
+    left = box()
+    right = box(center=(2, 0, 0), size=(2, 2, 1))
+    export_csg({"op": "UNION", "children": [left, right]}, path)
+    mesh = trimesh.load_mesh(path)
+    assert mesh.is_volume
+    assert mesh.body_count == 1
+    assert mesh.volume == pytest.approx(12.0)
+    with pytest.raises(ValueError, match="no watertight OBJ"):
+        export_csg({"op": "EMPTY"}, path)
+    assert trimesh.load_mesh(path).volume == pytest.approx(12.0)
+
+
+@requires_ocp
+def test_obj_export_uses_scad_spline_profile_by_default(tmp_path):
+    import trimesh
+
+    node = spline_node()
+    # SCAD uses this stored polygon even when a separate exact spline exists.
+    node["parameters"]["polygon"] = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
+    scad = export_csg(node, tmp_path / "profile.scad")
+    assert "polygon(points=[[-1, -1], [1, -1], [1, 1], [-1, 1]])" in scad.read_text()
+    obj = export_csg(node, tmp_path / "profile.obj")
+    mesh = trimesh.load_mesh(obj)
+    assert mesh.is_volume and mesh.volume == pytest.approx(8.0)
+
+
 def test_missing_ocp_has_installation_hint(monkeypatch):
     def unavailable(name):
         raise ModuleNotFoundError(name)

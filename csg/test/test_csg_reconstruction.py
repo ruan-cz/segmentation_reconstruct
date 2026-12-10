@@ -1183,7 +1183,11 @@ def test_drafted_extrusion_from_noncongruent_caps():
     assert np.all(csg_contains(ir, face_points - offsets))
     assert not np.any(csg_contains(ir, face_points + offsets))
     scad = csg_to_openscad(ir)
-    assert "linear_extrude(height=0.01, scale=0.97, slices=1" in scad
+    options = scad.split("linear_extrude(", 1)[1].split(")", 1)[0]
+    height, scale, slices, _ = (value.split("=")[1] for value in options.split(", "))
+    assert float(height) == pytest.approx(0.01)
+    assert float(scale) == pytest.approx(0.97)
+    assert int(slices) == 1
     assert "polygon(points=" in scad
     assert "intersection()" not in scad and "cube(" not in scad
 

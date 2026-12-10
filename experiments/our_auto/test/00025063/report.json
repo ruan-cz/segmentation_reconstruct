@@ -1,68 +1,71 @@
 {
-  "surface_coverage": 1.0,
-  "missing_patch_ids": [],
-  "mean_fitting_error": 6.761971566198557e-06,
-  "voxel_iou": null,
-  "missing_volume_ratio": null,
-  "extra_volume_ratio": null,
-  "volume_consistency": null,
-  "model": "00025063",
-  "input_mode": "auto",
-  "input_sha256": "4376745761b48442f59c4f1557a89c2b44e9413481edca6d1b265e853abf152d",
+  "id": "00025063",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025063_9347be1a9dad4e70852dcce2_trimesh_000.obj",
+  "notebook_group": "success",
+  "status": "ok",
+  "seed": 13,
+  "segmentation": {
+    "cut_mode": "auto",
+    "pre_split_angle_degrees": 83,
+    "primitive_fit_threshold": 0.95,
+    "terminal_fit_threshold": 0.97,
+    "vsa_max_proxies": 50,
+    "vsa_max_iters": 50,
+    "max_fragment_area_ratio": 0.03,
+    "surface_cut_backend": "mesh",
+    "parametric_fallback": true,
+    "visualize": false,
+    "verbose": false,
+    "visualize_selection": false,
+    "visualize_vsa": false
+  },
+  "reconstruction_wall_seconds": 6.496731135062873,
+  "parts": 1,
   "patches": 11,
-  "candidates": 4,
   "primitives": 4,
-  "edges": 1208,
-  "watertight": true,
-  "primitive_types": {
-    "EXTRUSION": 1,
-    "CYLINDER": 1,
-    "CONE": 2
+  "segmentation_seconds": 3.329489542171359,
+  "csg_seconds": 2.725115254987031,
+  "reconstruction_path": "segmented",
+  "mesh_refined": false,
+  "component_refinement": {
+    "status": "baseline_high_agreement"
   },
-  "input": "experiments/our_auto/test/00025063/seg.ply",
-  "search": {
-    "search_score": 1.049985665503322,
-    "patch_coverage": 1.0
+  "provenance": "fresh_auto_component_csg",
+  "csg_frame": "source",
+  "mesh_backend": "validated_brep_tessellation",
+  "obj_watertight": true,
+  "step": true,
+  "step_error": null,
+  "obj_export_error": null,
+  "ir_metrics": {
+    "voxel_iou": 0.9999842715361991,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 1.572871118940514e-05,
+    "volume_consistency": 0.9999842715361991,
+    "voxel_pitch": 0.007587511620957468
   },
-  "selected_variant": "fresh",
-  "selection_reason": "automatic rerun with terminal boundary reconciliation",
-  "validation": {
-    "48": {
-      "voxel_iou": 1.0,
-      "missing_volume_ratio": 0.0,
-      "extra_volume_ratio": 0.0,
-      "volume_consistency": 1.0,
-      "voxel_pitch": 0.01547852262854576,
-      "target": "ray",
-      "occupied_cells": 15674,
-      "target_cells": 15674
-    },
-    "96": {
-      "voxel_iou": 0.976814242326971,
-      "missing_volume_ratio": 0.0002274507821779676,
-      "extra_volume_ratio": 0.02350324749172332,
-      "volume_consistency": 0.9772536428747839,
-      "voxel_pitch": 0.00773926131427288,
-      "target": "ray",
-      "occupied_cells": 121470,
-      "target_cells": 118707
-    },
-    "boundary_correctness": 1.0,
-    "csg_bounds": [
-      [
-        -0.36420055780595845,
-        -0.13378639032094794,
-        -0.31540696197122003
-      ],
-      [
-        0.36420055780595845,
-        0.13378639032103065,
-        0.31540696197122003
-      ]
-    ],
-    "bounds_overshoot": 0.000137507671610685,
-    "outside_reference_volume_ratio": 0.0
+  "baseline_ir_metrics": {
+    "voxel_iou": 0.9999842715361991,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 1.572871118940514e-05,
+    "volume_consistency": 0.9999842715361991,
+    "voxel_pitch": 0.007587511620957468
   },
-  "exact_vertex_weld": true,
-  "comparison_file": "experiments/our_auto_vs_gt/summary.json"
+  "baseline_obj_metrics": {
+    "voxel_iou": 0.9999528138664318,
+    "missing_volume_ratio": 4.718613356821542e-05,
+    "extra_volume_ratio": 0.0,
+    "volume_consistency": 0.9999528138664318,
+    "voxel_pitch": 0.007587511428147168
+  },
+  "obj_metrics": {
+    "voxel_iou": 0.9999528138664318,
+    "missing_volume_ratio": 4.718613356821542e-05,
+    "extra_volume_ratio": 0.0,
+    "volume_consistency": 0.9999528138664318,
+    "voxel_pitch": 0.007587511428147168
+  },
+  "surface_distance_mean_pct": 0.6210027638991817,
+  "component_seconds": 4.554068702273071,
+  "export_scoring_seconds": 6.622292322106659
 }

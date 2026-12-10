@@ -1,8 +1,8 @@
 # MeshSegment CSG 重建技术文档
 
-> 本文档描述当前 CSG 重建部分的完整技术流程：从分割后的三角网格（segmented PLY）出发，到生成 OpenSCAD 或 STEP 文件的算法与技术。
+> 本文档描述从分割后的三角网格（segmented PLY）到 CSG IR、SCAD、STEP 与 OBJ 的技术流程。
 > 依据当前代码核实整理（`csg/graph_construct.py`、`primitive_fitting/fitting.py`、`primitive_fitting/geometry_primitive.py`、`csg/csg_core/`、`csg/csg_reconstruction.py`、`csg_process.ipynb`）。
-> 更新于 2026-12-03，核对 `HEAD=64cc88c` 及工作区。共面样条接触、沉孔渲染和 ABC 旧 IR 审计见第 10.8–10.9 节。各节实跑记录保留原协议，文档交接没有重跑几何实验。
+> 2026-12-10 核对 HEAD `feb7725` 与当前工作区。跨组件支撑复核及导出验证见第 10.10 节，分母和逐件来源见 [实验归档](experiments/baseline.md)。本轮为静态文档核对。
 
 ---
 
@@ -26,11 +26,13 @@ segmented PLY（面片带 RGB segment 颜色）
   ├─ [Step 5] ADD / SUBTRACT 分类                   csg_core/boolean.py
   ├─ [Step 6] Boolean hypotheses + beam search 选择  csg_core/boolean.py
   ├─ [Step 7] INTERSECTION 关系推断 + CSG IR 构建    csg_core/boolean.py
+  ├─ 跨组件支撑复核与候选验收                     csg_core/shared_patches.py
   │
   ├─ [Step 8] 几何验证（surface + voxel）            csg_core/validation.py
   └─ [Step 9] 输出格式选择                          csg_core/export.py
         ├─ OpenSCAD 代码生成                       csg_core/openscad.py
-        └─ STEP B-rep 构建与写入（可选 OCP）         csg_core/step.py
+        ├─ STEP B-rep 构建与写入（可选 OCP）         csg_core/step.py
+        └─ B-rep 三角化及 OBJ 回读                  csg_core/mesh.py
 ```
 
 支持的 primitive 类型：`CUBE`（含旋转 cube）、`CYLINDER`、`CONE`、`SPHERE`、`TORUS`、`INNER_TORUS`（向内圆角的实体）、`EXTRUSION`（多边形线性拉伸）、`SPLINE_EXTRUSION`（B 样条轮廓拉伸）。
@@ -196,7 +198,11 @@ plane 法向聚类 → 局部正交坐标系假设 → plane 表面转换到局�
 9. **质量门槛**：`maximum_error=0.05`，轴残差（法向与轴的平均 |dot|）超过即拒绝——剔除把"法兰顶面 + 倒角面"混作侧壁的伪棱柱；其他拒绝规则：最大侧面积占比 > 0.95 拒绝；侧面数 ≥ 10 且非矩形且 hull 顶点数 > 8 拒绝（防止吞并多特征装配体）；拟合中的 `scipy.spatial.QhullError`（退化共面点集）按失败处理。
 10. **面片朝向一致性**：汇总候选时，逐个面片比较观测法向与拉伸体预期法向。若强正向（点积 ≥ 0.8）和强反向（≤ −0.8）的面片各占候选面积 ≥ 8%，则剔除该拉伸体。一个布尔操作无法同时把模型外表面和凹槽内壁解释为同一实体；`00140982` 中连接顶部大平面和两个六角槽底的两条伪拉伸体因此被排除，两个六角槽仍作为 SUBTRACT 拉伸体保留。
 
-**当前限制**：轮廓由凸包恢复，凹多边形会被填平，需要后续从边界环恢复有序轮廓。
+**轮廓范围。** 上述基于 patch 的普通候选用凸包近似轮廓，凹角或孔可能被填平。ABC 批跑另有从源网格恢复凹轮廓和孔的复核路径，见第 10.9 节。
+
+**同形缩放的拔模拉伸（`DRAFTED_EXTRUSION`）。** 端盖路径可用两端盖及贯通侧壁拟合平截体。`_fit_drafted_cap_pair` 要求焊接后为单一封闭正体积壳，每个面片贴合外向支撑平面，全部壳顶点位于所有平面的内侧，且这些半空间能独立围成与原壳体积一致的凸体。由两平行端面的对应顶点验证轮廓存在同一正比例缩放与平面内平移后，以 `polygon`、`extent`、`top_scale`、`top_offset` 表示。OpenSCAD 使用带 `scale` 的 `linear_extrude`，STEP 用已验证的凸体半空间构造，IR 支持边界框与占据查询。只通过凸体认证时可保留带支撑裁剪的盒体候选。普通等截面拉伸继续走原路径。
+
+三角截面的 `00003194` 在已归档验证中得到 `DRAFTED_EXTRUSION`，固定域 IoU 与边界正确率均为 1.000。该表示支持平行、同形并按高度线性变化的凸截面。任意轴和不同形状间的一般放样仍搁置。
 
 **带锥度的刀具端面**：端盖对驱动候选仍以固定方向棱柱作为母体，但若观测端面的法向与拉伸轴存在 0.1°–20° 的偏差，IR 后处理会用两端观测平面半空间裁剪棱柱，保留锥度。该约束可表示渐变厚度的十字槽，不需要将错误固定厚度通过扩大槽体来补偿；仍不是任意放样曲面重建。
 
@@ -227,7 +233,7 @@ plane 法向聚类 → 局部正交坐标系假设 → plane 表面转换到局�
 
 **分组（`_curved_patch_groups`）**：
 
-- CYLINDER / SPHERE 用 **union-find 全对合并**，支持**不相邻**但参数一致的 patch 合并（处理解析曲面被 Boolean 切成多个不连通可见区域的情形）；
+- CYLINDER / SPHERE 用 union-find 全对合并，可拼接参数一致的非相邻 patch。圆柱种子的拟合率至少 0.8 时，以面积加权的面法向径向分量识别内外壁，其绝对值至少 0.8 才记为强方向。合并簇保留已知朝向，禁止相反方向的簇合并，即使中间存在无可靠朝向的碎片。薄壁件因此可分别保留外壁和内孔。
 - CONE / TORUS 仅沿图邻边扩张，torus 额外生成"边对"小假设组；
 - TORUS 种子除旧球面类型外，还纳入拟合率 < 0.82 的柱面/圆锥面，并生成单面片假设；多面片环面误差须 ≤ 1e-4，防止将不同圆角拼成一个母面。环面以观测区间裁剪；若接近世界轴且周向最大未观测角间隙 < 90°，只保留轴向裁剪，补全遮挡区域的回转母面，避免横向观测缺口形成假端面或孤立小体。
 - 配对容差：sphere 中心/半径差 ≤ 0.15r；cylinder 轴 12°、半径差 ≤ 4%、轴向区间间隙 ≤ max(0.005·scale, 0.10·r)——计算投影前先将两条 seed 轴的**符号对齐**，否则两段相距很远的同轴段可能因轴符号相反而虚报零间隙；cone 轴 15°、角差 8°、apex 距 ≤ 0.1·scale。
@@ -240,6 +246,8 @@ plane 法向聚类 → 局部正交坐标系假设 → plane 表面转换到局�
 | sphere | 线性 `lstsq` 解球心半径 | center、radius（max_nfev=300） | 见下方过滤 |
 | cone | 法向切平面方程 `lstsq` 估计 apex；点协方差的 3 个特征轴经轴向中位数确定符号；radial/axial 中位数 arctan 定初始角（clip [1°, 80°]） | apex、axis、angle（max_nfev=500，角界 [0.5°, 85°]） | 对 apex 反方向的点加 penalty；轴向中位数恰为 0 时保留两个符号假设 |
 | torus | 点协方差 + 法向协方差共 6 个轴假设；轴向/径向分解初始化 major/minor | center、axis、major/minor radius（max_nfev=600） | 要求 major > 1.05·minor 过滤退化 |
+
+圆锥的径向残差和反向罚项作为独立残差进入求解，避免符号抵消形成伪低误差。有限锥体的轴向区间限定于正向域。一次候选生成中重复的原语拟合按拟合器与有序 patch ID 复用，候选边界框也在查询中缓存。预处理遇到超时继续上报，便于按阶段归类。
 
 **Sphere 过滤**（两道）：
 
@@ -449,11 +457,11 @@ EMPTY:         false
 
 ---
 
-## 10. Step 9：OpenSCAD 与 STEP 输出
+## 10. Step 9：OpenSCAD、STEP 与 OBJ 输出
 
 **文件：`csg/csg_core/openscad.py`**
 
-入口 `csg_to_openscad(node, indent=0)` / `OpenSCADExporter.generate(csg_ir)`，对 CSG IR 递归序列化：
+入口 `csg_to_openscad(node, indent=0, facets=64, preview_render=True)` 或 `OpenSCADExporter.generate(csg_ir)`，对 CSG IR 递归序列化。标量、向量和变换矩阵保留浮点往返精度，避免中心和尺寸分别舍入拆开原有的共面接合。
 
 | IR 节点 | OpenSCAD 输出 |
 |---|---|
@@ -511,15 +519,16 @@ CSG 的叶节点必须有实体内外语义，自由曲线或单张曲面通常�
 ```python
 export_csg(csg_ir, "example_results/model.scad")  # 按后缀推断格式
 export_csg(csg_ir, "example_results/model.step")
+export_csg(csg_ir, "example_results/model.obj")
 export_csg(csg_ir, output_path, format="step", spline_mode="bspline", tolerance=1e-7)
 # 直接接口：csg_to_step(csg_ir, output_path, **options)
 # 类接口：STEPExporter.generate(csg_ir, output_path, **options)
 # 内存几何：csg_to_brep(csg_ir, **options) -> OCP TopoDS_Shape
 ```
 
-格式别名：`openscad/scad`、`step/stp`。原 `csg_to_openscad` 与 `OpenSCADExporter` 保持兼容。STEP 接口写文件并返回 `Path`，不返回源码文本。
+文件格式包括 `openscad/scad`、`step/stp` 与 `obj`。文件导出返回 `Path`。直接调用 `csg_to_openscad` 返回源码文本。
 
-**可选依赖**：在 Notebook 使用的 Python 环境中执行 `python -m pip install -r csg/requirements-step.txt`。本机最终验证使用 Python 3.12.3、`cadquery-ocp-novtk 7.9.3.1.1`；依赖文件限定 `>=7.9.3.1.1,<8`。只在 STEP/B-rep 功能被调用时加载 OCP；缺少依赖会提示安装命令，不影响 OpenSCAD。
+**可选依赖**。STEP 和 OBJ 需要 OCP，由 `csg/requirements-step.txt` 登记。此前 Python 3.12.3 的 STEP 验证和本阶段 Python 3.10.12 的导出回归属于不同环境。OCP 仅在相应导出或 B-rep 功能调用时加载。
 
 | IR 类型 | STEP 几何构建 |
 |---|---|
@@ -649,7 +658,7 @@ python -B -m pytest -p no:cacheprovider csg/test/test_step.py csg/test/test_vali
 
 ### 10.7 Notebook 案例的 SCAD 网格归档
 
-`csg_to_openscad` 序列化布尔树，现有 `export_csg` 文件接口可直接写 SCAD 或 STEP。历史 32 件另用 OpenSCAD 2021.01 CLI 执行完整布尔渲染，经 STL 回读并导出 `csg.obj`。D²CSG 评测中的 `experiments/d2csg_results.py::_render_scad` 提供同一路径的 OpenSCAD 调用与非空网格检查。历史 Ours 原件位于 `/pub/data/ruancz/Ours/notebook_20261130/test`，由 [Notebook 索引](experiments/notebook_baseline_results.json) 定位。
+`csg_to_openscad` 序列化布尔树。历史 32 件另用 OpenSCAD 2021.01 CLI 执行完整布尔渲染，经 STL 回读并导出 `csg.obj`。D²CSG 评测中的 `experiments/d2csg_results.py::_render_scad` 提供同一路径的 OpenSCAD 调用与非空网格检查。历史 Ours 原件位于 `/pub/data/ruancz/Ours/notebook_20261130/test`，由 [Notebook 索引](experiments/notebook_baseline_results.json) 定位。
 
 - 27 件复用原 SCAD，另 5 件由 `csg.json` 序列化，按 `normalization.json` 在 SCAD 外层应用 `x_source = scale * x_csg + center`。两批 `csg.obj` 均处于原模型坐标。
 - `csg.obj` 的 32 件均已回读，29 件水密。与 B-rep 或占据场得到的 `reconstruction.obj` 分别记录。STEP 归档有 30 件，另 2 件的 B-rep 未通过与 IR 的占据一致性检查，保留其占据场三角化网格。
@@ -664,9 +673,25 @@ python -B -m pytest -p no:cacheprovider csg/test/test_step.py csg/test/test_vali
 - `00140936` 的异常在两种分割输入下都出现，问题位于 CSG 刀具组合／渲染。`_join_countersink_cutters` 把满足同轴及接触条件的沉孔刀具合为连续旋转轮廓，避免独立刀具留下接近重合的环缝。报告用 `before_auto` 对照 `after`：零面积面 4→0，统计的微小面 610→8（前后面积阈值随网格变化），四个受检孔口环均无残留微小面。
 - `00025611`、`00140553`、`00140982` 的自动输入差距定位为分割跨支撑混合，归档分别局部拆分环带／孔壁、沿臂梁接触线拆分共面片、恢复凹圆柱条带归属；这些是 GT 辅助的定向归档，不是默认管线的通用修复。`00140553` 对原模型的回退评分仍仅约 0.866（IoU@96）。
 
-### 10.9 ABC 截面拉伸后备实验
+### 10.9 ABC 源截面复核与分层拉伸
 
-`csg/csg_core/prismatic.py::prismatic_hypotheses` 在原水密正体积网格上寻找两端盖，沿端盖三角形有向边恢复轮廓，按包含深度与绕向区分外轮廓和孔；同时检查侧壁方向和截面体积。无完整认证时仅提出由观测端盖生成的近似候选。它由 `experiments/abc0000_reconstruction/refine.py` 审计旧 IR 时调用，未接入 Notebook 或默认重建主链。81 条入选提案与旧结果分开；20 个 Success 对照未被替换。另有 `00000383_239bbf0e92974a32bd214366_004` 的独立环面空树恢复记录。[协议与验证边界](experiments/baseline.md#28-abc-iteration_01旧-ir-审计与拉伸假设)
+`csg/csg_core/prismatic.py::prismatic_hypotheses` 在源水密正体积网格上找两端盖，按面面积优先选择主法向，沿有向三角边恢复轮廓，用包含深度与绕向区分外环与孔。侧壁平行性、完整轮廓及体积用于认证。认证不足时可从观测端盖提出近似候选。此前 `refine.py` 针对旧 IR 的 81 条提案属于独立审计，另有 `00000383` 的环面空树恢复记录。[历史协议](experiments/baseline.md#28-abc-iteration_01旧-ir-审计与拉伸假设)
+
+`layered_prismatic_hypothesis` 用最大面积三角形的法向定轴。要求 3–8 个可靠轴向站位跨越原物体两端，斜向面面积至多占 0.5%。取相邻站位中点的闭合截面恢复有序轮廓和孔，再将各段现有拉伸 IR 求并。候选与原网格的较小／较大体积比须至少为 0.97，作为 IoU 的必要上界筛选。相邻站位之间若形变明显，仍由后续采样决定是否接收。
+
+`benchmark.py` 的 `ours` 在分割和 CSG 构建后、剩余时间允许时调用 `refine_csg_with_mesh`，用源网格占据与法向两侧探针复核小范围布尔修改、包围裁剪、空树的加法候选及源截面。先用 20³ 网格和 384 个表面点（种子 13，偏移 0.004 倍对角线），入选候选再用 36³ 和 768 点（种子 29，偏移 0.005）复核。原树两项分数均至少为 0.95 时即保留。分层候选仅在初始 IoU < 0.5 或探针不足且无普通截面提案时尝试。
+
+有效占据格少于 16 或有效法向探针对少于 64 时，源截面候选可加密或缩小两侧偏移。分层和需要自适应探针且未经完整认证的截面，在两套探针上均须达到 IoU 与边界正确率各 0.97。普通修复也要在两套探针上满足改进门槛。该复核和 `ours_profile` 的独立超时复试由 ABC 批跑执行。Notebook 标准链仍直接搜索与验证，实验对照分数仍用固定域 48／96 与 1,024 个探针。[执行协议、归档及未完成项](experiments/baseline.md#29-2026-12-06-abc-千件重跑与后续定向验证)
+
+### 10.10 跨组件支撑复核与导出一致性
+
+基础搜索使用整块 patch ID 计算面积并限制重复归属。Notebook 在基础 IR 之后调用 `refine_component_csg`，优先用同名源 OBJ 检查几何。拆分候选使用同标签面上的邻接与共面证据，并为每个面保留唯一归属。重新拟合发生在临时面色标签和 patch 图中，发布的 Seg 文件仍记录该次自动分割。若分层支撑共用端面，沿源网格大面积支持的平面区间构造各层独立轮廓和孔。候选过量时，可用源投影轮廓裁剪原 IR。此分支可使用 `csg/requirements-refinement.txt` 中的 Shapely 2。
+
+验收用源网格两组独立占据和法向探针。默认粗探针为 24 格，确认探针为 54 格，粗 IoU 达到 0.985 保留基础结果。候选需达到两轮 IoU 增益 0.004，法向两侧正确率最多下降 0.01。候选还需在共同等距网格 IoU@96 提升至少 0.002。基线 IoU@96 ≥ 0.98 时保护其免于被分层截面近似替换。射线索引不可用时使用截面交点奇偶规则。这个方法提供受限候选，完整实例归属与精确曲面分解仍以源网格和独立验证为准。[实现](csg/csg_core/shared_patches.py)
+
+`csg_core/mesh.py` 的 OBJ 默认使用和 SCAD 相同的 `polygon` 样条截面，STEP 默认保留 `bspline`。OBJ 由 Open CASCADE B-rep 直接三角化，默认相对弦偏差 0.001、角偏差 0.05 rad。按模型尺度焊接接缝节点，检查三角网格的闭合、有向体积，并在写文件前回读 OBJ 检查。只有实验批处理在直接导出失败或质量退步时另作占据场网格，逐件报告记录后端和分辨率。
+
+阶段实测中，旧渲染的 `00140400` 和 `00141097` 有反向重合三角面，`00140750` 的共面盒体在 9 位有效数字序列化后产生约 3×10⁻⁸ 模型单位间隙。三件从同一 IR 直接导出的 B-rep 网格均水密。四件定向恢复用过已验证的分片和 GT 辅助标签，随后另从原始 OBJ 重跑全量。全量正式 OBJ 的配对检查会拒绝退步候选，`00024132` 因此保留同批新基线。跨组件定向回归 6 项、导出定向回归 5 项通过。最新 33 件 OBJ 水密，32 个 STEP 回读有效。OpenSCAD 界面和完整 STEP 回归仍缺本阶段验收。[配对协议及产物](experiments/baseline.md#210-跨组件-patch-的全新配对回归)
 
 ## 11. 公共 API 与运行入口
 
@@ -692,8 +717,11 @@ csg_ir, selected_primitives, search_report = reconstruct_csg_tree(
     primitive_candidates, patch_results,
 )   # infer_intersection_groups 与 build_csg_ir 在其内部调用
 
+# reference_mesh 优先从同名源 OBJ 加载
+from csg.csg_core.shared_patches import refine_component_csg
+csg_ir, component_report = refine_component_csg(csg_ir, target_mesh, reference_mesh)
 validation_report = validate_csg(
-    csg_ir, selected_primitives, patch_results, target_mesh=target_mesh,
+    csg_ir, selected_primitives, patch_results, target_mesh=reference_mesh,
 )
 openscad_source = csg_to_openscad(csg_ir)
 export_csg(csg_ir, output_path, format=output_format, **output_options)
@@ -707,9 +735,9 @@ export_csg(csg_ir, output_path, format=output_format, **output_options)
 | `our_manual` | `experiments/our_manual/test/<model_id>/seg.ply` | 输入同目录 |
 | `our_auto` | `experiments/our_auto/test/<model_id>/seg.ply` | 输入同目录 |
 
-第 4 节只负责按 `output_format` 写 `csg.scad` 或 `csg.step`，不自动写 IR、报告或渲染 OBJ；关闭时仅显示提示。`output_options` 可传 STEP 选项。相对路径基于内核工作目录，建议从仓库根目录运行；改来源或模型后必须重新预处理和重建。
+第 4 节按 `output_format` 选择 `csg.scad`、`csg.step` 或直接三角化的 `csg.obj`。`output_options` 可传对应导出选项。批处理另保存 IR、报告与 `reconstruction.obj`。使用备选 IR 时，基础搜索的 patch 覆盖、缺失编号和拟合误差保留在 `baseline_*` 字段。相对路径以 Notebook 内核工作目录为准，切换模型后重新执行预处理和重建。
 
-当前 `input_source="our_auto"`，但模型列表所有候选均注释，`sample_name` 是空元组，在 `model_id = sample_name.split(...)` 处报错。先取消一个样本的注释。后续配置为 `min_patch_faces=1`，启用 torus、voxel 验证和 patch 图，`export_model=False`、`output_format="openscad"`。本轮仅核对配置段与记录，未启动内核或复验 OCP。
+当前 `input_source="our_auto"`，`sample_name="00003194_2b97354c71234352a346768e_001"`，对应 `experiments/our_auto/test/00003194/seg.ply` 已存在。`min_patch_faces=1`，启用 torus、体素验证和 patch 图。`export_model=False`，`output_format="openscad"`。本轮核对了保存配置和输入文件。Notebook 图形显示及 OCP 导出未重新执行。
 
 历史记录（2026-10-13）：当时选用 `00023435_.../gt.ply`，保存配置为 `visualize_patches=True`、`output_format="step"`、`export_model=False`。验证进程关闭绘图并在内存临时开启导出，写出该模型的 STEP（73464 字节）和 SCAD（675 字节），STEP 回读为有效单实体；同时检查了关闭导出的分支及 Notebook 结构。此前四模型验证与 `00140710` 已知限制见第 10.4 节。
 
@@ -738,7 +766,7 @@ export_csg(csg_ir, output_path, format=output_format, **output_options)
 
 ```python
 PrimitiveCandidate(
-    primitive_type,      # CUBE/CYLINDER/CONE/SPHERE/TORUS/EXTRUSION/SPLINE_EXTRUSION
+    primitive_type,      # CUBE/CYLINDER/CONE/SPHERE/TORUS/EXTRUSION/SPLINE_EXTRUSION/DRAFTED_EXTRUSION
     parameters,          # 类型相关的几何参数（见各节）
     patch_ids,           # 该 candidate 解释的 patch 集合
     fitting_error,       # 归一化几何残差
@@ -752,8 +780,8 @@ PrimitiveCandidate(
 
 ## 13. 已知限制
 
-1. **共面面片的实体归属**：按 RGB 提取整块 patch。候选用 `patch_ids` 关联面片，评分按关联 patch 的总面积计算。圆柱/圆锥端盖须整片通过轴向与径向约束，多个候选同时请求同一个端盖 patch 时，该请求不会被接收。一个共面 patch 的不同子区无法分别提供端盖证据或计分。后续可用候选的有界端盖覆盖细分平面片，并以子片或三角形掩码记录归属，再检查布尔边界与占据。该方案及整实体认证尚未实现。几何反例见根目录 Seg 技术文档第10节。
-2. **凹轮廓**：EXTRUSION 轮廓用凸包恢复，不支持凹多边形、带孔轮廓、多连通轮廓（spline extrusion 部分缓解了该问题）。
+1. **共面面片的实体归属**。基础搜索按 RGB patch 及其面积计分，执行整片端盖约束。第 10.10 节的后置复核支持有连通性或局部平面证据的拆分和源截面候选。完全共面且连通的区域、一般自由曲面、精确实例边界及整实体认证仍需单独处理。[几何反例](SEG_TECHNICAL_DOCUMENTATION.md#10-与-csg-的接口现状和目标)
+2. **凹轮廓与放样**。基于 patch 的普通 `EXTRUSION` 候选仍以凸轮廓为主。ABC 源截面复核能恢复有证据的凹轮廓、孔及多外环，现有模型还支持同形缩放的拔模拉伸和少量轴向分层。自由曲线轴与一般变形截面的覆盖率和识别方案仍搁置。
 3. **一般仿射变换**：primitive 支持尺寸与旋转，但无统一的非均匀 scale/shear 变换优化。
 4. **小曲面欠约束**：曲面 patch 很小或法向分布不足时，轴/中心/半径可能欠约束。
 5. **搜索目标**：beam search 优化 patch coverage、拟合误差、置信度与复杂度，voxel IoU 未直接进入每个状态的评分，非全局几何最优。

@@ -1,0 +1,2 @@
+id,notebook_group,status,seconds,cadfit_seconds,cadfit_iou,watertight,solids,voxel_iou_48,voxel_iou_96,surface_distance_mean,surface_distance_p95,error,step_verified
+00025183,success,ok,931.1547800702974,922.2631123065948,0.9988075356824706,True,3,0.9990566037735849,0.9995849720350205,0.006803242388797015,0.013293190132456993,,True

@@ -1,0 +1,2 @@
+# Optional planar silhouette union for component refinement in csg_process.ipynb.
+shapely>=2,<3

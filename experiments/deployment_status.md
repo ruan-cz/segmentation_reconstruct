@@ -16,7 +16,7 @@
 
 ## 2. 本机项目清单
 
-更新日期为 2026-12-01。表中实验结果来自本阶段已归档的运行。
+核对日期为 2026-12-10。本节逐方法保留各自已归档的运行结果。
 
 | 项目 | 本机路径 | 源码／Git | 数据或结果 | 验证记录 | 当前状态 |
 |---|---|---|---|---|---|
@@ -26,6 +26,7 @@
 | Point2Cyl | `../csg/point2cyl` | `6a6b67e`，有 PyTorch 特征分解兼容修改 | [测试结果](point2cyl/test)，[ABC 固定域评测](abc0000_reconstruction/fixed.json) | Notebook 32/32 输出 OBJ，32 件水密，体积 IoU 中位数 0.496 | 本地 Point2Cyl + IGR 并集适配与诊断已归档 |
 | CAD-Recode | `/pub/data/ruancz/cad-recode` | `03e3262`，官方 v1.5 权重 | [逐案例结果](cad-recode/results.csv) | Notebook 31/32 导出 OBJ 与 STEP，26 件 OBJ 水密 | 点云推理已验证，`00023576` 的圆弧构造失败 |
 | cadrille | `/pub/data/ruancz/cadrille` | `d72acc6`，官方 RL 权重 | [逐案例结果](cadrille/results.csv) | Notebook 32/32 导出 OBJ 与 STEP，32 件 OBJ 水密 | 点云推理已验证 |
+| CADFit | `/pub/data/ruancz/CADFit`，`../csg/CADFit` 为兼容链接 | `e225bbca0a27edab55794996eaaad777feb0a739`，Python 3.10.12 的 `.venv` 随项目迁移 | [批量原件](cadfit/full_20261207)，[先导原件](cadfit/test)，[逐案例结果](cadfit/notebook_results.csv) | 非学习配置运行 Notebook，28/32 完成，26 件网格水密，4 件超时 | 迁移后的依赖和实验入口已验证，ABC 试跑已中止 |
 | Point2CAD | `../csg/point2cad` | 未发现 | 未发现 | 未运行 | 未开始 |
 | Split-and-Fit / NVDNet | `../csg/NVDNet` | 未发现 | 未发现 | 未运行 | 未开始 |
 | NeurCADRecon | `/pub/data/ruancz/NeurCADRecon` | `794a102`，逐件拟合 | [旧批跑](neurcadrecon/test)，[几何复核](neurcadrecon/geometry_recheck.json) | 600 步试跑导出 32 件，31 件水密。复核有 10 件 IoU 低于 0.75 | 短预算结果仅供排查 |
@@ -35,6 +36,8 @@
 FR-CSG 与 CAD-SIGNet 当前不列入部署表：本次检索未确认官方可运行代码。DeepCAD 作为数据集和序列表示基础，不作为统一点云／网格输入的独立重建部署项目。
 
 Notebook 的统一输入清单见 [manifest.json](point2cyl/test/manifest.json)，部署版本、检查点和运行参数见 [结果索引](notebook_baseline_results.json)。CAD-Recode 和 cadrille 共用 PyTorch 2.5.1+cu121 环境，在 V100 上使用 FP16 与 SDPA。Point2Cyl 使用项目内 `.venv`，复用本机 `d2csg` 的 Python 3.7 和 PyTorch 1.13.1+cu117，Chamfer CUDA 扩展安装在该 `.venv` 中。表中其他方法沿用已归档的运行记录。
+
+CADFit 在 2026-12-10 从旧同级目录完整迁移。迁移阶段对比了原件和副本的文件内容及链接，核验了 HEAD、Git 状态、Python 3.10.12、`cadquery`、`OCP`、`trimesh` 与本地 CADFit 模块导入。`cadfit/full_20261207` 实际指向 `/pub/data/ruancz/CADFit/bench_20261207`，`cadfit/test` 指向 `/pub/data/ruancz/CADFit/test_00025183`。先导配置中保留原命令路径以记录运行历史。[先导配置](cadfit/deployment.json) · [批量汇总](cadfit/notebook_summary.json) · [协议与计时口径](baseline.md#211-cadfit-几何基线)
 
 ## 3. NeurCADRecon 几何复核
 
@@ -72,9 +75,11 @@ Notebook 归档采用 Fusion Gallery 主干、独立预训练 IGR、8,192 个表
 
 以上为 2026-11-30 的 32 件历史批次，实际归档位于 `/pub/data/ruancz/Ours/notebook_20261130/test`，逐件 `manifest.json` 在其父目录。由 [Notebook 基线索引](notebook_baseline_results.json) 的 `methods.ours` 定位数据盘；仓库内已无 `experiments/ours/`，历史 32 件不是当前 GT 测试目录。
 
-当前 Success 结果分别在 [our_auto/test](our_auto/test)、[our_gt/test](our_gt/test) 和 [our_manual/test](our_manual/test)。auto 有 27 套分割、20 套 CSG，GT 有 20 套 CSG，manual 有 13 套分割。auto/GT 的 `reconstruction.obj` 来自 SCAD 渲染，不等同于历史 32 件同名文件。历史 40 组自动／人工统计见 [our_manual_vs_auto](our_manual_vs_auto/summary.json)，当前 20 对自动／GT 统计见 [our_auto_vs_gt](our_auto_vs_gt/summary.json)。按各批清单选择网格格式、配置与坐标，不跨批混用。
+当前 [our_auto/test](our_auto/test) 的正式自动产物覆盖冻结 32 件和 `00003194`。每件有 `seg.{ply,seg,npz}`、`normalization.json`、`csg.json`、`csg.scad`、`reconstruction.obj` 和 `report.json`，32 件另有 `reconstruction.step`。请按报告的 `mesh_backend` 查看 OBJ 来源。30 件采用 B-rep 三角化，3 件采用 224 格占据场。保留的 `notebook_20261130.*` 和定向修正产物按各自的文件名及报告溯源。[精简汇总](our_auto/ours_notebook_quality_report.csv) · [正式实验协议](baseline.md#210-跨组件-patch-的全新配对回归)
 
-2026-12-03 文档核对只读检查了上述 Ours 归档、配置和本机入口，未重新检查第三方运行环境，也未运行推理、渲染或评分。
+历史 40 组自动／人工和 20 对自动／GT 的分母、标签来源及 SCAD 导出方式保存在各自冻结表中。当前 `our_auto/test` 已发布后续纯自动结果。[自动／人工](our_manual_vs_auto/summary.json) · [自动／GT](our_auto_vs_gt/summary.json)
+
+2026-12-10 文档核对读取了上述配置、归档、逐件报告与链接目标。未重新部署或执行推理、渲染、导出、评分及测试。CADFit 环境的冒烟检查属于迁移阶段。
 
 ## 6. 单次运行登记字段
 

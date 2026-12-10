@@ -1,0 +1,82 @@
+{
+  "id": "00026055",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00026055_11394f3abb83419b88f6eed9_trimesh_000.obj",
+  "notebook_group": "difficult_for_csg",
+  "status": "ok",
+  "seed": 13,
+  "segmentation": {
+    "cut_mode": "auto",
+    "pre_split_angle_degrees": 83,
+    "primitive_fit_threshold": 0.95,
+    "terminal_fit_threshold": 0.97,
+    "vsa_max_proxies": 50,
+    "vsa_max_iters": 50,
+    "max_fragment_area_ratio": 0.03,
+    "surface_cut_backend": "mesh",
+    "parametric_fallback": true,
+    "visualize": false,
+    "verbose": false,
+    "visualize_selection": false,
+    "visualize_vsa": false
+  },
+  "reconstruction_wall_seconds": 61.10970013588667,
+  "parts": 1,
+  "patches": 19,
+  "primitives": 11,
+  "segmentation_seconds": 51.48094767704606,
+  "csg_seconds": 9.403151822276413,
+  "reconstruction_path": "segmented",
+  "mesh_refined": false,
+  "component_refinement": {
+    "status": "component_section_sweep",
+    "patch_splits": 10,
+    "confirmation_before": [
+      0.4326597891266661,
+      0.7916666666666666
+    ],
+    "confirmation_after": [
+      0.9103598691384951,
+      0.83984375
+    ],
+    "voxel_iou_96_before": 0.4101283280353869,
+    "voxel_iou_96_after": 0.8994341606716629
+  },
+  "provenance": "fresh_auto_component_csg",
+  "csg_frame": "source",
+  "mesh_backend": "validated_brep_tessellation",
+  "obj_watertight": true,
+  "step": true,
+  "step_error": null,
+  "obj_export_error": null,
+  "ir_metrics": {
+    "voxel_iou": 0.8994341606716629,
+    "missing_volume_ratio": 0.06737742086225099,
+    "extra_volume_ratio": 0.03689921943958878,
+    "volume_consistency": 0.9695217985773378,
+    "voxel_pitch": 0.007717988949505328
+  },
+  "baseline_ir_metrics": {
+    "voxel_iou": 0.4101283280353869,
+    "missing_volume_ratio": 0.1559217016563111,
+    "extra_volume_ratio": 1.0580833866975892,
+    "volume_consistency": 0.5257176652563578,
+    "voxel_pitch": 0.007717988949505328
+  },
+  "baseline_obj_metrics": {
+    "voxel_iou": 0.412176742304191,
+    "missing_volume_ratio": 0.1536890565776493,
+    "extra_volume_ratio": 1.053271950016442,
+    "volume_consistency": 0.5264313568278728,
+    "voxel_pitch": 0.007717988949505328
+  },
+  "obj_metrics": {
+    "voxel_iou": 0.8994341606716629,
+    "missing_volume_ratio": 0.06737742086225099,
+    "extra_volume_ratio": 0.03689921943958878,
+    "volume_consistency": 0.9695217985773378,
+    "voxel_pitch": 0.007717988949505328
+  },
+  "surface_distance_mean_pct": 0.7452327586974485,
+  "component_seconds": 22.65329957380891,
+  "export_scoring_seconds": 50.50265590893105
+}

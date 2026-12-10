@@ -5,8 +5,14 @@ import numpy as np
 from . import candidates as candidate_module
 
 
+def _number(value):
+    # Round-trip the fitted coordinates. Rounding a box's center and size
+    # independently to nine digits can separate two exactly shared faces.
+    return repr(float(value)).removesuffix(".0")
+
+
 def _format_vector(values):
-    return "[" + ", ".join(f"{float(value):.9g}" for value in values) + "]"
+    return "[" + ", ".join(_number(value) for value in values) + "]"
 
 
 def _format_matrix(values):
@@ -75,7 +81,7 @@ def _serialize(node, indent=0, preview_render=True):
         polygon = "[" + ", ".join(_format_vector(point) for point in profile["profile"]) + "]"
         return (
             f"{padding}translate({_format_vector(profile['axis_point'])}) "
-            f"rotate(a={angle:.9g}, v={_format_vector(rotation_axis)}) "
+            f"rotate(a={_number(angle)}, v={_format_vector(rotation_axis)}) "
             f"rotate_extrude(convexity=10) polygon(points={polygon});"
         )
     if operation in {"UNION", "DIFFERENCE", "INTERSECTION"}:
@@ -141,14 +147,14 @@ def _serialize(node, indent=0, preview_render=True):
             center = point - 0.5 * span * normal
             constraints.append(
                 f"{padding}  translate({_format_vector(center)}) "
-                f"rotate(a={angle:.9g}, v={_format_vector(rotation_axis)}) "
+                f"rotate(a={_number(angle)}, v={_format_vector(rotation_axis)}) "
                 f"cube({_format_vector([2 * span, 2 * span, span])}, center=true);"
             )
         return f"{padding}intersection() {{\n{base}\n" + "\n".join(constraints) + f"\n{padding}}}"
     if operation == "SPHERE":
         center = _format_vector(parameters["center"])
         base_padding = padding + "  " if parameters.get("clip_bounds") is not None else padding
-        base = f"{base_padding}translate({center}) sphere(r={float(parameters['radius']):.9g});"
+        base = f"{base_padding}translate({center}) sphere(r={_number(parameters['radius'])});"
         return _clip_shape(base, parameters.get("clip_bounds"), padding)
     if operation in {"CYLINDER", "CONE"}:
         axis = np.asarray(parameters["axis"])
@@ -159,17 +165,17 @@ def _serialize(node, indent=0, preview_render=True):
         angle, rotation_axis = _axis_rotation(axis)
         if operation == "CYLINDER":
             shape = (
-                f"cylinder(h={height:.9g}, "
-                f"r={float(parameters['radius']):.9g}, center=false);"
+                f"cylinder(h={_number(height)}, "
+                f"r={_number(parameters['radius'])}, center=false);"
             )
         else:
             radius0 = float(max(0.0, extent[0]) * np.tan(parameters["angle"]))
             radius1 = float(max(0.0, extent[1]) * np.tan(parameters["angle"]))
-            shape = f"cylinder(h={height:.9g}, r1={radius0:.9g}, r2={radius1:.9g}, center=false);"
+            shape = f"cylinder(h={_number(height)}, r1={_number(radius0)}, r2={_number(radius1)}, center=false);"
         base_padding = padding + "  " if parameters.get("clip_bounds") is not None else padding
         base = (
             f"{base_padding}translate({_format_vector(start)}) "
-            f"rotate(a={angle:.9g}, v={_format_vector(rotation_axis)}) {shape}"
+            f"rotate(a={_number(angle)}, v={_format_vector(rotation_axis)}) {shape}"
         )
         return _clip_shape(base, parameters.get("clip_bounds"), padding)
     if operation == "TORUS":
@@ -180,8 +186,8 @@ def _serialize(node, indent=0, preview_render=True):
         base_padding = padding + "  " if parameters.get("clip_bounds") is not None else padding
         base = (
             f"{base_padding}translate({center}) "
-            f"rotate(a={angle:.9g}, v={_format_vector(rotation_axis)}) "
-            f"rotate_extrude(convexity=10) translate([{major:.9g}, 0, 0]) circle(r={minor:.9g});"
+            f"rotate(a={_number(angle)}, v={_format_vector(rotation_axis)}) "
+            f"rotate_extrude(convexity=10) translate([{_number(major)}, 0, 0]) circle(r={_number(minor)});"
         )
         return _clip_shape(base, parameters.get("clip_bounds"), padding)
     if operation in {"EXTRUSION", "SPLINE_EXTRUSION", "DRAFTED_EXTRUSION"}:
@@ -199,14 +205,14 @@ def _serialize(node, indent=0, preview_render=True):
         if operation == "DRAFTED_EXTRUSION":
             offset = np.asarray(parameters["top_offset"], dtype=float)
             transform[:3, 2] = axis + (basis @ offset) / height
-            scale_option = f", scale={float(parameters['top_scale']):.9g}, slices=1"
+            scale_option = f", scale={_number(parameters['top_scale'])}, slices=1"
         profile = parameters.get("polygon", parameters.get("control_points_2d"))
         polygon = "[" + ", ".join(
             _format_vector(point) for point in profile
         ) + "]"
         return (
             f"{padding}multmatrix({_format_matrix(transform)}) "
-            f"linear_extrude(height={height:.9g}{scale_option}, convexity=10) polygon(points={polygon});"
+            f"linear_extrude(height={_number(height)}{scale_option}, convexity=10) polygon(points={polygon});"
         )
     raise ValueError(f"unsupported CSG operation: {operation}")
 

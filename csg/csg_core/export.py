@@ -18,7 +18,11 @@ def export_csg(csg_ir, path, *, format=None, **options):
         from .step import csg_to_step
 
         return csg_to_step(csg_ir, path, **options)
-    raise ValueError(f"unsupported output format: {output_format!r}; use 'openscad' or 'step'")
+    if output_format == "obj":
+        from .mesh import csg_to_obj
+
+        return csg_to_obj(csg_ir, path, **options)
+    raise ValueError(f"unsupported output format: {output_format!r}; use 'openscad', 'step' or 'obj'")
 
 
 __all__ = ["export_csg"]

@@ -1,28 +1,37 @@
 # 项目交接摘要
 
-更新于 2026-12-03。当前为 `main` / `HEAD=64cc88c`，相关代码、Notebook、测试和实验产物尚有未提交或未跟踪文件。历史实验在不同快照上运行，不能视为当前工作树的全量结果。
+交接核对于 2026-12-10。主仓库 HEAD 为 `feb7725`。工作区含未提交的 CSG、Notebook、文档和逐件产物，以及未跟踪的 CADFit 适配器、跨组件模块和实验表。续接以当前工作区为准，跨设备需同步实际文件并核对数据盘链接。
 
 ## 入口与有效配置
 
-- Seg：`mesh_segmentation.ipynb → pre_split(use_vsa=False) → mesh_segment`。`INPUT_SOURCE` 可选 `example_data`（`example_data/selected`）或 `abc`（本机 `/pub/data/ruancz/ABC/obj`）；当前最后一次赋值为 `abc`，`00003194_2b97354c71234352a346768e_001.obj` 存在。`OUTPUT_MODE` 选 `auto` 或 `manual`（交互 `tracing`），启用保存后写 `experiments/our_{auto,manual}/test/<model_id>/seg.{seg,ply,npz}`，默认关闭保存和覆盖。ABC 诊断样本全名在 Notebook `ABC_SAMPLE_NAME`。[Seg 技术文档](SEG_TECHNICAL_DOCUMENTATION.md)
-- CSG：`csg_process.ipynb` 的 `gt` 输入按完整样本名读 `example_data/final/ply/<sample_name>/gt.ply`，`our_auto`/`our_manual` 按数字前缀读 `experiments/our_{auto,manual}/test/<model_id>/seg.ply`。当前选 `our_auto`，但 `sample_name` 候选全被注释，需解除一个注释才能运行配置。启用导出时仅生成对应目录中的 `csg.scad` 或 `csg.step`，GT 对应 `experiments/our_gt/test/<model_id>/`；当前导出关闭。两本 Notebook 保存的内核元数据均为 py39 / Python 3.9.23。[CSG 技术文档](CSG_TECHNICAL_DOCUMENTATION.md)
+- **Seg Notebook**。`mesh_segmentation.ipynb → pre_split(use_vsa=False) → mesh_segment`。输入可选 `example_data/selected` 或本机 `/pub/data/ruancz/ABC/obj`。保存配置为 `INPUT_SOURCE="abc"`，`ABC_SAMPLE_NAME` 是空元组，先选择一个样本。`OUTPUT_MODE="auto"`，切割后端 `mesh`，阈值 83°／0.95／0.97，VSA 50／50。复制、保存、覆盖三个开关当前均为 `True`。复制开关实际把输入 OBJ 原名复制到 `example_data/selected/`，已有文件或符号链接时跳过。保存输出为 `experiments/our_{auto,manual}/test/<model_id>/seg.{ply,seg,npz}`。只预览时先关闭复制和写出。[Seg 技术文档](SEG_TECHNICAL_DOCUMENTATION.md)
+- **CSG Notebook**。`csg_process.ipynb` 当前为 `our_auto` 和 `00003194_2b97354c71234352a346768e_001`，读 `experiments/our_auto/test/00003194/seg.ply`。基础布尔搜索后执行 `refine_component_csg`，参考优先取同名源 OBJ。Torus、patch 可视化与体素验证打开，`export_model=False`，格式为 `openscad`，可选 `obj` 或 `step`。两本 Notebook 保存内核为 py39／Python 3.9.23。[CSG 技术文档](CSG_TECHNICAL_DOCUMENTATION.md)
+- **ABC 批处理**。`experiments/abc0000_reconstruction/benchmark.py` 使用固定清单及单件 120 秒预算。`ours` 执行自动分割、CSG 及带源网格检查的复核。`ours_profile` 独立复试有失败报告的样本。GT 标签从 `/pub/data/ruancz/ABC/seg` 与 `/pub/data/ruancz/ABC/raw/0000/feat` 用于诊断。
 
 ## 本阶段实跑与结果入口
 
-- **Notebook 32 件**：历史 Ours 原件及清单位于 `/pub/data/ruancz/Ours/notebook_20261130/`，不再使用仓库内 `experiments/ours`。32 件均有 IR、SCAD、SCAD 渲染的 `csg.obj`（29 件水密），及 B-rep/占据场三角化的 `reconstruction.obj`（22 件水密）；30 件有 STEP。与当前 Success 下同名文件的来源不同。[Notebook 索引](experiments/notebook_baseline_results.json)
-- **Success 自动／人工**：11 月 29 日的 27 自动、13 人工均完成 IR 和 SCAD，13 对的基元数、IoU@48/96、法向两侧正确率一致；自动组 14/27 同时达到三项 0.98。当前逐件分割分别归档在 `our_auto/test` 和 `our_manual/test`，历史报告与配对表集中在 [our_manual_vs_auto](experiments/our_manual_vs_auto)。不把更新后的自动结果混入历史配对。
-- **Success 自动／GT**：CSG Notebook 清单的另一批 20 个模型，`our_auto/test` 与 `our_gt/test` 各有 20 组 IR、SCAD、报告和渲染 OBJ；自动侧另外有 7 件仅分割。20 对的 IR 在报告的 @96 域内相同，但部分自动结果有 GT 辅助或沿用已人工核对的标签，不是纯自动成绩。`00140553` 的共同目标评分使用体素回退，IoU@96 为约 0.866。[协议](experiments/baseline.md#27-success-自动与-gt-输入对照) · [结果](experiments/our_auto_vs_gt/summary.json)
-- **ABC 千件**：旧固定域复评分复用历史产物，999/1,000 件进入统计，746 件配对有效，平均体积 IoU 为 Ours 0.762、Point2Cyl 0.442。[固定域汇总](experiments/abc0000_reconstruction/fixed.json)；后续 Ours 单方法 [iteration_01](experiments/abc0000_reconstruction/iteration_01/audit.json) 复用旧 IR，763 件可评分，81 件收录改进提案。20 个 Success 对照均未替换，5 个选例有渲染记录。这不是新版千件端到端重跑，提案未覆盖旧结果。[实验口径](experiments/baseline.md#28-abc-iteration_01旧-ir-审计与拉伸假设)
+- **Ours 全新配对重跑，批次 `20261208`**。冻结 Notebook 32 件加当前 `00003194` 从源 OBJ 自动分割并重建，正式文件覆盖 `experiments/our_auto/test/<id>/`。全 33 件共同网格 OBJ IoU@96 均值从 0.8327 到 0.9878，13 件提升，新跑基线达到 0.98 的 19 件均无下降。`# not consistent` 9 件从 0.6669 到 0.9744，7 件提升。正式产物回读确认 33 个 OBJ 水密，32 个 STEP 有效。跨组件回归 6 项通过。完整汇总和配对表因当时仓库配额存于 `/pub/data/ruancz/Ours/shared_patch_20261208_reports/`。[仓库精简汇总](experiments/our_auto/ours_notebook_quality_report.csv) · [实跑协议](experiments/baseline.md#210-跨组件-patch-的全新配对回归)
+- **SCAD／OBJ 导出与定向阶段**。SCAD 保留浮点往返精度，默认 OBJ 与 SCAD 共用采样样条轮廓并直接三角化 B-rep。导出定向回归 5 项通过。四件定向恢复及其来源见技术文档。正式 33 件来自全新配对重跑，`00141097` 的圆角结果使用源 OBJ、70° 预分割角度独立重跑。[导出及定向记录](CSG_TECHNICAL_DOCUMENTATION.md#1010-跨组件支撑复核与导出一致性)
+- **CADFit 几何基线**。冻结 32 件中 28 件完成、4 件达到 3600 秒上限。26 件水密 OBJ 的平均 IoU@96 为 0.9812。28 件平均上游耗时 1167.1 秒，平均完整脚本耗时 1176.5 秒。ABC 应用户要求停止，记录的 416 件全部超时。真实项目和 `.venv` 在 `/pub/data/ruancz/CADFit`，2026-12-10 已完成迁移校验、Python 3.10.12 依赖冒烟和实验链接检查。`../csg/CADFit` 为兼容链接。[CADFit 协议](experiments/baseline.md#211-cadfit-几何基线) · [Notebook 汇总](experiments/cadfit/notebook_summary.json)
+
+## 历史实验索引
+
+- **历史 Notebook 32 件与 CADFit 配对**。`/pub/data/ruancz/Ours/notebook_20261130/` 保存原报告、SCAD 渲染的 `csg.obj`（29 件水密）、B-rep／占据场的 `reconstruction.obj`（22 件水密）及 30 件 STEP。仓库的 `experiments/compare/notebook_ours_comparison.csv` 与 `notebook_ours_step_solids.csv` 对应这个历史 Ours 与 CADFit 的 28 件子集。[历史基线索引](experiments/notebook_baseline_results.json)
+- **Success 自动／人工**。冻结 27 个自动与 13 个人工回放。13 对的基元数、IoU@48/96 及法向两侧正确率一致。以冻结对照表为准。[自动／人工汇总](experiments/our_manual_vs_auto/summary.json)
+- **Success 自动／GT**。冻结的 20 对报告含 GT 辅助及保留标签个例，`00140553` 的共同目标体素回退得分约 0.866。当前 `our_auto/test` 指向新跑产物。[历史协议](experiments/baseline.md#27-success-自动与-gt-输入对照) · [历史汇总](experiments/our_auto_vs_gt/summary.json)
+- **ABC 历史配对与旧 IR 审计**。999 件参考可评分，历史 Ours／Point2Cyl 的 746 件有效配对平均 IoU 为 0.762／0.442。独立的 `iteration_01` 在旧 IR 上审计，81 件收录提案。[历史配对](experiments/abc0000_reconstruction/fixed.json) · [旧 IR 审计](experiments/abc0000_reconstruction/iteration_01/audit.json)
 - **外部基线**。统一从 [索引](experiments/notebook_baseline_results.json) 与 [部署记录](experiments/deployment_status.md) 查找。Point2Cyl 在 Notebook 上的 IoU 中位数为 0.496，权重与网格加密对照已归档。本地适配器只支持并集，域差异与孔洞填平都影响解释。[Point2Cyl 复核](experiments/point2cyl/geometry_diagnosis.json)
 - **NeurCADRecon**。600 步批跑与延长拟合仅用于诊断。已复现并修复 `00024036` 的采样框截断，延长拟合的收益因样本而异。[逐例复核](experiments/neurcadrecon/geometry_recheck.json)
+- **2026-12-06 Ours ABC**。首轮全量端到端完成 873／1,000 件，复用与定向阶段的合成结果完成 884 件。按 999 件参考分母计零的平均 IoU 从 0.640 到 0.733。超时与 GT 诊断、可表达性筛查和定向恢复分开归档。历史登记的临时原件在本轮交接中未核实。[协议、快照和逐件索引](experiments/baseline.md#29-2026-12-06-abc-千件重跑与后续定向验证)
 
 ## 未完成与验证边界
 
-- 历史 ABC 20 件定向复跑恢复 6 件闭环切割异常与 2 件源面遗漏；该轮 4 件空树仍失败，之后 `00000383_239bbf0e92974a32bd214366_004` 单独恢复了环面。其他空树、超时、混合支撑误拟合及 `00002855_86a580f378754e7ea677bb55_000` 的薄体评分仍待处理或复验。[故障分析](experiments/abc0000_reconstruction/failure_analysis.json)。两端盖拉伸提案尚未接入默认入口，未全量重跑新版两阶段方法。
+- 最终源码上的 ABC 千件端到端与定向结果的完整导出链仍待验证。`00001244`、`00001255` 仍为空，`00008263` 缺主体候选，`00008552` 通过三角剖分后仍在 CSG 环面拟合超时，`00006829` 合并版仍超时。`00002855` 的固定域参考占据为零。`00008055` 的主体为自由曲面，暂缓。后续按用户授权优先处理现有 CSG 能表达、可复现实现错误的样本。
 - 参数切割已有 7 件离散分区对照与 2 件 Notebook 的 CSG 恢复产物，尚缺与精确路线同设置的完整几何对照。多-guide、trimmed 参数域、cap/封口与全局源面导出仍有未接通范围。[Seg 改进计划](SEG_IMPROVEMENT_PLAN.md)
-- `00025183` 的共面接触已做定向验证，不回填旧人工配对；`00025633` 当前仅有分割归档，`00025749` 也尚无新版 CSG 结果。GT 辅助的 `00025611`、`00140553`、`00140982` 尚缺纯自动复现；`00141097` 保留既有 GT 辅助标签。
-- CSG Notebook 需先选模型；将 ABC 原始 OBJ 保留完整文件名复制到 `example_data/abc/` 的功能尚未实现，该目录本轮核对为空。两项均未在交接中改代码。D²CSG Notebook ID 对齐与 NeurCADRecon 统一预算正式全量仍待完成。
+- 当前 `00023582` 的 STEP 回读未通过，水密 OBJ 来自 224 格占据场。`00024132` 的轮廓裁剪 IR 提升，导出 OBJ 未通过配对检查，正式结果使用本轮新跑基线。`00025633` 的 OBJ IoU@96 为 0.8571。通用跨实例精确归属、复杂自由曲面和最终 ABC 全量质量仍待验证。
+- Seg Notebook 的复制目的地仍需与 `example_data/abc/` 需求对齐。两个 Notebook 的可视化仍缺浏览器验收。D²CSG Notebook ID 对齐与 NeurCADRecon 统一预算正式全量仍待完成。
+- 当前机器未发现 OpenSCAD 可执行文件，SCAD 画面与新 OBJ 的显示仍缺本机复测。完整 STEP 回归曾遇到混合环境的 `igl` 导入及样条用例错误，导出定向实测单独登记。CADFit 的四个 Notebook 超时件和中止的 ABC 未补跑。
 
-## 2026-12-03 文档核对
+## 2026-12-10 本轮文档核对
 
-核对了 Git 状态（含未跟踪文件）、相关实现、两个 Notebook 的配置段、实验汇总和本机归档入口；只执行了提取出来的纯路径配置和既有报告的计数/读取。未启动 Notebook 内核或 GUI、未运行 pytest、模型回放、渲染或重评分。只改交接文档，未清理、改暂存区、提交或推送。跨设备须重新核对未跟踪产物、`../csg`、ABC 数据盘及 `test/` 链接。
+核对主仓库和 CADFit Git 状态、Notebook 保存配置、跨组件与导出代码、正式逐件报告、CSV 分母及数据盘链接。本轮仅复核已有记录和文档改动，未重新执行 Notebook、pytest、模型回放、渲染、导出或几何评分。上面的测试、回读和迁移冒烟均为此前阶段实际执行。
