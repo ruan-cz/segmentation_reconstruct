@@ -268,7 +268,7 @@ _prepare_part中的HoleFilling提示、调用和补面追加仍注释。统一�
 
 ### 10.1 合并 objects 与分离保存 PLY / SEG
 
-Notebook 最终展示与导出单元取完整样本名首个 `_` 前的数字前缀（保留前导零）作为 `MODEL_ID`，写入 `experiments/our_{OUTPUT_MODE}/test/<MODEL_ID>/`。当前保存的 `WRITE_FINAL_RESULT=True` 与 `OVERWRITE_FINAL_RESULT=True` 会覆盖该目录中的 `seg.ply`、`seg.seg`、`seg.npz`。将写出开关设为 `False` 可单独查看结果。写出开启且覆盖关闭时，任一同名文件存在即报错。
+Notebook 取完整样本名首个 `_` 前的数字前缀（保留前导零）作为 `MODEL_ID`。`OUTPUT_MODE="auto"` 写入 `experiments/our_auto_quality/test/<MODEL_ID>/`，两种自动 CSG 草图模式共用该处的分割。`OUTPUT_MODE="manual"` 写入 `experiments/our_manual/test/<MODEL_ID>/`。当前保存的 `WRITE_FINAL_RESULT=True` 与 `OVERWRITE_FINAL_RESULT=True` 会覆盖目标目录中的 `seg.ply`、`seg.seg`、`seg.npz`。将写出开关设为 `False` 可单独查看结果。写出开启且覆盖关闭时，任一同名文件存在即报错。
 
 - `merge_segmented_objects(objects) -> (v, f, face_seg_ids)`：仅合并，不写文件。按 objects 顺序拼接顶点/面，面索引增加累计顶点偏移，不焊接重合顶点、不删面、不重排面。`patch` 支持列表或字典，按列表顺序或字典插入顺序遍历非空 patch，分配连续全局 ID `0..K-1`；不同 object 的相同局部 patch_id 仍分配不同 ID。空 patch 不占编号。缺失/重复面归属、非整数及越界索引报错；不静默修复分区。
 - `write_seg_ply(v, f, face_seg_ids, ply_path)`：独立保存 `seg.ply`，通过 `trimesh.Trimesh(..., process=False)` 保留面顺序。第 i 个分块使用公用 `colors[i]`，RGB 按 `(colors[face_seg_ids] * 255).astype(uint8)` 写入面属性。当前调色板有 500 色；ID 超出颜色表时明确报错，不循环复用颜色。
@@ -349,7 +349,7 @@ Notebook分开控制VISUALIZE_VSA/PARTS/CUTS/SELECTION、VERBOSE及写出开关�
 - 2026-12-06 的实跑产物包括同一清单的 1,000 件基准、随后复用产物生成的合成对照，以及独立超时和低分复查。跟进阶段的切割相关分组为 32 项通过。`00009187` 修复退化三角化后端到端完成（111.586 s，IoU 约 0.329），`00008552` 推进到 CSG 环面拟合仍超时。`00000407` 在独立复跑中完成（107.827 s，IoU 约 0.961）。最终代码的全量指标仍待实跑。[协议、快照与逐件记录](experiments/baseline.md#29-2026-12-06-abc-千件重跑与后续定向验证)
 - 2026-11-29 实跑的 27 个 Success 自动结果均进入 CSG，13 个带标注样本另有人工回放。切割的源面归属对照与 CSG 几何指标层次不同。`00140750` 在未被任一方案切穿的源三角面上，面积加权归属一致率 94.87%，该范围覆盖 98.57% 原始表面积。两种结果的 CSG 配对指标一致。[协议与产物](experiments/baseline.md#26-success-自动与人工切割配对实验)
 - 20 件自动／GT 的归档中，`00025611`、`00140553`、`00140982` 的明显差距定位到分割跨支撑混合，依据 GT 对照局部重新归属；`00025183` 同时涉及自动分区与 CSG 样条接触表达。定向方案和已保留的 GT 辅助结果不等于默认分割器解决了这些情况。[逐件来源](experiments/our_auto_vs_gt/summary.json)
-- 路径配置实现阶段曾检查四种输入／输出组合及三个临时导出文件。2026-12-13 交接静态核对了保存配置、相关代码、产物路径和已有结果。Notebook 可视化仍缺浏览器验收。
+- 路径配置实现阶段曾检查四种输入／输出组合及三个临时导出文件。2026-12-14 交接只核对自动／人工目录映射、Notebook 保存配置和已有产物。Notebook 可视化仍缺浏览器验收。
 - 参数路线已有 7 样例的离散分区对照，另有 2 件 Notebook 案例用参数路线恢复 CSG 和 SCAD 导出。仍待在同一批输入上按统一设置与精确路线比较实体、多分辨率占据、表面与法向。
 - 2026-12-08 跨组件和 2026-12-13 解析圆角回归均从冻结的 32 件源 OBJ 加 `00003194` 重分割。每个批次用同一新分割比较 CSG 变更前后，局部拆分、截面和必要的圆角恢复发生在 CSG 端。2026-12-13 交接读取归档记录和 Notebook 配置，未执行分割、单元测试或几何评分。[跨组件配对](experiments/baseline.md#210-跨组件-patch-的全新配对回归) · [圆角配对](experiments/baseline.md#212-解析圆角与沉孔的-notebook-配对回归)
 - `00024082` 的源凸棱在预分割中已正确识别。终末残片合并在首选凹侧邻接面被分到另一部件后，曾回退至凸侧邻居并吞并 992 个面。后备目标现在排除源凸边界。台阶处 72 条可匹配的凸边中，跨边共用标签的数量由 58 降至 0，输出 patch 数由 14 增至 15。[逐件报告](experiments/our_auto_quality/test/00024082/report.json)

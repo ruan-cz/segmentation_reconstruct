@@ -257,11 +257,15 @@ python -m experiments.publish_ours_quality --mode quality experiments/our_auto_q
 
 #### 质量优先和简洁优先的草图配对
 
-两种模式覆盖相同的 33 个 Notebook 模型，共用自动分割和已验收的 CSG 为输入。质量优先保留拟合草图，简洁优先允许以直线、圆弧或圆柱替换草图。IR 按源模型、质量版 IR 和简洁版 IR 的联合包围盒评分。正式 OBJ 和 SCAD 渲染网格以源模型和参评导出的联合包围盒评分。两级评分均使用等距共同网格，最长轴 48 和 96 格。简洁版 IR 及回读 OBJ、SCAD 的对源 IoU 各允许最多下降 0.003，且须保留原已验收的 STEP。
+2026-12-14 的草图配对覆盖相同的 33 个 Notebook 模型，即冻结 32 件加 `00003194`。实验使用 `2d3b85e` 加当时的工作区实现，当前入口已收入 `ea041e1`。基础链另从源 OBJ 重跑 33 件，种子 13，预分割 83°，`00141097` 采用 70°，基础／终末拟合阈值 0.95／0.97，VSA 50／50，`mesh` 切割并启用参数回退，`min_patch_faces=1`，启用 torus。两种草图模式的正式配对复用同一批现用分割和已验收 CSG。质量优先保留拟合草图，简洁优先尝试以直线、圆弧或圆柱替换草图。
 
-简洁优先的 7 件采用了简化草图，26 件沿用质量优先几何。两组各有 33 个水密 OBJ、33 个可评分 SCAD 渲染、32 个有效 STEP。`00023582` 沿用缺少有效 STEP 的现状。两组可直接比较主表的 `sketch_obj_iou_48`、`sketch_obj_iou_96`、`sketch_scad_iou_48` 和 `scad_voxel_iou_96`。`00023576` 的主体外轮廓改用 5 段圆弧，保留圆柱孔。SCAD IoU@96 为 0.999652 → 0.999050，OBJ IoU@96 为 0.999652 → 0.999960。本次未实测两种模式的端到端耗时。[质量优先](our_auto_quality/ours_notebook_quality_report.csv) · [简洁优先](our_auto_compact/ours_notebook_quality_report.csv)
+IR 按源模型、质量版 IR 和简洁版 IR 的联合包围盒评分。正式 OBJ 和 SCAD 渲染网格以源模型和参评导出的联合包围盒评分。两级评分均使用等距共同网格，最长轴 48 和 96 格。IoU 的分母是两侧占据格的并集。简洁版 IR 及回读 OBJ、SCAD 的对源 IoU 各允许最多下降 0.003。IR 两档和正式简洁版 OBJ／SCAD 的 96 格相互 IoU 须至少为 0.997，原已验收的 STEP 须通过回读。
 
-`00023582` 的两份 OBJ 从现用 SCAD 定向重导出。此前解析边界导出失败后采用 224 格占据场生成 OBJ，圆柱和圆台表面出现阶梯。新 OBJ 由同一 SCAD 经 OpenSCAD Manifold 渲染为带索引的 OFF，再用 libigl 短边折叠消除退化面。回读为单个水密实体，三角面由 139,072 减至 6,020。共同网格对源 OBJ IoU@48 为 0.982848 → 0.987952，IoU@96 为 0.974074 → 0.989871。新版 OBJ 与 SCAD 渲染在两档网格上的 IoU 均为 1.000000。[质量优先逐件报告](our_auto_quality/test/00023582/report.json) · [简洁优先逐件报告](our_auto_compact/test/00023582/report.json)
+简洁优先的 7 件采用了简化草图（`00023576`、`00024132`、`00024961`、`00025633`、`00026055`、`00026133`、`00140923`），26 件沿用质量优先几何。两组各有 33/33 个水密 OBJ、33/33 个可评分 SCAD 渲染、32/33 个有效 STEP。`00023582` 的正式目录缺 STEP。两组可直接比较主表的 `sketch_obj_iou_48`、`sketch_obj_iou_96`、`sketch_scad_iou_48` 和 `scad_voxel_iou_96`。`00023576` 的主体外轮廓改用 5 段圆弧，保留圆柱孔。SCAD IoU@96 为 0.999652 → 0.999050，OBJ IoU@96 为 0.999652 → 0.999960。
+
+两种草图模式的端到端耗时尚未实测。当前主表的 `reconstruction_wall_seconds` 是沿用的历史基础重建阶段记录，质量优先覆盖 28/33 件（冻结 32 件中 27 件），简洁优先覆盖 23/33 件（冻结 32 件中 22 件）。配对几何的计时边界及分母见各历史批次，草图选择、重导出和评分耗时与此字段分开。[质量优先](our_auto_quality/ours_notebook_quality_report.csv) · [简洁优先](our_auto_compact/ours_notebook_quality_report.csv)
+
+`00023582_9c917172a61b472fb0e6ae3c_trimesh_002` 另从源 OBJ 定向重跑基础链。正式目录的旧 OBJ 使用 224 格占据场后备，圆柱和圆台表面出现阶梯。新 OBJ 由已发布的 SCAD 经 OpenSCAD Manifold 渲染为索引 OFF，再用 libigl 短边折叠消除退化面。两套新 OBJ 均回读为单个水密实体，三角面由 139,072 减至 6,020。共同网格对源 OBJ IoU@48 为 0.982848 → 0.987952，IoU@96 为 0.974074 → 0.989871。新版 OBJ 与 SCAD 渲染在两档网格上的 IoU 均为 1.000000。只更新该件两模式的 OBJ、逐件报告和主表行。诊断 STEP 仍在本机暂存区，正式 STEP 和常规导出链的再现验收仍待完成。[质量优先逐件报告](our_auto_quality/test/00023582/report.json) · [简洁优先逐件报告](our_auto_compact/test/00023582/report.json)
 
 ### 2.13 D²CSG Notebook 重导出与新训练先导
 
@@ -289,7 +293,7 @@ Notebook 32 件由 cadrille 的源 OBJ 清单恢复，ID 与 CADFit 清单、Our
 
 本阶段从 ABC 1000 件固定清单筛出 6 个可复评候选，来自 6 个不同源文档。所列 Ours 分数取 2026-12-06 首轮端到端，同域 IoU@48 均为 1.000，边界正确率均至少 0.997。筛选使用 Ours 已有评分，优先保留历史 CSG 选中基元较多的案例。CADFit 分数列留空，同输入的几何胜例尚待配对评分。[候选表](compare/abc1000_ours_candidates_for_cadfit.csv)
 
-后来提出的 Ours 与无学习 CADFit 的 100 件质量及耗时对照，应用户要求停止于路径核对。已在内存试抽 100 个 ID，尚未发布正式子集清单、批跑或配对结果。本机的 `/pub/data/ruancz/ABC/obj`、用户提供的 `/pub/data/ruancz/abc/obj` 及 CADFit 项目目标均不可读。未来获准续接时基于同一冻结输入、共同固定域及逐件实际计时配对，超时、失败和无法做实体评分的样例单独登记。[ABC 原始清单](abc0000_reconstruction/manifest.json) · [本机核对](deployment_status.md#8-2026-12-13-交接核对)
+后来提出的 Ours 与无学习 CADFit 的 100 件质量及耗时对照，应用户要求停止于路径核对。已在内存试抽 100 个 ID，尚未发布正式子集清单、批跑或配对结果。本机的 `/pub/data/ruancz/ABC/obj`、用户提供的 `/pub/data/ruancz/abc/obj` 及 CADFit 项目目标均不可读。未来获准续接时基于同一冻结输入、共同固定域及逐件实际计时配对，超时、失败和无法做实体评分的样例单独登记。[ABC 原始清单](abc0000_reconstruction/manifest.json) · [本机核对](deployment_status.md#9-2026-12-14-交接核对)
 
 ## 3. 指标的数学定义
 

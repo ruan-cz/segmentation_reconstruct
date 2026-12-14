@@ -16,7 +16,7 @@
 
 ## 2. 项目与历史归档
 
-本节保留各方法的实跑和历史部署记录。2026-12-13 在 `tiger10` 核对的实际路径见第 8 节。
+本节保留各方法的实跑和历史部署记录。`tiger10` 最近一次路径核对见第 9 节。
 
 | 项目 | 本机路径 | 源码／Git | 数据或结果 | 验证记录 | 当前状态 |
 |---|---|---|---|---|---|
@@ -75,7 +75,7 @@ Notebook 归档采用 Fusion Gallery 主干、独立预训练 IGR、8,192 个表
 
 以上为 2026-11-30 的 32 件历史批次，实际归档位于 `/pub/data/ruancz/Ours/notebook_20261130/test`，逐件 `manifest.json` 在其父目录。由 [Notebook 基线索引](notebook_baseline_results.json) 的 `methods.ours` 定位数据盘；仓库内已无 `experiments/ours/`，历史 32 件不是当前 GT 测试目录。
 
-[our_auto_quality/test](our_auto_quality/test) 的模型根目录保留分割和标准化文件，并存放现用 IR、几何和逐件报告。2026-12-14 将 5 件已验收的圆角或沉孔重建直接覆盖至各自模型根目录。主 CSV 的 `report_path` 定位现用逐件报告，`score_protocol` 标记评分口径。[质量优先汇总](our_auto_quality/ours_notebook_quality_report.csv) · [简洁优先汇总](our_auto_compact/ours_notebook_quality_report.csv) · [配对协议](baseline.md#212-解析圆角与沉孔的-notebook-配对回归)
+[质量优先目录](our_auto_quality/test) 和 [简洁优先目录](our_auto_compact/test) 的模型根目录各保存 33 件的正式几何及逐件报告。自动分割的现用入口在质量优先目录。主 CSV 的 `report_path` 定位逐件报告，`score_protocol` 标记评分口径。两组各有 33 件水密 OBJ、33 件可评分 SCAD 渲染和 32 件正式 STEP。`00023582` 的两套 OBJ 由同一现用 SCAD 定向重导出。[质量优先汇总](our_auto_quality/ours_notebook_quality_report.csv) · [简洁优先汇总](our_auto_compact/ours_notebook_quality_report.csv) · [配对协议](baseline.md#质量优先和简洁优先的草图配对)
 
 历史 40 组自动／人工和 20 对自动／GT 的分母、标签来源及 SCAD 导出方式保存在各自冻结表中。当前 `our_auto_quality/test` 已发布后续纯自动结果。[自动／人工](our_manual_vs_auto/summary.json) · [自动／GT](our_auto_vs_gt/summary.json)
 
@@ -109,4 +109,14 @@ Notebook 归档采用 Fusion Gallery 主干、独立预训练 IGR、8,192 个表
 
 当前主机缺少 `/pub/data/ruancz/CADFit` 和其 `.venv`。ABC 清单登记的 1000 个源 OBJ 路径本机均不可读，用户提供的小写目录 `/pub/data/ruancz/abc/obj` 也缺失。`example_data/selected/` 有 3 个与清单散列相符的源文件。仓库内保留 CADFit Notebook 表、ABC Ours／Point2Cyl 冻结评分和 6 个 Ours 复评候选。100 件 Ours／CADFit 对照已按用户要求停止于路径核对。部署表中 SECAD-Net、Point2Cyl、NeurCADRecon 的历史 `test/` 原件链接及其定向诊断目录在本机不可读，统计沿用已存汇总。[未启动的对照](baseline.md#215-abc-100-件-ourscadfit-对照状态)
 
-本轮为静态交接。表里的部署冒烟、模型训练、评分、渲染、几何回读和单元测试均引用原阶段记录。
+12 月 13 日交接为静态核对。部署冒烟、模型训练、评分、渲染、几何回读和单元测试均引用原阶段记录。
+
+## 9. 2026-12-14 交接核对
+
+- **本机与代码**。在 `tiger10.ios.ac.cn` 核对，文档编辑前主仓库 HEAD 为 `ea041e1`，工作区干净。两本 Notebook 保存内核为 py39／Python 3.9.23。两本均需选定完整样本名。Seg 默认选择 ABC，复制、写出、覆盖开关均开启。CSG 默认读取质量优先分割，草图模式为 `quality`，导出开关关闭。检查了 py39 与 `install` 环境的解释器路径。[Notebook 配置](../PROJECT_CONTEXT.md#当前入口与本机配置)
+- **仓库内正式结果**。核对两个 Ours CSV 的 66 条 `report_path`、模式、评分协议和模型文件，确认 33 个 ID 完全相同，`00023582` 的 OBJ、SCAD 和 IR 摘要与逐件报告一致。水密和评分来自实验阶段的回读记录。草图配对日志在本机 `.pytest_cache/sketch_preference_20261214/`，单件重导出日志、对照和诊断 STEP 在 `.pytest_cache/obj_00023582/`。跨设备以仓库中的正式产物和逐件报告为入口。[Ours 配对及重导出](baseline.md#质量优先和简洁优先的草图配对)
+- **本机归档**。D²CSG 原生现用 32 条、占据场现用 31 条和两组历史 32 条均可定位逐件报告和链接，`../csg/D2CSG/notebook_20261213/prepared/code` 的 11 份源码摘要与清单一致。从头训练的首轮与续跑目录分别是 `/pub/data/ruancz/D2CSG/notebook_20261213/fresh_train_31` 和同级的 `fresh_train_resume`。[批次与计时](d2csg/README.md)
+- **不可读的历史原件**。`../csg/CADFit` 指向本机缺失的 `/pub/data/ruancz/CADFit`。历史 Ours 32 件和跨组件完整报表登记在 `/pub/data/ruancz/Ours/`，该目录本机缺失。SECAD-Net、Point2Cyl 和 NeurCADRecon 的历史 `test/` 链接目标也不可读。仓库内冻结汇总继续作为历史引用入口。[结果索引](notebook_baseline_results.json)
+- **ABC 任务状态**。清单中的 1,000 个源 OBJ 登记路径本机均不可读，小写数据目录 `/pub/data/ruancz/abc/obj` 也缺失。仓库 `example_data/selected/` 中有 3 件与清单源散列一致。6 件 Ours 复评候选的 CADFit 配对分数留空，100 件对照保持停止于路径核对。[固定清单](abc0000_reconstruction/manifest.json) · [停止记录](baseline.md#215-abc-100-件-ourscadfit-对照状态)
+
+本节只记录静态核对。本轮复用了原阶段的实验、评分、渲染、回读和测试记录。

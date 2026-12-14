@@ -1,6 +1,6 @@
 # 新对话与跨设备交接提示词
 
-更新于 2026-12-13。在实际仓库根目录开启新对话，复制第 1 节并填写任务。同设备或跨设备续接均以当前文件与代码为准。
+更新于 2026-12-14。在实际仓库根目录开启新对话，复制第 1 节并填写任务。同设备或跨设备续接均以当前文件与代码为准。
 
 ## 1. 开始新对话时复制（必用）
 
@@ -10,8 +10,8 @@
 > 2. 外部 CSG／CAD baseline 默认在同级 `../csg/<project>/`，用户指定的数据盘路径优先。从 `experiments/baseline.md` 核对实验协议及归档，区分 Notebook 32 件、Success 自动／人工与自动／GT 对照、ABC 千件固定域评分与定向审计。核对产物链接、生成方式和配置后复用已有结果。未明确要求部署时不自动下载、安装或运行。
 > 3. ABC 续接先区分全量端到端、快照或 IR 复用、定向复跑与独立轮廓后备。对失败或低分件，先判断现有 CSG 能否表达主体，再定位分割或重建的实现错误。GT 只用于诊断和对照，自由曲面占优且现有操作难以表达的样本暂缓。改动按实际影响核对成功对照。
 > 4. 项目文件、日志和临时产物限定在 `~/` 与 `/pub/data/ruancz/`，检查符号链接的实际目标。Ours 自动逐件产物按草图模式放在 `experiments/our_auto_quality/test/<model_id>/` 或 `experiments/our_auto_compact/test/<model_id>/`，跨方法汇总放在 `experiments/compare/`。仓库配额受限时登记数据盘实址。要求干净重跑时，以新运行的同输入结果对照前后，并复核正式导出的几何。
-> 5. 修复重建时保护既有成功结果。除非另有指定，更新后从原始输入重跑重建回归集的全部样例，用相同口径比较前后结果并回读正式导出。确认成功件无退化后再发布，记录未完成的验证。
-> 6. 每次更新 Ours Notebook 正式产物都必须在同一轮同步更新质量主 CSV，包括仅更新 SCAD 的情况。验收后直接覆盖模型根目录的正式文件和 `report.json`，运行 `python -m experiments.publish_ours_quality --mode <quality|compact>`，仅更新 SCAD 时加 `--scad-only`。回读主 CSV 核对本次指标和 `report_path`。配对评分写入逐件报告，已有配对表时用 `--comparison` 关联已评估模型。续接时从 `report_path` 读取现用报告。
+> 5. 修复重建时保护既有成功结果。除非另有指定，更新后从原始输入重跑重建回归集的全部样例，用相同口径比较前后结果并回读正式导出。单件定向重导出须记录复用的 IR 或 SCAD、导出后端和验证范围。确认成功件无退化后再发布，记录未完成的验证。
+> 6. 每次更新 Ours Notebook 正式产物都必须在同一轮同步更新质量主 CSV。验收后直接覆盖正式文件和 `report.json`，对每个受影响模式运行 `python -m experiments.publish_ours_quality --mode <quality|compact>`，仅更新 SCAD 时加 `--scad-only`。回读对应主 CSV 核对指标及 `report_path`，比较两种草图模式时使用同批 `sketch_obj_iou_48/96` 和 SCAD 字段。配对评分写入逐件报告，已有配对表时用 `--comparison` 关联已评估模型。
 > 7. D²CSG 续接从基线索引定位现用批次和原件，核对计时来源及分母。历史权重重导出、从头训练、保留先导分别引用各自结果。已停止的比较任务按交接记录的状态保留，等用户重新授权后续接。
 >
 > 本次任务：〔填写具体任务；若续接，引用 PROJECT_CONTEXT.md 中本次要处理的事项〕
@@ -42,7 +42,9 @@
 
 新对话需要读到本次工作的实际文件。每次切换设备前，按实际Git状态确认有无未提交改动及未跟踪的源码、测试、技术文档和结果；仅切换对话或同步已有Git提交不会自动带上这些文件。跨设备前须确认所需文件已通过用户选择的方式同步；本提示词不授权自动提交、推送或清理。
 
-`../csg` 与 `/pub/data/ruancz` 中的原件独立于主仓库。切换设备时核对链接目标、Notebook 输入和写出开关。截至 2026-12-13，`tiger10` 缺少历史 CADFit 归档目标 `/pub/data/ruancz/CADFit`，登记的 ABC OBJ 目录也不可读。历史 Ours 32 件从 [基线索引](experiments/notebook_baseline_results.json) 定位，当前纯自动结果从 [质量优先 33 件](experiments/our_auto_quality/ours_notebook_quality_report.csv) 或 [简洁优先 33 件](experiments/our_auto_compact/ours_notebook_quality_report.csv) 定位。查看汇总的 `report_path`、`score_protocol` 和逐件报告的 `mesh_backend`（配对报告中位于 `after`）。历史 Success 自动／人工和自动／GT 对照沿用各自的冻结表。
+`../csg` 与 `/pub/data/ruancz` 中的原件独立于主仓库。切换设备时核对链接目标、Notebook 输入和写出开关。自动分割由两个 CSG 模式共用，入口是 `experiments/our_auto_quality/test/<model_id>/seg.ply`。现用纯自动结果从 [质量优先 33 件](experiments/our_auto_quality/ours_notebook_quality_report.csv) 或 [简洁优先 33 件](experiments/our_auto_compact/ours_notebook_quality_report.csv) 的 `report_path` 定位。查看 `score_protocol` 和逐件报告的 `mesh_backend`，配对报告的后端也可能位于 `after`。
+
+截至 2026-12-14，`tiger10` 上的历史 Ours 数据盘原件、CADFit 兼容链接目标和登记的 ABC OBJ 目录均不可读。历史 Ours 32 件从 [基线索引](experiments/notebook_baseline_results.json) 定位，Success 两组对照沿用各自的冻结表。路径核对见 [本机交接记录](experiments/deployment_status.md#9-2026-12-14-交接核对)。
 
 D²CSG 的现用结果包含 31 件从头训练和 `00023435` 先导，运行快照在同级项目，新增训练检查点和续跑原件在数据盘。[D²CSG 归档及计时](experiments/d2csg/README.md)
 

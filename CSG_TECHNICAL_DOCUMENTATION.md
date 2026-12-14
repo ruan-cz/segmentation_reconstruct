@@ -710,9 +710,17 @@ python -B -m pytest -p no:cacheprovider csg/test/test_step.py csg/test/test_vali
 
 第 5.6 节的特征提案由源端盖、截面环和候选轴约束，与基础搜索后得到的 IR 一起做占据和边界探针复核。2026-12-13 实跑对冻结 32 件和 `00003194` 重新分割，以同一新分割比较修复前后的正式 OBJ。同输入 IoU@96 有 6 件提升、27 件持平。33 件 OBJ 水密，32 个 STEP 回读有效，`00023582` 两路 STEP 均失败。五件已发布的修复各有一个有效 STEP 实体，`00024132` 和 `00025633` 的正式 OBJ 采用 STEP 回读边界三角化。同源 SCAD 的 Manifold 渲染网格与对应 OBJ 的 IoU@96 为 0.999226–1.000000。逐件导出后端、评分用网格处理及产物路径见 [配对协议](experiments/baseline.md#212-解析圆角与沉孔的-notebook-配对回归)。
 
-本机 `.pytest_cache/feature_reconstruction/` 保留实现阶段的测试日志。py39 细化组 6 项通过，`install`（Python 3.11）STEP／OBJ 定向组 21 项通过、8 项未入定向组。完整 STEP 套件在原提交也复现 8 项失败，涉及 7 项缺少 `igl` 和 1 项样条类型错误。该阶段的 SCAD 验证使用 WASM Manifold。本轮只核对代码、报告、链接和已存日志。Notebook 图形界面、完整 STEP 套件的成功验收，以及最终代码在 ABC 千件上的端到端回归仍待完成。[环境与交接核对](experiments/deployment_status.md#8-2026-12-13-交接核对)
+本机 `.pytest_cache/feature_reconstruction/` 保留实现阶段的测试日志。py39 细化组 6 项通过，`install`（Python 3.11）STEP／OBJ 定向组 21 项通过、8 项未入定向组。完整 STEP 套件在原提交也复现 8 项失败，涉及 7 项缺少 `igl` 和 1 项样条类型错误。该阶段的 SCAD 验证使用 WASM Manifold。Notebook 图形界面、完整 STEP 套件的成功验收，以及最终代码在 ABC 千件上的端到端回归仍待完成。[历史环境记录](experiments/deployment_status.md#8-2026-12-13-交接核对)
 
 2026-12-14 修复 `00024082` 的终末凸边保护后，两个同轴圆柱槽各自拟合。投影轮廓约束的方盒由一个等截面拉伸体替代，保留圆柱刀具，并以同一组占据和边界探针验收。正式 OBJ 与 SCAD 共格 IoU@96 为 1.000000，STEP 回读为一个有效实体。`00140756` 的 SCAD 用两端圆角旋转体的凸包表达主体，随后减五棱柱。另三件 `00024132`、`00025633`、`00140967` 的线段及圆弧草图也改为参数化 SCAD 构造。五件重新渲染的 SCAD 与正式 OBJ 的共同网格 IoU@96 为 0.999226–1.000000。[质量主表](experiments/our_auto_quality/ours_notebook_quality_report.csv)
+
+### 10.12 草图表达选择与单件网格重导出
+
+[草图选择器](csg/csg_core/sketch_expression.py) 在跨组件细化后运行。质量优先保留该阶段的 IR。简洁优先尝试把普通等截面拉伸的密采样环换成面积匹配的圆柱或更少的直线、圆弧段，保留布尔关系。线弧候选须通过环的自交和双向边界偏差检查。源网格与两版 IR 的联合包围盒各取最长轴 48／96 格，默认要求简洁版对源的绝对 IoU 降幅 ≤0.003，且两版 IR 的相互 IoU ≥0.997。缺少合格候选时沿用质量优先几何。正式配对还回读 OBJ 与 STEP 并渲染 SCAD。[两模式评分协议](experiments/baseline.md#质量优先和简洁优先的草图配对)
+
+`00023582` 的旧网格由 224 格占据场生成，圆柱和圆台因此出现阶梯。单件重导出直接读取已发布 SCAD，由 `@lofcz/openscad-wasm` 0.0.2 的 Manifold 后端生成索引 OFF，再以 libigl 2.6.3 的短边折叠将 8,602 个渲染三角面整理到 6,020 个。正式 OBJ 回读为单个水密实体，在共同 48／96 格上均与 SCAD 渲染占据一致。该路线登记在逐件报告的 `obj_export_verification`，普通 `export_csg(..., format="obj")` 仍走第 10.10 节的 B-rep／STEP 路线，正式目录中仍缺该件 STEP。[逐件报告](experiments/our_auto_quality/test/00023582/report.json)
+
+2026-12-14 实验阶段在 py39 用 `00023576` 执行 Notebook 的重建及两种草图选择路径，使用关闭写出的配置。该阶段在 py39 的组合测试为 40 项通过、26 项跳过，`install` 环境的 STEP 套件为 23 项通过、8 项失败。图形交互和整套 STEP 成功验收仍待完成。[实跑与静态核对](experiments/deployment_status.md#9-2026-12-14-交接核对)
 
 ## 11. 公共 API 与运行入口
 
@@ -740,7 +748,11 @@ csg_ir, selected_primitives, search_report = reconstruct_csg_tree(
 
 # reference_mesh 优先从同名源 OBJ 加载
 from csg.csg_core.shared_patches import refine_component_csg
+from csg.csg_core.sketch_expression import select_sketch_expression
 csg_ir, component_report = refine_component_csg(csg_ir, target_mesh, reference_mesh)
+csg_ir, sketch_report = select_sketch_expression(
+    csg_ir, reference_mesh, mode=sketch_expression, max_iou_loss=sketch_max_iou_loss,
+)
 validation_report = validate_csg(
     csg_ir, selected_primitives, patch_results, target_mesh=reference_mesh,
 )
@@ -760,7 +772,7 @@ export_csg(csg_ir, output_path, format=output_format, **output_options)
 
 第 4 节按 `output_format` 选择 `csg.scad`、`csg.step` 或直接三角化的 `csg.obj`。`output_options` 可传对应导出选项。批处理另保存 IR、报告与 `reconstruction.obj`。使用备选 IR 时，基础搜索的 patch 覆盖、缺失编号和拟合误差保留在 `baseline_*` 字段。相对路径以 Notebook 内核工作目录为准，切换模型后重新执行预处理和重建。
 
-当前保存 `input_source="our_auto"`、`sample_name=()`，运行前需选定完整样本名。历史回归输入 `00003194_2b97354c71234352a346768e_001` 的 `experiments/our_auto_quality/test/00003194/seg.ply` 可读。`min_patch_faces=1`，启用 torus、体素验证和 patch 图。`export_model=False`，`output_format="openscad"`。本轮静态核对了保存配置和历史输入文件。
+当前保存 `input_source="our_auto"`、`sample_name=()`，运行前需选定完整样本名。历史回归输入 `00003194_2b97354c71234352a346768e_001` 的 `experiments/our_auto_quality/test/00003194/seg.ply` 可读。`min_patch_faces=1`，启用 torus、体素验证和 patch 图。`sketch_expression="quality"`，`sketch_max_iou_loss=0.003`，`export_model=False`，`output_format="openscad"`。2026-12-14 交接核对了配置、输入文件和输出目录。
 
 历史记录（2026-10-13）：当时选用 `00023435_.../gt.ply`，保存配置为 `visualize_patches=True`、`output_format="step"`、`export_model=False`。验证进程关闭绘图并在内存临时开启导出，写出该模型的 STEP（73464 字节）和 SCAD（675 字节），STEP 回读为有效单实体；同时检查了关闭导出的分支及 Notebook 结构。此前四模型验证与 `00140710` 已知限制见第 10.4 节。
 
