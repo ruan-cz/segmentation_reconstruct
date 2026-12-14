@@ -1,0 +1,55 @@
+{
+  "id": "00025728",
+  "name": "file_00025728",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025728_6fe81cf35e2740b3bbde9aa6_trimesh_038.obj",
+  "notebook_group": "success",
+  "source_sha256": "ad3b860190ef6d6e4f4dd6c464c0304718e71ed6a2bad1c6113f210a6c3a5358",
+  "center": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": 0.9999999697917121,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+  "cached_row": 17,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00025728/best_stage3_64.pth",
+  "index": 11,
+  "mode": "field_recheck",
+  "status": "ok",
+  "resolution": 192,
+  "native_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/test/00025728/report.json",
+  "export_seconds": 2.219837120734155,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 52994,
+  "faces": 105984,
+  "surface_metrics": {
+    "surface_distance_mean": 0.009164318081531429,
+    "surface_distance_p95": 0.017016930807534445,
+    "normal_consistency": 0.9263110609852157,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.009164318081531429,
+  "surface_distance_mean_pct_bbox_diagonal": 0.9164318358369795,
+  "shape_normal_consistency": 0.9263110609852157,
+  "metrics_48": {
+    "voxel_iou": 0.9344557626440105,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.07014161608949185,
+    "volume_consistency": 0.9344557626440105,
+    "voxel_pitch": 0.013024248803655306
+  },
+  "voxel_iou_48": 0.9344557626440105,
+  "metrics_96": {
+    "voxel_iou": 0.9510784324630974,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.051437994877252896,
+    "volume_consistency": 0.9510784324630974,
+    "voxel_pitch": 0.006512124401827653
+  },
+  "voxel_iou_96": 0.9510784324630974,
+  "scoring_seconds": 5.863863980863243,
+  "checkpoint_sha256": "04f0d42de5c9eb71122f32f5f588cb09e73f4da0ddd936bdcdd8cc9b1f39fc35",
+  "native_run_mode": "cache"
+}

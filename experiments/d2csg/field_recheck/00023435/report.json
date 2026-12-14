@@ -1,0 +1,55 @@
+{
+  "id": "00023435",
+  "name": "file_00023435",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023435_385b221a0d58490b84f3edee_trimesh_000.obj",
+  "notebook_group": "success",
+  "source_sha256": "a77b6c58f189458674b4b6cfe4d91162b114714ef589c1e491b879d9ed0de17c",
+  "center": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": 1.00000001215267,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+  "cached_row": 0,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00023435/best_stage3_64.pth",
+  "index": 0,
+  "mode": "field_recheck",
+  "status": "ok",
+  "resolution": 192,
+  "native_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/test/00023435/report.json",
+  "export_seconds": 3.094482774846256,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 45756,
+  "faces": 91512,
+  "surface_metrics": {
+    "surface_distance_mean": 0.008616117468420635,
+    "surface_distance_p95": 0.0153947699941976,
+    "normal_consistency": 0.9403972499326155,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.008616117468420635,
+  "surface_distance_mean_pct_bbox_diagonal": 0.8616117363711805,
+  "shape_normal_consistency": 0.9403972499326155,
+  "metrics_48": {
+    "voxel_iou": 0.8412475414442259,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.18871075484301938,
+    "volume_consistency": 0.8412475414442259,
+    "voxel_pitch": 0.015909273798267048
+  },
+  "voxel_iou_48": 0.8412475414442259,
+  "metrics_96": {
+    "voxel_iou": 0.8074596252951619,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.2384520150273224,
+    "volume_consistency": 0.8074596252951619,
+    "voxel_pitch": 0.007954636899133524
+  },
+  "voxel_iou_96": 0.8074596252951619,
+  "scoring_seconds": 5.42098949290812,
+  "checkpoint_sha256": "a86ac8ddbcfc74c1595e86510bb906f1c45dc1da235c6c51a3acee4416a37251",
+  "native_run_mode": "cache"
+}

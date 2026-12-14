@@ -6,11 +6,11 @@
 
 ### 工作区与结果归档约定
 
-- 第三方项目默认部署在同级 `../csg/<project>/`。CADFit、SECAD-Net、CAD-Recode、cadrille 与 NeurCADRecon 的实际目录在 `/pub/data/ruancz`，各项目保留独立 Git 仓库。`../csg/CADFit` 为兼容链接。
-- checkpoint、数据集缓存与逐样本原件保留在独立工作区或数据盘。Notebook 逐件结果通过 `experiments/<method>/test/` 访问。
+- 第三方项目默认部署在同级 `../csg/<project>/`。CADFit、SECAD-Net、CAD-Recode、cadrille 与 NeurCADRecon 的历史数据盘路径登记在 `/pub/data/ruancz` 下，实际可用性按主机关联核对。`../csg/CADFit` 为兼容链接。
+- checkpoint、数据集缓存与逐样本原件保留在独立工作区或数据盘。Notebook 的现用批次和历史 `test/` 入口由 [基线索引](notebook_baseline_results.json) 定位。
 - `experiments/deployment_status.md` 记录部署状态、输入适配、环境、数据、结果位置及本轮验证情况；本文件保留实验设计、需求指标和数学定义。
 - 可复现实验的样本 ID、配置索引及汇总表放在 `experiments/`。统计必须记录项目 commit、工作区是否有差异、数据集 split、输入转换、checkpoint、命令／配置、失败数和原始结果相对路径。
-- Ours 逐件产物放在 `our_auto/test/<model_id>/`，单方法汇总放在 `our_auto/`，配对和跨方法对照放在 `compare/`。配额限制时登记数据盘实址。
+- Ours 逐件产物按模式放在 `our_auto_quality/test/<model_id>/` 和 `our_auto_compact/test/<model_id>/`，各模式质量汇总放在各自目录，跨方法对照放在 `compare/`。配额限制时登记数据盘实址。
 - 外部项目已有修改或结果时只登记，不覆盖、清理或据此声称本轮验证通过。
 
 ## 1. 实验分类与评价指标
@@ -97,7 +97,7 @@
 |---|---|---|---|---:|
 | Ours | 自动分割 → CSG | OBJ 输入，归档分割、CSG IR、SCAD、B-rep 或占据场 OBJ 与可验证 STEP | C1–C7 | 新跑冻结 32 件和当前示例共 33 件，33 个水密 OBJ，32 件 STEP |
 | CADFit | 几何草图／拉伸及 CSG | 原始 OBJ 转 STL，输出程序、OBJ 和 STEP | C1–C7 | Notebook 28/32 完成，26 件 OBJ 水密，4 件超时 |
-| D2CSG | CSG | 先核实现有工作区，再导出可执行 CSG 树与实体 | C1–C7 | 已有／未核实 |
+| D2CSG | CSG | 逐件训练与 phase-3 导出，另复核二次曲面 CSG 的占据场 | C1–C7 | 31 件从头训练和导出，另保留 1 件新训练先导 |
 | CAPRI-Net | CSG | 导出 primitive、布尔关系与实体 | C1–C7 | 0% |
 | CSG-Stump | CSG | 导出可执行程序与实体 | C1–C7 | 0% |
 | FR-CSG | CSG | 未确认官方可运行代码；仅作相关工作引用 | N/A | N/A |
@@ -119,7 +119,7 @@
 
 ### 2.4 Notebook 32 件回归集
 
-共同输入为 `mesh_segmentation.ipynb` 的 32 个模型，已冻结在 [输入清单](point2cyl/test/manifest.json)。导出完成率、网格水密率和几何精度独立记录。历史 Ours 的 `csg.obj` 是 SCAD 渲染产物，`reconstruction.obj` 来自 B-rep 或占据场；归档含两件定向恢复配置。当前纯自动 Ours 重跑见 2.10，CADFit 见 2.11。各批评分使用对应的逐件网格和清单。[历史基线索引](notebook_baseline_results.json) · [部署记录](deployment_status.md)
+共同输入为 `mesh_segmentation.ipynb` 的 32 个模型。历史输入清单位于 `point2cyl/test/manifest.json`，同批 32 个源 OBJ 的可读清单见 [D²CSG 输入索引](d2csg/manifest.json)。导出完成率、网格水密率和几何精度独立记录。历史 Ours 的 `csg.obj` 是 SCAD 渲染产物，`reconstruction.obj` 来自 B-rep 或占据场。归档含两件定向恢复配置。Ours 两次纯自动重跑见 2.10 和 2.12，CADFit 见 2.11。各批评分使用对应的逐件网格和清单。[历史基线索引](notebook_baseline_results.json) · [部署记录](deployment_status.md)
 
 NeurCADRecon 的 600 步批跑用于排查。旧结果有 31 件水密，体积 IoU 中位数为 0.940，10 件低于 0.75。采样域修复和 3,600 步定向对照见 [几何复核](deployment_status.md#3-neurcadrecon-几何复核)，内容包含仍未解决的几何缺失。
 
@@ -148,7 +148,7 @@ ABC v00 chunk `0000` 中固定抽取 1,000 个有限、正体积、水密、单�
 
 40 组均生成分割和 CSG IR／SCAD，并完成两档 IoU 与法向两侧检查。13 对的基元数、两档 IoU 与边界正确率均一致。`00140750` 的切割归属有差别，两种 IR 均使用 4 个基元，两档 IoU 均为 1。以两档 IoU 与边界正确率均 ≥0.98 为门槛，自动组 14/27，配对的两种模式各 5/13；自动组 IoU@96 中位数为 0.9960。`00025633`（0.0011）和 `00025183`（0.2197）在两种模式中均有明显几何误差。此批未做 STEP 或 SCAD 实际渲染。
 
-归档入口：[输入参数](our_manual_vs_auto/manifest.json) · [逐件结果](our_manual_vs_auto/results.csv) · [配对对照](our_manual_vs_auto/auto_vs_manual.csv) · [汇总](our_manual_vs_auto/summary.json)。分割产物按数字前缀放在 `our_manual/test/<model_id>/`（13 件）与 `our_auto/test/<model_id>/`（27 件，部分后来更新），均含 `seg.seg`、`seg.ply`、`seg.npz`。配对表描述历史批次，不由当前 `our_auto/test/` 重新计算。Notebook 32 件归档复用了当时的 27 组自动结果，另行记录补跑、归一化和渲染来源。
+归档入口：[输入参数](our_manual_vs_auto/manifest.json) · [逐件结果](our_manual_vs_auto/results.csv) · [配对对照](our_manual_vs_auto/auto_vs_manual.csv) · [汇总](our_manual_vs_auto/summary.json)。分割产物按数字前缀放在 `our_manual/test/<model_id>/`（13 件）与 `our_auto_quality/test/<model_id>/`（27 件，部分后来更新），均含 `seg.seg`、`seg.ply`、`seg.npz`。配对表描述历史批次，不由当前 `our_auto_quality/test/` 重新计算。Notebook 32 件归档复用了当时的 27 组自动结果，另行记录补跑、归一化和渲染来源。
 
 ### 2.7 Success 自动与 GT 输入对照
 
@@ -156,7 +156,7 @@ ABC v00 chunk `0000` 中固定抽取 1,000 个有限、正体积、水密、单�
 
 20 对最终 IR 的相互 IoU@96 均为 1；对原模型的两组 IoU@96 中位数均约 0.99973。`00140553` 的目标后端记录为 `voxel: ValueError`（射线失败后回退），两组对原模型的 IoU@96 均约 0.86585；配对一致不代表与目标完全一致。`00025611`、`00140553`、`00140982` 的最终 auto 归档含 GT 指导的局部重新归属；`00141097` 沿用既有 GT 辅助自动标签。另有 `00024448`、`00024792`、`00025183` 的定向分区脚本与保留的已核查标签，故不能把整个归档称为全自动端到端结果。逐件选择及来源见 [汇总](our_auto_vs_gt/summary.json) 和 [结果表](our_auto_vs_gt/results.csv)。
 
-该批冻结时，auto 和 GT 各归档 20 套 IR、SCAD、报告及 SCAD 渲染的 OBJ，auto 另有 7 件仅分割。`our_auto/test/<model_id>/` 现已发布后续纯自动重跑的产物。历史对照以本节冻结表中的输入来源和指标为准。`our_manual/test/` 属于独立分割归档。
+该批冻结时，auto 和 GT 各归档 20 套 IR、SCAD、报告及 SCAD 渲染的 OBJ，auto 另有 7 件仅分割。冻结表的 `auto_dir` 记录实验当时的路径，历史对照以本节冻结表中的输入来源和指标为准。后续纯自动重跑的模型见 `our_auto_quality/test/<model_id>/`。`our_manual/test/` 属于独立分割归档。
 
 ### 2.8 ABC iteration_01：旧 IR 审计与拉伸假设
 
@@ -213,7 +213,7 @@ ABC v00 chunk `0000` 中固定抽取 1,000 个有限、正体积、水密、单�
 
 提升件数按 OBJ IoU 增益大于 0.0001 统计。全量新基线中 IoU ≥ 0.98 的 19 件均无下降，`00003194` 两路均为 1.0000。33 个 OBJ 水密，其中 30 个由验证过的 B-rep 三角化，3 个由 224 格占据场生成。`00024132` 的候选 IR 从 0.9446 升至 0.9994，候选 OBJ 未达配对门槛，发布基线 0.9446。`00025633` 的最终 OBJ 为 0.8571。`00023582` 的 STEP 回读未通过。6 项跨组件定向测试通过。
 
-正式逐件产物和 `report.json` 位于 [our_auto/test](our_auto/test)，仓库有 [精简汇总](our_auto/ours_notebook_quality_report.csv)。仓库配额限制期间，完整表保存在 `/pub/data/ruancz/Ours/shared_patch_20261208_reports/ours_notebook_quality_report.csv`，配对表为同目录 `ours_shared_patches_20261208.csv`。历史 Ours／CADFit 配对仍使用 2.11 对应的冻结输出。
+正式逐件产物和 `report.json` 位于 [our_auto_quality/test](our_auto_quality/test)，仓库有 [精简汇总](our_auto_quality/ours_notebook_quality_report.csv)。仓库配额限制期间，完整表保存在 `/pub/data/ruancz/Ours/shared_patch_20261208_reports/ours_notebook_quality_report.csv`，配对表为同目录 `ours_shared_patches_20261208.csv`。历史 Ours／CADFit 配对仍使用 2.11 对应的冻结输出。
 
 ### 2.11 CADFit 几何基线
 
@@ -223,7 +223,73 @@ Notebook 32 件均有结局，28 件导出程序、OBJ 与可验证 STEP，4 件
 
 历史 Ours（2026-11-30 的 SCAD 导出 OBJ）与 CADFit 相同 28 件的对照中，Ours 分割加 CSG 平均 39.1 秒，CADFit 上游平均 1167.1 秒。24 件双方均水密，共同网格平均 IoU@96 为 0.7730／0.9798。在双方都有 STEP 的 26 件上，STEP 回读实体总数为 34／110。这两张表对应历史 Ours 的几何和计时口径。[质量与耗时](compare/notebook_ours_comparison.csv) · [实体计数](compare/notebook_ours_step_solids.csv)
 
-CADFit 真实目录为 `/pub/data/ruancz/CADFit`，兼容入口为 `../csg/CADFit`。适配器用 `TemporaryDirectory` 隔离每件模型的固定临时文件名，获授权重跑时将 `TMPDIR` 指向家目录或数据盘允许范围内的可写目录。[适配器](notebook_baselines/cadfit.py) · [先导配置](cadfit/deployment.json) · [批量报告](cadfit/notebook_summary.json) · [逐件 CSV](cadfit/notebook_results.csv) · [批量原件](cadfit/full_20261207) · [先导原件](cadfit/test)
+CADFit 的历史迁移目标为 `/pub/data/ruancz/CADFit`，兼容入口为 `../csg/CADFit`。历史原件分别在该目录的 `bench_20261207/` 和 `test_00025183/`。本次交接的主机缺少迁移目标，仓库内仍可读 Notebook 逐件表和历史汇总。适配器用 `TemporaryDirectory` 隔离每件模型的固定临时文件名，获授权重跑时将 `TMPDIR` 指向家目录或数据盘允许范围内的可写目录。[适配器](notebook_baselines/cadfit.py) · [先导配置](cadfit/deployment.json) · [批量报告](cadfit/notebook_summary.json) · [逐件 CSV](cadfit/notebook_results.csv)
+
+### 2.12 解析圆角与沉孔的 Notebook 配对回归
+
+`20261213` 批次以 `2d3b85e` 为基础。从冻结的 32 件源 OBJ 加 `00003194` 重新分割，以同批分割比较变更前后的重建。分割参数沿用第 2.10 节，包括 `00141097` 单独使用的 70° 路线。每件在源坐标联合包围盒上用共同等距网格评分，最长轴取 48／96 格。`00024132` 的修复前对照沿用已发布的基础 CSG 路线，其旧轮廓裁剪提案未通过 OBJ 门禁。
+
+33 件新跑 OBJ 全部通过水密检查，32 件 STEP 回读有效。`00023582` 两路的 STEP 均未通过，OBJ 以占据场生成。同输入的 OBJ IoU@96 有 6 件提升、27 件持平。`00023582`、`00025611`、`00025728` 两路均以 224 格占据场导出，两路得分相同。三件本轮得分略低于原归档，原归档继续保留。非指定的 `00026055` 也使用了占据场后备，改善结果记入对照表。
+
+五个指定模型的新版 IR、SCAD、OBJ、STEP 及报告于 2026-12-14 发布，现位于各自的 `experiments/our_auto_quality/test/<model_id>/`。覆盖后回读的正式 OBJ 均为水密实体，STEP 各含一个有效实体。实现阶段使用 OpenSCAD Manifold 渲染五个新版 SCAD，与对应 OBJ 的共同网格 IoU@96 为 0.999226–1.000000。`00024132` 的 OFF 网格为评分去掉了占表面积约 0.00097% 的悬挂薄片，重新检查水密。`00140967` 的 SCAD 用二进制 STL 回读评分。冻结表中的 `archive_*` 为原归档在同一网格上的复评，`fresh_*` 为同批新分割结果，`output` 记录实验当时的路径。[历史 33 件配对表](compare/notebook_edge_features_20261213.csv)
+
+| 样本 | 发布的特征或几何恢复 | 同输入 OBJ IoU@96 前 → 后 |
+|---|---|---:|
+| `00024082` | 用投影轮廓约束重建，复核同源 SCAD 和 OBJ | 0.983713 → 0.986310 |
+| `00024132` | 用带圆弧的投影轮廓恢复对称圆头拉伸 | 0.944559 → 0.999375 |
+| `00025633` | 用投影轮廓恢复带孔圆柱拉伸 | 0.914881 → 0.999853 |
+| `00140756` | 恢复拉伸体两端的整圈圆角 | 0.988454 → 0.999046 |
+| `00140967` | 恢复两端的圆弧轮廓和两个圆柱接圆台的沉孔 | 0.987237 → 0.999833 |
+
+主报告按模型记录当前已发布产物。`report_path` 是模型根目录下逐件质量报告的仓库相对路径，`score_protocol` 标记当前指标口径。`scad_watertight` 记录 SCAD 渲染网格的水密性，`scad_voxel_iou_96` 和 `scad_vs_obj_iou_96` 分别记录渲染网格相对源模型和正式 OBJ 的共同网格 IoU。配对评分随逐件报告保存，已验收的质量指标直接进入主报告。缺实测的 SCAD 指标和基础重建耗时留空。[Ours Notebook 质量报告](our_auto_quality/ours_notebook_quality_report.csv)
+
+验收后覆盖模型根目录的正式文件，再将相应的 `report.json` 传给发布入口。下面以 `00024082` 为例。
+
+```sh
+python -m experiments.publish_ours_quality --mode quality experiments/our_auto_quality/test/00024082/report.json
+```
+
+简洁模式使用 `--mode compact` 并传入 `experiments/our_auto_compact/` 的逐件报告。仅更新已发布模型的 SCAD 时，在逐件报告中补齐已核验的渲染水密性和两项共同网格 IoU，通过 `--scad-only` 同步主表中的 SCAD 字段。
+
+2026-12-14 再从源 OBJ 重跑 33 件，对比分割凸棱保护和参数化 SCAD 的改动。`00024082` 的正式 OBJ IoU@96 从 0.986310 提升至 1.000000，其余 32 件持平。33 件 OBJ 水密，32 件 STEP 回读有效，仍有 `00023582` 的 STEP 失败。覆盖 `00024082` 的分割和重建产物，并更新 `00024132`、`00025633`、`00140756`、`00140967` 的 SCAD 和渲染验收字段。逐件评分直接记录在模型报告及质量主表。本轮分割和细化测试 33 项通过，定向 SCAD／OBJ／STEP 测试 7 项通过。[质量主表](our_auto_quality/ours_notebook_quality_report.csv)
+
+后续检查了全部 33 件现用 SCAD 的拉伸草图。`00023576`、`00024132`、`00025633`、`00026133` 中共 6 个完整圆截面通过径向残差、周向覆盖和面积检查，改用 `cylinder()`，保持测得的截面面积。`00025183` 在脚本中由 B 样条控制点、节点和采样参数重建轮廓。`00024961`、`00026055`、`00026133`、`00140923` 中另有 7 个草图用线段及圆弧参数或经验证的直边轮廓替换。发布的 8 件均回读正式 OBJ／STEP 并重新渲染 SCAD，48 和 96 格的 SCAD 对源 IoU 均未下降，SCAD 对正式 OBJ 的 IoU@96 为 0.999204–1.000000。`00025749` 的拟合草图使共同网格分数下降，继续保留发布轮廓。[质量主表](our_auto_quality/ours_notebook_quality_report.csv)
+
+#### 质量优先和简洁优先的草图配对
+
+两种模式覆盖相同的 33 个 Notebook 模型，共用自动分割和已验收的 CSG 为输入。质量优先保留拟合草图，简洁优先允许以直线、圆弧或圆柱替换草图。IR 按源模型、质量版 IR 和简洁版 IR 的联合包围盒评分。正式 OBJ 和 SCAD 渲染网格以源模型和参评导出的联合包围盒评分。两级评分均使用等距共同网格，最长轴 48 和 96 格。简洁版 IR 及回读 OBJ、SCAD 的对源 IoU 各允许最多下降 0.003，且须保留原已验收的 STEP。
+
+简洁优先的 7 件采用了简化草图，26 件沿用质量优先几何。两组各有 33 个水密 OBJ、33 个可评分 SCAD 渲染、32 个有效 STEP。`00023582` 沿用缺少有效 STEP 的现状。两组可直接比较主表的 `sketch_obj_iou_48`、`sketch_obj_iou_96`、`sketch_scad_iou_48` 和 `scad_voxel_iou_96`。`00023576` 的主体外轮廓改用 5 段圆弧，保留圆柱孔。SCAD IoU@96 为 0.999652 → 0.999050，OBJ IoU@96 为 0.999652 → 0.999960。本次未实测两种模式的端到端耗时。[质量优先](our_auto_quality/ours_notebook_quality_report.csv) · [简洁优先](our_auto_compact/ours_notebook_quality_report.csv)
+
+`00023582` 的两份 OBJ 从现用 SCAD 定向重导出。此前解析边界导出失败后采用 224 格占据场生成 OBJ，圆柱和圆台表面出现阶梯。新 OBJ 由同一 SCAD 经 OpenSCAD Manifold 渲染为带索引的 OFF，再用 libigl 短边折叠消除退化面。回读为单个水密实体，三角面由 139,072 减至 6,020。共同网格对源 OBJ IoU@48 为 0.982848 → 0.987952，IoU@96 为 0.974074 → 0.989871。新版 OBJ 与 SCAD 渲染在两档网格上的 IoU 均为 1.000000。[质量优先逐件报告](our_auto_quality/test/00023582/report.json) · [简洁优先逐件报告](our_auto_compact/test/00023582/report.json)
+
+### 2.13 D²CSG Notebook 重导出与新训练先导
+
+Notebook 32 件由 cadrille 的源 OBJ 清单恢复，ID 与 CADFit 清单、Ours 的冻结 32 件一致。逐件核对本地 D²CSG 输入的顶点和面索引。上游源码基于 `43e78ea` 及用户本地改动。在隔离运行副本中修正了训练输入的四通道拼接、导出采样坐标的整数索引和阶段切换时 Adam 的 latent code 引用。源项目原有源码、权重和网格保留。实际源码摘要、缓存行号及路径见 [输入清单](d2csg/manifest.json)。
+
+- **历史检查点重新导出**。32 件均生成原生 CSG 程序和 OBJ，2 件 OBJ 为水密实体，另外 30 件有表面指标。GPU 上游导出的单件耗时中位数为 23.3 秒。该批次没有可核实的历史训练耗时。[原生逐件表](d2csg/test/results.csv)
+- **占据场复核**。对同批 32 份 CSG 程序用 192 格网格重新三角化，31 件水密且可做体积评分，IoU@96 均值 0.8975、中位数 0.9092。`00140936` 输出存在非流形边，仅保留表面指标。有水密实体时使用源网格与输出的联合评分域。[复核逐件表](d2csg/field_recheck/results.csv)
+- **单件新训练**。`00023435` 在 A100 上从随机初始化训练 531.2 秒，phase-3 测试和原生导出合计 27.5 秒。OBJ 回读水密，IoU@96 为 0.7551。训练沿用已核对的预处理输入。该阶段其他 31 件先沿用历史权重重导出的结果，后来单独从头训练，见第 2.14 节。[单件报告](d2csg/fresh_pilot/00023435/report.json)
+
+模型、检查点及运行快照存于同级 `../csg/D2CSG/notebook_20261213/`。主仓库保留逐件日志、质量报告、汇总及模型链接。[配置和复现入口](d2csg/README.md)
+
+### 2.14 D²CSG 31 件从头训练
+
+沿用第 2.13 节的 32 件清单、预处理缓存、上游运行快照和四阶段训练预算。保留已经从头训练的 `00023435`，其余 31 件各自从随机初始化开始。原生 CSG 和占据场评估按模型完成后写入报告。历史检查点批次的报告作为前一次实验归档保留。 [现用逐件结果](d2csg/fresh_train/results.csv) · [批次状态和时间汇总](d2csg/fresh_train/summary.json) · [本轮占据场逐件结果](d2csg/fresh_train_field/results.csv)
+
+首轮运行受家目录配额限制而中断。已完成的 7 件保留，检查点迁到 `/pub/data/ruancz/D2CSG/notebook_20261213/fresh_train_31/`。剩余 24 件使用数据盘目录 `fresh_train_resume/` 重新运行，[首轮报告](d2csg/fresh_train_first_attempt/summary.json) 保留中断记录。
+
+每件分别记录训练、测试、导出、评分和总墙钟时间。测试计时从启动 phase-3 测试进程开始，直到上游开始 CSG 网格重建，涵盖数据和检查点读取、模型求值及基元筛选。原生导出从该节点计至测试进程退出。体素和表面评分、占据场复核另计。单件总时间包含准备、读回和占据场复核，整批墙钟把多个样例并行的时间只计一次，覆盖初次启动至最终结束。另列各次实际运行时间之和，供核对迁移和恢复造成的停顿。`00023435` 的历史先导保留原记录，其中测试与导出是合并计时。
+
+该批原生网格回读覆盖全部 32 件，包括 `00023435` 先导。其中 8 件水密且可做体积评分。新训练的 31 件均完成占据场复核，其中 30 件可计算体积 IoU，IoU@96 中位数为 0.8944。`00140710` 的占据场网格开放，只保留表面指标。整批墙钟为 3 小时 58 分 25 秒，扣除两次运行间暂停后的实际运行时间为 3 小时 6 分 48 秒。[回读与计时审计](d2csg/fresh_train/audit.json)
+
+31 件的平均训练、测试、原生导出和单件总耗时分别为 649.61、9.80、22.34 和 686.25 秒。逐件 CSV 保留各阶段值，汇总保存 `mean_case_seconds`、`timing_means` 及各项分母。现用原件分布在同级 D²CSG 项目和数据盘，按逐件报告中的检查点路径及网格链接定位。[逐件计时](d2csg/fresh_train/results.csv) · [计时汇总](d2csg/fresh_train/summary.json)
+
+### 2.15 ABC 100 件 Ours／CADFit 对照状态
+
+本阶段从 ABC 1000 件固定清单筛出 6 个可复评候选，来自 6 个不同源文档。所列 Ours 分数取 2026-12-06 首轮端到端，同域 IoU@48 均为 1.000，边界正确率均至少 0.997。筛选使用 Ours 已有评分，优先保留历史 CSG 选中基元较多的案例。CADFit 分数列留空，同输入的几何胜例尚待配对评分。[候选表](compare/abc1000_ours_candidates_for_cadfit.csv)
+
+后来提出的 Ours 与无学习 CADFit 的 100 件质量及耗时对照，应用户要求停止于路径核对。已在内存试抽 100 个 ID，尚未发布正式子集清单、批跑或配对结果。本机的 `/pub/data/ruancz/ABC/obj`、用户提供的 `/pub/data/ruancz/abc/obj` 及 CADFit 项目目标均不可读。未来获准续接时基于同一冻结输入、共同固定域及逐件实际计时配对，超时、失败和无法做实体评分的样例单独登记。[ABC 原始清单](abc0000_reconstruction/manifest.json) · [本机核对](deployment_status.md#8-2026-12-13-交接核对)
 
 ## 3. 指标的数学定义
 

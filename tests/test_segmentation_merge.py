@@ -265,7 +265,8 @@ def test_opt_in_small_concave_closure_is_detected_without_erasing_cut_line():
 
     assert stats['candidates'][0]['source'] == 3
     assert stats['candidates'][0]['target'] == 6
-    assert stats['candidates'][0]['fallback_targets'][0] == 4
+    assert graph.edges[3, 4]['border_type'] == 2
+    assert 4 not in stats['candidates'][0]['fallback_targets']
     assert stats['candidates'][0]['area_ratio'] == pytest.approx(.029990984911109048)
     assert pm.graph is graph and 3 in pm.graph
     assert pm.graph.edges[3, 6]['border_type'] == 1

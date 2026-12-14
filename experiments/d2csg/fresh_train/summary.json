@@ -1,0 +1,70 @@
+{
+  "cases": 32,
+  "status_counts": {
+    "ok": 8,
+    "volume_unavailable": 24
+  },
+  "meshes": 32,
+  "watertight": 8,
+  "scored": 8,
+  "mean_voxel_iou_96": 0.8775941577477713,
+  "median_voxel_iou_96": 0.8731643479292486,
+  "newly_timed_cases": 31,
+  "timing_totals": {
+    "training_seconds": {
+      "seconds": 20137.86271743942,
+      "cases": 31
+    },
+    "testing_seconds": {
+      "seconds": 303.7481322558597,
+      "cases": 31
+    },
+    "export_seconds": {
+      "seconds": 692.4190760105848,
+      "cases": 31
+    },
+    "scoring_seconds": {
+      "seconds": 7.461701062507927,
+      "cases": 31
+    },
+    "field_export_seconds": {
+      "seconds": 63.7778065293096,
+      "cases": 31
+    },
+    "field_scoring_seconds": {
+      "seconds": 30.14365080045536,
+      "cases": 31
+    },
+    "total_seconds": {
+      "seconds": 21273.83412444964,
+      "cases": 31
+    }
+  },
+  "batch": {
+    "status": "finished",
+    "pid": 2160934,
+    "scheduled_cases": 31,
+    "retained_cases": 1,
+    "gpus": [
+      1
+    ],
+    "workers_per_gpu": 2,
+    "started_utc": "2026-12-13T10:16:32.088511+00:00",
+    "first_started_utc": "2026-12-13T08:35:04.566712+00:00",
+    "previous_active_wall_seconds": 2991.0730690211058,
+    "prior_summary": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/fresh_train_first_attempt/summary.json",
+    "finished_utc": "2026-12-13T12:33:29.313717+00:00",
+    "attempt_wall_seconds": 8217.270023112185,
+    "active_wall_seconds": 11208.343092133291,
+    "wall_seconds": 14304.747005
+  },
+  "mean_case_seconds": 686.2527136919239,
+  "timing_means": {
+    "training_seconds": 649.6084747561104,
+    "testing_seconds": 9.798326846963215,
+    "export_seconds": 22.336099226147898,
+    "scoring_seconds": 0.24070003427444928,
+    "field_export_seconds": 2.0573485977196646,
+    "field_scoring_seconds": 0.9723758322727536
+  }
+}

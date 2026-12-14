@@ -1,0 +1,55 @@
+{
+  "id": "00026055",
+  "name": "file_00026055",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00026055_11394f3abb83419b88f6eed9_trimesh_000.obj",
+  "notebook_group": "difficult_for_csg",
+  "source_sha256": "b38a7c8cc9aab5ec3eeba4198d0d0002989156b04f6dbd4eba2463536dc99076",
+  "center": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": 0.9999999973400087,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+  "cached_row": 19,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00026055/best_stage3_64.pth",
+  "index": 29,
+  "mode": "field_recheck",
+  "status": "ok",
+  "resolution": 192,
+  "native_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/test/00026055/report.json",
+  "export_seconds": 2.9630629820749164,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 41679,
+  "faces": 83362,
+  "surface_metrics": {
+    "surface_distance_mean": 0.006609314996472765,
+    "surface_distance_p95": 0.012243431765590937,
+    "normal_consistency": 0.944942306550296,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.006609314996472765,
+  "surface_distance_mean_pct_bbox_diagonal": 0.6609315014053485,
+  "shape_normal_consistency": 0.944942306550296,
+  "metrics_48": {
+    "voxel_iou": 0.9365619876403077,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.06773498518718017,
+    "volume_consistency": 0.9365619876403077,
+    "voxel_pitch": 0.015385116140047709
+  },
+  "voxel_iou_48": 0.9365619876403077,
+  "metrics_96": {
+    "voxel_iou": 0.8769896530554183,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.14026430815462368,
+    "volume_consistency": 0.8769896530554183,
+    "voxel_pitch": 0.007692558070023854
+  },
+  "voxel_iou_96": 0.8769896530554183,
+  "scoring_seconds": 5.541180816944689,
+  "checkpoint_sha256": "f0d030ab70106bf797ae85e2653c5a658aa94866443a6d89a897cc4d8792c314",
+  "native_run_mode": "cache"
+}

@@ -1,0 +1,55 @@
+{
+  "id": "00140710",
+  "name": "file_00140710",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140710_33073a6cb55fadd20ec0e3fb_trimesh_001.obj",
+  "notebook_group": "success",
+  "source_sha256": "67c90519c98eb1546a6e6996ca9b925824d214dfcc38e1ea52b615148c2eca1e",
+  "center": [
+    0.0,
+    0.0,
+    2.3495
+  ],
+  "scale": 5.828566729479898,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+  "cached_row": 9,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00140710/best_stage3_64.pth",
+  "index": 14,
+  "mode": "field_recheck",
+  "status": "ok",
+  "resolution": 192,
+  "native_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/test/00140710/report.json",
+  "export_seconds": 2.7806050768122077,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 52600,
+  "faces": 105196,
+  "surface_metrics": {
+    "surface_distance_mean": 0.040688776778825465,
+    "surface_distance_p95": 0.0747820310590822,
+    "normal_consistency": 0.9708932498781679,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.040688776778825465,
+  "surface_distance_mean_pct_bbox_diagonal": 0.6980923212739173,
+  "shape_normal_consistency": 0.9708932498781679,
+  "metrics_48": {
+    "voxel_iou": 0.9446514103246407,
+    "missing_volume_ratio": 0.0012057877813504824,
+    "extra_volume_ratio": 0.057315112540192927,
+    "volume_consistency": 0.9468716699649871,
+    "voxel_pitch": 0.09820260107517242
+  },
+  "voxel_iou_48": 0.9446514103246407,
+  "metrics_96": {
+    "voxel_iou": 0.9467437585132831,
+    "missing_volume_ratio": 0.0003520170577408551,
+    "extra_volume_ratio": 0.05588019350880546,
+    "volume_consistency": 0.94739299462591,
+    "voxel_pitch": 0.04910130053758621
+  },
+  "voxel_iou_96": 0.9467437585132831,
+  "scoring_seconds": 3.183383002411574,
+  "checkpoint_sha256": "637aef020ee51a4f778d64e45ff42065589cdd33acdb8bca851cdad4acd749ce",
+  "native_run_mode": "cache"
+}

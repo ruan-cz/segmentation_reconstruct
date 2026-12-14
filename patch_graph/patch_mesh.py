@@ -1172,8 +1172,10 @@ class BorderType:
                 continue
             if self._is_outward_cylinder_band(graph.nodes[patch]):
                 continue
-            fallbacks = [neighbor for _, neighbor, _ in
-                         sorted(interfaces, reverse=True) if neighbor != target]
+            # The concave target may land in another cut part. A convex
+            # neighbor is a real feature boundary even for a small closure.
+            fallbacks = [neighbor for _, neighbor, border_type in sorted(interfaces, reverse=True)
+                         if neighbor != target and border_type != 2]
             stats['candidates'].append(dict(source=int(patch), target=int(target),
                                              fallback_targets=fallbacks,
                                              area_ratio=area / total_area))

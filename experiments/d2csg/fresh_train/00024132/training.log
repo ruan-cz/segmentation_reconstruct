@@ -1,0 +1,375 @@
+command: ['/home/ruancz/package/miniconda3/envs/d2csg/bin/python', '-Bu', '/home/ruancz/project/csg/D2CSG/notebook_20261213/prepared/code/fine-tuning_dropout.py', '-e', '/pub/data/ruancz/D2CSG/notebook_20261213/fresh_train_resume/00024132', '-g', '1', '--test', '--start', '23', '--end', '24']
+gpu: , 1
+DUALCSG - DEBUG - running /pub/data/ruancz/D2CSG/notebook_20261213/fresh_train_resume/00024132
+DUALCSG - INFO - Experiment description: 
+This experiment learns a shape representation for CAD shapes 
+data source /home/ruancz/project/csg/D2CSG/notebook_20261213/prepared/data
+class SDFSamples
+load voxels shape,  torch.Size([32, 1, 64, 64, 64])
+load points shape,  torch.Size([32, 24576, 4])
+DUALCSG - DEBUG - using 32 shapes from data source /home/ruancz/project/csg/D2CSG/notebook_20261213/prepared/data
+shape indexes all:  [23]
+DUALCSG - INFO - There are 32 shapes loaded
+DUALCSG - INFO - There are 1 shapes to be fine-tuned
+point batch num,  2
+point_batch_size,  12288
+DUALCSG - INFO - Parameters: test flag True, expriment /pub/data/ruancz/D2CSG/notebook_20261213/fresh_train_resume/00024132, grid_sample 64, leaky True, shapenet False noweight False
+DUALCSG - INFO - drop 3, primi count 1024, convex count 64
+seed,  0
+fine-tuning shape index 23
+fine-tuning shape name file_00024132
+phase ,  0
+DUALCSG - INFO - starting from epoch 1
+DUALCSG - DEBUG - epoch = 10/501 closs = 0.000000, l1 = 0.000000, errSP = 0.119536,  errsp+pa = 0.061821, total_loss=69.059532, 1 epoch time =0.439363, left time=0.059924
+best loss updated,  0.18135740077123047
+DUALCSG - DEBUG - epoch = 20/501 closs = 0.000000, l1 = 0.000000, errSP = 0.106415,  errsp+pa = 0.061179, total_loss=59.424618, 1 epoch time =0.351470, left time=0.046960
+best loss updated,  0.16759388979990036
+DUALCSG - DEBUG - epoch = 30/501 closs = 0.000000, l1 = 0.000000, errSP = 0.090694,  errsp+pa = 0.053386, total_loss=56.859313, 1 epoch time =0.368990, left time=0.048276
+best loss updated,  0.14407942374236882
+DUALCSG - DEBUG - epoch = 40/501 closs = 0.000000, l1 = 0.000000, errSP = 0.099254,  errsp+pa = 0.062406, total_loss=54.326146, 1 epoch time =0.399037, left time=0.051099
+DUALCSG - DEBUG - epoch = 50/501 closs = 0.000000, l1 = 0.000000, errSP = 0.059256,  errsp+pa = 0.043298, total_loss=51.712168, 1 epoch time =0.365750, left time=0.045820
+best loss updated,  0.10255439302418382
+DUALCSG - DEBUG - epoch = 60/501 closs = 0.000000, l1 = 0.000000, errSP = 0.052372,  errsp+pa = 0.043137, total_loss=49.148151, 1 epoch time =0.381759, left time=0.046765
+best loss updated,  0.09550876904977484
+DUALCSG - DEBUG - epoch = 70/501 closs = 0.000000, l1 = 0.000000, errSP = 0.062613,  errsp+pa = 0.044863, total_loss=46.602568, 1 epoch time =0.371994, left time=0.044536
+DUALCSG - DEBUG - epoch = 80/501 closs = 0.000000, l1 = 0.000000, errSP = 0.055450,  errsp+pa = 0.035075, total_loss=44.027506, 1 epoch time =0.361936, left time=0.042326
+best loss updated,  0.0905249296396505
+DUALCSG - DEBUG - epoch = 90/501 closs = 0.000000, l1 = 0.000000, errSP = 0.069338,  errsp+pa = 0.034890, total_loss=41.482643, 1 epoch time =0.394641, left time=0.045055
+DUALCSG - DEBUG - epoch = 100/501 closs = 0.000000, l1 = 0.000000, errSP = 0.042088,  errsp+pa = 0.036017, total_loss=38.897919, 1 epoch time =0.360444, left time=0.040149
+best loss updated,  0.07810491474228912
+DUALCSG - DEBUG - epoch = 110/501 closs = 0.000000, l1 = 0.000000, errSP = 0.039580,  errsp+pa = 0.032540, total_loss=36.332569, 1 epoch time =0.400524, left time=0.043501
+best loss updated,  0.07212074263370596
+DUALCSG - DEBUG - epoch = 120/501 closs = 0.000000, l1 = 0.000000, errSP = 0.024022,  errsp+pa = 0.024972, total_loss=33.750124, 1 epoch time =0.376340, left time=0.039829
+best loss updated,  0.048994218767620626
+DUALCSG - DEBUG - epoch = 130/501 closs = 0.000000, l1 = 0.000000, errSP = 0.031759,  errsp+pa = 0.026124, total_loss=31.199774, 1 epoch time =0.397617, left time=0.040977
+DUALCSG - DEBUG - epoch = 140/501 closs = 0.000000, l1 = 0.000000, errSP = 0.015452,  errsp+pa = 0.014581, total_loss=28.612553, 1 epoch time =0.326763, left time=0.032767
+best loss updated,  0.03003301106800791
+DUALCSG - DEBUG - epoch = 150/501 closs = 0.000000, l1 = 0.000000, errSP = 0.010091,  errsp+pa = 0.011916, total_loss=26.044876, 1 epoch time =0.397270, left time=0.038734
+best loss updated,  0.022006305237300697
+DUALCSG - DEBUG - epoch = 160/501 closs = 0.000000, l1 = 0.000000, errSP = 0.007444,  errsp+pa = 0.009060, total_loss=23.479741, 1 epoch time =0.398380, left time=0.037735
+best loss updated,  0.016503149452910294
+DUALCSG - DEBUG - epoch = 170/501 closs = 0.000000, l1 = 0.000000, errSP = 0.074022,  errsp+pa = 0.020034, total_loss=20.998047, 1 epoch time =0.381790, left time=0.035104
+DUALCSG - DEBUG - epoch = 180/501 closs = 0.000000, l1 = 0.000000, errSP = 0.007530,  errsp+pa = 0.007505, total_loss=18.358782, 1 epoch time =0.352290, left time=0.031413
+best loss updated,  0.015035181338316762
+DUALCSG - DEBUG - epoch = 190/501 closs = 0.000000, l1 = 0.000000, errSP = 0.089367,  errsp+pa = 0.030210, total_loss=15.904162, 1 epoch time =0.370314, left time=0.031991
+DUALCSG - DEBUG - epoch = 200/501 closs = 0.000000, l1 = 0.000000, errSP = 0.004850,  errsp+pa = 0.006283, total_loss=13.234823, 1 epoch time =0.342835, left time=0.028665
+best loss updated,  0.01113327845960157
+DUALCSG - DEBUG - epoch = 210/501 closs = 0.000000, l1 = 0.000000, errSP = 0.073460,  errsp+pa = 0.022337, total_loss=10.759761, 1 epoch time =0.349939, left time=0.028287
+DUALCSG - DEBUG - epoch = 220/501 closs = 0.000000, l1 = 0.000000, errSP = 0.005780,  errsp+pa = 0.005513, total_loss=8.114937, 1 epoch time =0.332801, left time=0.025977
+DUALCSG - DEBUG - epoch = 230/501 closs = 0.000000, l1 = 0.000000, errSP = 0.004577,  errsp+pa = 0.005334, total_loss=5.553426, 1 epoch time =0.323148, left time=0.024326
+best loss updated,  0.009911660668149126
+DUALCSG - DEBUG - epoch = 240/501 closs = 0.000000, l1 = 0.000000, errSP = 0.020644,  errsp+pa = 0.016660, total_loss=3.030668, 1 epoch time =0.367472, left time=0.026642
+DUALCSG - DEBUG - epoch = 250/501 closs = 0.000000, l1 = 0.000000, errSP = 0.007120,  errsp+pa = 0.006858, total_loss=0.797469, 1 epoch time =0.318257, left time=0.022190
+DUALCSG - DEBUG - epoch = 260/501 closs = 0.000000, l1 = 0.000000, errSP = 0.020183,  errsp+pa = 0.014196, total_loss=0.053054, 1 epoch time =0.327903, left time=0.021951
+DUALCSG - DEBUG - epoch = 270/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002984,  errsp+pa = 0.003429, total_loss=0.008038, 1 epoch time =0.316367, left time=0.020300
+best loss updated,  0.006412483452368179
+DUALCSG - DEBUG - epoch = 280/501 closs = 0.000000, l1 = 0.000000, errSP = 0.010490,  errsp+pa = 0.009470, total_loss=0.021638, 1 epoch time =0.483019, left time=0.029652
+DUALCSG - DEBUG - epoch = 290/501 closs = 0.000000, l1 = 0.000000, errSP = 0.004587,  errsp+pa = 0.004205, total_loss=0.010419, 1 epoch time =0.347069, left time=0.020342
+DUALCSG - DEBUG - epoch = 300/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002488,  errsp+pa = 0.002740, total_loss=0.006850, 1 epoch time =0.308272, left time=0.017212
+best loss updated,  0.005227425522753038
+DUALCSG - DEBUG - epoch = 310/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002194,  errsp+pa = 0.002529, total_loss=0.006337, 1 epoch time =0.482673, left time=0.025608
+best loss updated,  0.004722906990718911
+DUALCSG - DEBUG - epoch = 320/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002028,  errsp+pa = 0.002299, total_loss=0.005942, 1 epoch time =0.347252, left time=0.017459
+best loss updated,  0.00432638030142698
+DUALCSG - DEBUG - epoch = 330/501 closs = 0.000000, l1 = 0.000000, errSP = 0.003532,  errsp+pa = 0.003250, total_loss=0.008407, 1 epoch time =0.477673, left time=0.022689
+DUALCSG - DEBUG - epoch = 340/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001585,  errsp+pa = 0.001851, total_loss=0.005044, 1 epoch time =0.446735, left time=0.019979
+best loss updated,  0.0034360970410489246
+DUALCSG - DEBUG - epoch = 350/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001783,  errsp+pa = 0.002160, total_loss=0.005567, 1 epoch time =0.472165, left time=0.019805
+DUALCSG - DEBUG - epoch = 360/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001514,  errsp+pa = 0.001815, total_loss=0.004930, 1 epoch time =0.376907, left time=0.014762
+best loss updated,  0.0033292830677964956
+DUALCSG - DEBUG - epoch = 370/501 closs = 0.000000, l1 = 0.000000, errSP = 0.004707,  errsp+pa = 0.002484, total_loss=0.008818, 1 epoch time =0.371812, left time=0.013530
+DUALCSG - DEBUG - epoch = 380/501 closs = 0.000000, l1 = 0.000000, errSP = 0.021747,  errsp+pa = 0.014647, total_loss=0.038153, 1 epoch time =0.397980, left time=0.013377
+DUALCSG - DEBUG - epoch = 390/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002030,  errsp+pa = 0.002103, total_loss=0.005745, 1 epoch time =0.358086, left time=0.011041
+DUALCSG - DEBUG - epoch = 400/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001343,  errsp+pa = 0.001510, total_loss=0.004489, 1 epoch time =0.348060, left time=0.009765
+best loss updated,  0.002852902355698461
+DUALCSG - DEBUG - epoch = 410/501 closs = 0.000000, l1 = 0.000000, errSP = 0.004499,  errsp+pa = 0.003753, total_loss=0.009973, 1 epoch time =0.390453, left time=0.009870
+DUALCSG - DEBUG - epoch = 420/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001729,  errsp+pa = 0.001989, total_loss=0.005384, 1 epoch time =0.357780, left time=0.008050
+DUALCSG - DEBUG - epoch = 430/501 closs = 0.000000, l1 = 0.000000, errSP = 0.020545,  errsp+pa = 0.012703, total_loss=0.035074, 1 epoch time =0.357170, left time=0.007044
+DUALCSG - DEBUG - epoch = 440/501 closs = 0.000000, l1 = 0.000000, errSP = 0.008960,  errsp+pa = 0.007686, total_loss=0.018432, 1 epoch time =0.354733, left time=0.006011
+DUALCSG - DEBUG - epoch = 450/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001002,  errsp+pa = 0.001139, total_loss=0.003801, 1 epoch time =0.346999, left time=0.004916
+best loss updated,  0.002140508008142206
+DUALCSG - DEBUG - epoch = 460/501 closs = 0.000000, l1 = 0.000000, errSP = 0.000852,  errsp+pa = 0.000932, total_loss=0.003433, 1 epoch time =0.357405, left time=0.004070
+best loss updated,  0.001784336316632107
+DUALCSG - DEBUG - epoch = 470/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001263,  errsp+pa = 0.001528, total_loss=0.004455, 1 epoch time =0.353068, left time=0.003040
+DUALCSG - DEBUG - epoch = 480/501 closs = 0.000000, l1 = 0.000000, errSP = 0.008887,  errsp+pa = 0.008007, total_loss=0.018621, 1 epoch time =0.323883, left time=0.001889
+DUALCSG - DEBUG - epoch = 490/501 closs = 0.000000, l1 = 0.000000, errSP = 0.000816,  errsp+pa = 0.001112, total_loss=0.003599, 1 epoch time =0.323361, left time=0.000988
+DUALCSG - DEBUG - epoch = 500/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002363,  errsp+pa = 0.002962, total_loss=0.007129, 1 epoch time =0.313878, left time=0.000087
+stage time:,  185.7933168411255
+phase ,  1
+DUALCSG - INFO - continuing from "best_stage0_64"
+planes_code loaded,  torch.Size([1, 256])
+DUALCSG - DEBUG - loaded
+DUALCSG - INFO - starting from epoch 461
+DUALCSG - DEBUG - epoch = 470/961 closs = 0.000000, l1 = 0.000000, errSP = 0.185522,  errsp+pa = 0.050395, total_loss=0.240324, 1 epoch time =0.299563, left time=0.040857
+best loss updated,  0.2359164979774505
+DUALCSG - DEBUG - epoch = 480/961 closs = 0.000000, l1 = 0.000000, errSP = 0.089779,  errsp+pa = 0.026158, total_loss=0.120143, 1 epoch time =0.304790, left time=0.040723
+best loss updated,  0.11593652825104073
+DUALCSG - DEBUG - epoch = 490/961 closs = 0.000000, l1 = 0.000000, errSP = 0.056920,  errsp+pa = 0.015854, total_loss=0.076212, 1 epoch time =0.341919, left time=0.044734
+best loss updated,  0.0727744813892059
+DUALCSG - DEBUG - epoch = 500/961 closs = 0.000000, l1 = 0.000000, errSP = 0.056901,  errsp+pa = 0.016146, total_loss=0.076541, 1 epoch time =0.324308, left time=0.041529
+DUALCSG - DEBUG - epoch = 510/961 closs = 0.000000, l1 = 0.000000, errSP = 0.048147,  errsp+pa = 0.013827, total_loss=0.064850, 1 epoch time =0.300512, left time=0.037647
+best loss updated,  0.06197431212640367
+DUALCSG - DEBUG - epoch = 520/961 closs = 0.000000, l1 = 0.000000, errSP = 0.037445,  errsp+pa = 0.011298, total_loss=0.051153, 1 epoch time =0.324206, left time=0.039715
+best loss updated,  0.04874266294064
+DUALCSG - DEBUG - epoch = 530/961 closs = 0.000000, l1 = 0.000000, errSP = 0.032160,  errsp+pa = 0.008240, total_loss=0.042932, 1 epoch time =0.300912, left time=0.036026
+best loss updated,  0.04039946143748238
+DUALCSG - DEBUG - epoch = 540/961 closs = 0.000000, l1 = 0.000000, errSP = 0.020125,  errsp+pa = 0.005669, total_loss=0.028069, 1 epoch time =0.312128, left time=0.036502
+best loss updated,  0.025794338204650557
+DUALCSG - DEBUG - epoch = 550/961 closs = 0.000000, l1 = 0.000000, errSP = 0.028314,  errsp+pa = 0.011283, total_loss=0.041856, 1 epoch time =0.336868, left time=0.038459
+DUALCSG - DEBUG - epoch = 560/961 closs = 0.000000, l1 = 0.000000, errSP = 0.022346,  errsp+pa = 0.006192, total_loss=0.031698, 1 epoch time =0.297226, left time=0.033108
+DUALCSG - DEBUG - epoch = 570/961 closs = 0.000000, l1 = 0.000000, errSP = 0.022955,  errsp+pa = 0.009161, total_loss=0.034659, 1 epoch time =0.297861, left time=0.032351
+DUALCSG - DEBUG - epoch = 580/961 closs = 0.000000, l1 = 0.000000, errSP = 0.016324,  errsp+pa = 0.005728, total_loss=0.024152, 1 epoch time =0.303883, left time=0.032161
+best loss updated,  0.022051448537422403
+DUALCSG - DEBUG - epoch = 590/961 closs = 0.000000, l1 = 0.000000, errSP = 0.015676,  errsp+pa = 0.004911, total_loss=0.023216, 1 epoch time =0.321787, left time=0.033162
+best loss updated,  0.02058689707828307
+DUALCSG - DEBUG - epoch = 600/961 closs = 0.000000, l1 = 0.000000, errSP = 0.011717,  errsp+pa = 0.005271, total_loss=0.018595, 1 epoch time =0.326155, left time=0.032706
+best loss updated,  0.016988632308493835
+DUALCSG - DEBUG - epoch = 610/961 closs = 0.000000, l1 = 0.000000, errSP = 0.024317,  errsp+pa = 0.008441, total_loss=0.036522, 1 epoch time =0.326732, left time=0.031856
+DUALCSG - DEBUG - epoch = 620/961 closs = 0.000000, l1 = 0.000000, errSP = 0.021964,  errsp+pa = 0.013935, total_loss=0.041033, 1 epoch time =0.275589, left time=0.026104
+DUALCSG - DEBUG - epoch = 630/961 closs = 0.000000, l1 = 0.000000, errSP = 0.010401,  errsp+pa = 0.003951, total_loss=0.016786, 1 epoch time =0.297012, left time=0.027309
+best loss updated,  0.014351646309296483
+DUALCSG - DEBUG - epoch = 640/961 closs = 0.000000, l1 = 0.000000, errSP = 0.013091,  errsp+pa = 0.006935, total_loss=0.021790, 1 epoch time =0.327506, left time=0.029203
+DUALCSG - DEBUG - epoch = 650/961 closs = 0.000000, l1 = 0.000000, errSP = 0.009040,  errsp+pa = 0.005750, total_loss=0.017163, 1 epoch time =0.297825, left time=0.025729
+DUALCSG - DEBUG - epoch = 660/961 closs = 0.000000, l1 = 0.000000, errSP = 0.017203,  errsp+pa = 0.010981, total_loss=0.031267, 1 epoch time =0.298619, left time=0.024968
+DUALCSG - DEBUG - epoch = 670/961 closs = 0.000000, l1 = 0.000000, errSP = 0.014796,  errsp+pa = 0.005039, total_loss=0.023254, 1 epoch time =0.301144, left time=0.024342
+DUALCSG - DEBUG - epoch = 680/961 closs = 0.000000, l1 = 0.000000, errSP = 0.011452,  errsp+pa = 0.005177, total_loss=0.018757, 1 epoch time =0.299239, left time=0.023357
+DUALCSG - DEBUG - epoch = 690/961 closs = 0.000000, l1 = 0.000000, errSP = 0.015342,  errsp+pa = 0.011137, total_loss=0.028528, 1 epoch time =0.296208, left time=0.022298
+DUALCSG - DEBUG - epoch = 700/961 closs = 0.000000, l1 = 0.000000, errSP = 0.023399,  errsp+pa = 0.007628, total_loss=0.035671, 1 epoch time =0.294487, left time=0.021350
+DUALCSG - DEBUG - epoch = 710/961 closs = 0.000000, l1 = 0.000000, errSP = 0.025211,  errsp+pa = 0.015724, total_loss=0.046254, 1 epoch time =0.291391, left time=0.020316
+DUALCSG - DEBUG - epoch = 720/961 closs = 0.000000, l1 = 0.000000, errSP = 0.007087,  errsp+pa = 0.004473, total_loss=0.012953, 1 epoch time =0.297755, left time=0.019933
+best loss updated,  0.011560067897653426
+DUALCSG - DEBUG - epoch = 730/961 closs = 0.000000, l1 = 0.000000, errSP = 0.009826,  errsp+pa = 0.006019, total_loss=0.018682, 1 epoch time =0.325952, left time=0.020915
+DUALCSG - DEBUG - epoch = 740/961 closs = 0.000000, l1 = 0.000000, errSP = 0.014746,  errsp+pa = 0.005401, total_loss=0.023531, 1 epoch time =0.299647, left time=0.018395
+DUALCSG - DEBUG - epoch = 750/961 closs = 0.000000, l1 = 0.000000, errSP = 0.009610,  errsp+pa = 0.006762, total_loss=0.019760, 1 epoch time =0.298034, left time=0.017468
+DUALCSG - DEBUG - epoch = 760/961 closs = 0.000000, l1 = 0.000000, errSP = 0.007949,  errsp+pa = 0.005637, total_loss=0.016637, 1 epoch time =0.297706, left time=0.016622
+DUALCSG - DEBUG - epoch = 770/961 closs = 0.000000, l1 = 0.000000, errSP = 0.008163,  errsp+pa = 0.004287, total_loss=0.014036, 1 epoch time =0.292333, left time=0.015510
+DUALCSG - DEBUG - epoch = 780/961 closs = 0.000000, l1 = 0.000000, errSP = 0.007428,  errsp+pa = 0.004622, total_loss=0.015627, 1 epoch time =0.269820, left time=0.013566
+DUALCSG - DEBUG - epoch = 790/961 closs = 0.000000, l1 = 0.000000, errSP = 0.006023,  errsp+pa = 0.002891, total_loss=0.012057, 1 epoch time =0.287697, left time=0.013666
+best loss updated,  0.008914378203610341
+DUALCSG - DEBUG - epoch = 800/961 closs = 0.000000, l1 = 0.000000, errSP = 0.006981,  errsp+pa = 0.003532, total_loss=0.012323, 1 epoch time =0.323156, left time=0.014452
+DUALCSG - DEBUG - epoch = 810/961 closs = 0.000000, l1 = 0.000000, errSP = 0.006774,  errsp+pa = 0.004051, total_loss=0.012194, 1 epoch time =0.297992, left time=0.012499
+DUALCSG - DEBUG - epoch = 820/961 closs = 0.000000, l1 = 0.000000, errSP = 0.006899,  errsp+pa = 0.004007, total_loss=0.012638, 1 epoch time =0.298429, left time=0.011688
+DUALCSG - DEBUG - epoch = 830/961 closs = 0.000000, l1 = 0.000000, errSP = 0.009237,  errsp+pa = 0.006660, total_loss=0.017632, 1 epoch time =0.298686, left time=0.010869
+DUALCSG - DEBUG - epoch = 840/961 closs = 0.000000, l1 = 0.000000, errSP = 0.007911,  errsp+pa = 0.005518, total_loss=0.016794, 1 epoch time =0.299438, left time=0.010064
+DUALCSG - DEBUG - epoch = 850/961 closs = 0.000000, l1 = 0.000000, errSP = 0.006677,  errsp+pa = 0.004430, total_loss=0.013452, 1 epoch time =0.301362, left time=0.009292
+DUALCSG - DEBUG - epoch = 860/961 closs = 0.000000, l1 = 0.000000, errSP = 0.007296,  errsp+pa = 0.005729, total_loss=0.016299, 1 epoch time =0.300497, left time=0.008431
+DUALCSG - DEBUG - epoch = 870/961 closs = 0.000000, l1 = 0.000000, errSP = 0.008942,  errsp+pa = 0.005263, total_loss=0.017284, 1 epoch time =0.299888, left time=0.007581
+DUALCSG - DEBUG - epoch = 880/961 closs = 0.000000, l1 = 0.000000, errSP = 0.005948,  errsp+pa = 0.003970, total_loss=0.011503, 1 epoch time =0.298323, left time=0.006712
+DUALCSG - DEBUG - epoch = 890/961 closs = 0.000000, l1 = 0.000000, errSP = 0.009119,  errsp+pa = 0.006763, total_loss=0.018158, 1 epoch time =0.299618, left time=0.005909
+DUALCSG - DEBUG - epoch = 900/961 closs = 0.000000, l1 = 0.000000, errSP = 0.006439,  errsp+pa = 0.003933, total_loss=0.012063, 1 epoch time =0.301801, left time=0.005114
+DUALCSG - DEBUG - epoch = 910/961 closs = 0.000000, l1 = 0.000000, errSP = 0.007905,  errsp+pa = 0.006152, total_loss=0.015441, 1 epoch time =0.306538, left time=0.004343
+DUALCSG - DEBUG - epoch = 920/961 closs = 0.000000, l1 = 0.000000, errSP = 0.022142,  errsp+pa = 0.016740, total_loss=0.043211, 1 epoch time =0.305436, left time=0.003479
+DUALCSG - DEBUG - epoch = 930/961 closs = 0.000000, l1 = 0.000000, errSP = 0.007470,  errsp+pa = 0.003939, total_loss=0.013809, 1 epoch time =0.305267, left time=0.002629
+DUALCSG - DEBUG - epoch = 940/961 closs = 0.000000, l1 = 0.000000, errSP = 0.010597,  errsp+pa = 0.007483, total_loss=0.020226, 1 epoch time =0.298084, left time=0.001739
+DUALCSG - DEBUG - epoch = 950/961 closs = 0.000000, l1 = 0.000000, errSP = 0.006630,  errsp+pa = 0.003235, total_loss=0.011530, 1 epoch time =0.297647, left time=0.000909
+DUALCSG - DEBUG - epoch = 960/961 closs = 0.000000, l1 = 0.000000, errSP = 0.006087,  errsp+pa = 0.004068, total_loss=0.011324, 1 epoch time =0.298243, left time=0.000083
+stage time:,  152.05782055854797
+phase ,  2
+DUALCSG - INFO - continuing from "best_stage1_64"
+planes_code loaded,  torch.Size([1, 256])
+DUALCSG - DEBUG - loaded
+DUALCSG - INFO - starting from epoch 791
+DUALCSG - DEBUG - epoch = 800/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.011974,  errsp+pa = 0.008363, total_loss=0.020338, 1 epoch time =0.335549, left time=0.045765
+best loss updated,  0.020337781530542998
+DUALCSG - DEBUG - epoch = 810/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.010805,  errsp+pa = 0.009413, total_loss=0.020218, 1 epoch time =0.325475, left time=0.043487
+best loss updated,  0.02021759429007943
+DUALCSG - DEBUG - epoch = 820/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.015582,  errsp+pa = 0.011683, total_loss=0.027265, 1 epoch time =0.333331, left time=0.043611
+DUALCSG - DEBUG - epoch = 830/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.017562,  errsp+pa = 0.012304, total_loss=0.029867, 1 epoch time =0.317400, left time=0.040645
+DUALCSG - DEBUG - epoch = 840/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.019365,  errsp+pa = 0.011116, total_loss=0.030481, 1 epoch time =0.318963, left time=0.039959
+DUALCSG - DEBUG - epoch = 850/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.018300,  errsp+pa = 0.009220, total_loss=0.027520, 1 epoch time =0.338596, left time=0.041478
+DUALCSG - DEBUG - epoch = 860/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.020926,  errsp+pa = 0.011240, total_loss=0.032165, 1 epoch time =0.319679, left time=0.038273
+DUALCSG - DEBUG - epoch = 870/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.027286,  errsp+pa = 0.013120, total_loss=0.040407, 1 epoch time =0.342199, left time=0.040018
+DUALCSG - DEBUG - epoch = 880/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.016406,  errsp+pa = 0.009903, total_loss=0.026309, 1 epoch time =0.317931, left time=0.036297
+DUALCSG - DEBUG - epoch = 890/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.037761,  errsp+pa = 0.026979, total_loss=0.064740, 1 epoch time =0.285197, left time=0.031768
+DUALCSG - DEBUG - epoch = 900/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.026202,  errsp+pa = 0.010352, total_loss=0.036554, 1 epoch time =0.318386, left time=0.034580
+DUALCSG - DEBUG - epoch = 910/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.017275,  errsp+pa = 0.008098, total_loss=0.025373, 1 epoch time =0.339756, left time=0.035958
+DUALCSG - DEBUG - epoch = 920/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.017857,  errsp+pa = 0.008451, total_loss=0.026308, 1 epoch time =0.338129, left time=0.034846
+DUALCSG - DEBUG - epoch = 930/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.018000,  errsp+pa = 0.008248, total_loss=0.026248, 1 epoch time =0.343629, left time=0.034458
+DUALCSG - DEBUG - epoch = 940/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.018142,  errsp+pa = 0.009410, total_loss=0.027552, 1 epoch time =0.343734, left time=0.033514
+DUALCSG - DEBUG - epoch = 950/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.017453,  errsp+pa = 0.009682, total_loss=0.027135, 1 epoch time =0.327362, left time=0.031008
+DUALCSG - DEBUG - epoch = 960/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.020840,  errsp+pa = 0.008211, total_loss=0.029051, 1 epoch time =0.337418, left time=0.031024
+DUALCSG - DEBUG - epoch = 970/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.019649,  errsp+pa = 0.009436, total_loss=0.029084, 1 epoch time =0.218129, left time=0.019450
+DUALCSG - DEBUG - epoch = 980/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.013183,  errsp+pa = 0.006820, total_loss=0.020003, 1 epoch time =0.324747, left time=0.028055
+best loss updated,  0.020003322998309158
+DUALCSG - DEBUG - epoch = 990/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.015159,  errsp+pa = 0.006935, total_loss=0.022094, 1 epoch time =0.340797, left time=0.028494
+DUALCSG - DEBUG - epoch = 1000/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.015290,  errsp+pa = 0.007681, total_loss=0.022971, 1 epoch time =0.314192, left time=0.025397
+DUALCSG - DEBUG - epoch = 1010/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.013287,  errsp+pa = 0.005655, total_loss=0.018941, 1 epoch time =0.316897, left time=0.024736
+best loss updated,  0.01894135161055601
+DUALCSG - DEBUG - epoch = 1020/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.017272,  errsp+pa = 0.008371, total_loss=0.025643, 1 epoch time =0.359217, left time=0.027041
+DUALCSG - DEBUG - epoch = 1030/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.019236,  errsp+pa = 0.008401, total_loss=0.027637, 1 epoch time =0.303923, left time=0.022034
+DUALCSG - DEBUG - epoch = 1040/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.011274,  errsp+pa = 0.006243, total_loss=0.017516, 1 epoch time =0.316296, left time=0.022053
+best loss updated,  0.01751644388987188
+DUALCSG - DEBUG - epoch = 1050/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.012749,  errsp+pa = 0.006614, total_loss=0.019363, 1 epoch time =0.347285, left time=0.023249
+DUALCSG - DEBUG - epoch = 1060/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.016479,  errsp+pa = 0.009407, total_loss=0.025886, 1 epoch time =0.330636, left time=0.021216
+DUALCSG - DEBUG - epoch = 1070/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.013347,  errsp+pa = 0.006191, total_loss=0.019538, 1 epoch time =0.332395, left time=0.020405
+DUALCSG - DEBUG - epoch = 1080/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.015792,  errsp+pa = 0.007996, total_loss=0.023788, 1 epoch time =0.308399, left time=0.018076
+DUALCSG - DEBUG - epoch = 1090/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.018301,  errsp+pa = 0.008731, total_loss=0.027032, 1 epoch time =0.307245, left time=0.017154
+DUALCSG - DEBUG - epoch = 1100/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.016233,  errsp+pa = 0.008863, total_loss=0.025096, 1 epoch time =0.309264, left time=0.016408
+DUALCSG - DEBUG - epoch = 1110/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.013259,  errsp+pa = 0.006431, total_loss=0.019689, 1 epoch time =0.307943, left time=0.015483
+DUALCSG - DEBUG - epoch = 1120/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.010741,  errsp+pa = 0.005132, total_loss=0.015874, 1 epoch time =0.309636, left time=0.014708
+best loss updated,  0.01587384543863664
+DUALCSG - DEBUG - epoch = 1130/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.011980,  errsp+pa = 0.006744, total_loss=0.018724, 1 epoch time =0.347552, left time=0.015543
+DUALCSG - DEBUG - epoch = 1140/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.011899,  errsp+pa = 0.006677, total_loss=0.018575, 1 epoch time =0.309136, left time=0.012967
+DUALCSG - DEBUG - epoch = 1150/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.013660,  errsp+pa = 0.007556, total_loss=0.021216, 1 epoch time =0.331454, left time=0.012982
+DUALCSG - DEBUG - epoch = 1160/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.010062,  errsp+pa = 0.005802, total_loss=0.015864, 1 epoch time =0.341486, left time=0.012426
+best loss updated,  0.015863724305745563
+DUALCSG - DEBUG - epoch = 1170/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.012605,  errsp+pa = 0.005388, total_loss=0.017993, 1 epoch time =0.303612, left time=0.010205
+DUALCSG - DEBUG - epoch = 1180/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.010830,  errsp+pa = 0.005702, total_loss=0.016532, 1 epoch time =0.286592, left time=0.008837
+DUALCSG - DEBUG - epoch = 1190/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.012758,  errsp+pa = 0.006306, total_loss=0.019065, 1 epoch time =0.279323, left time=0.007837
+DUALCSG - DEBUG - epoch = 1200/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.010758,  errsp+pa = 0.005589, total_loss=0.016348, 1 epoch time =0.272328, left time=0.006884
+DUALCSG - DEBUG - epoch = 1210/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.009933,  errsp+pa = 0.005310, total_loss=0.015242, 1 epoch time =0.300479, left time=0.006761
+best loss updated,  0.015242301533726276
+DUALCSG - DEBUG - epoch = 1220/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.011158,  errsp+pa = 0.006186, total_loss=0.017344, 1 epoch time =0.346816, left time=0.006840
+DUALCSG - DEBUG - epoch = 1230/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.009995,  errsp+pa = 0.005451, total_loss=0.015446, 1 epoch time =0.333676, left time=0.005654
+DUALCSG - DEBUG - epoch = 1240/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.013308,  errsp+pa = 0.007608, total_loss=0.020916, 1 epoch time =0.299986, left time=0.004250
+DUALCSG - DEBUG - epoch = 1250/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.012053,  errsp+pa = 0.008129, total_loss=0.020182, 1 epoch time =0.341783, left time=0.003893
+DUALCSG - DEBUG - epoch = 1260/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.011375,  errsp+pa = 0.005912, total_loss=0.017286, 1 epoch time =0.340778, left time=0.002934
+DUALCSG - DEBUG - epoch = 1270/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.011943,  errsp+pa = 0.007285, total_loss=0.019228, 1 epoch time =0.327526, left time=0.001911
+DUALCSG - DEBUG - epoch = 1280/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.016940,  errsp+pa = 0.009388, total_loss=0.026327, 1 epoch time =0.344952, left time=0.001054
+DUALCSG - DEBUG - epoch = 1290/1291 closs = 0.000000, l1 = 0.000000, errSP = 0.011762,  errsp+pa = 0.005962, total_loss=0.017724, 1 epoch time =0.340618, left time=0.000095
+stage time:,  160.8531129360199
+phase ,  3
+DUALCSG - INFO - continuing from "best_stage2_64"
+planes_code loaded,  torch.Size([1, 256])
+DUALCSG - DEBUG - loaded
+DUALCSG - INFO - starting from epoch 1211
+DUALCSG - INFO - continuing from "best_stage2_64"
+planes_code loaded,  torch.Size([1, 256])
+DUALCSG - DEBUG - loaded epoch 1210
+drop_threshould,  3
+drop_out_times,  1
+float64
+model float time:,  0.6724600791931152
+convex num,  tensor(5., device='cuda:0')
+remove convex time:,  0.8175268173217773
+convex primi needs to be checked,  244
+concave primi needs to be checked,  283
+primitive_count_plane,  16
+primitive_count_quads,  20
+remove plane time:,  15.11963677406311
+primi count before filtering 527
+primi count after filtering 36
+DUALCSG - DEBUG - epoch = 1220/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.010091,  errsp+pa = 0.014867, total_loss=0.024959, 1 epoch time =1.857112, left time=0.511222
+best loss updated,  0.02495878997215186
+DUALCSG - DEBUG - epoch = 1230/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.009465,  errsp+pa = 0.014069, total_loss=0.023535, 1 epoch time =0.280233, left time=0.076363
+best loss updated,  0.023534593524163937
+DUALCSG - DEBUG - epoch = 1240/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.010432,  errsp+pa = 0.013319, total_loss=0.023750, 1 epoch time =0.179380, left time=0.048383
+DUALCSG - DEBUG - epoch = 1250/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.010154,  errsp+pa = 0.014319, total_loss=0.024473, 1 epoch time =0.155505, left time=0.041511
+DUALCSG - DEBUG - epoch = 1260/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.009312,  errsp+pa = 0.010811, total_loss=0.020123, 1 epoch time =0.155539, left time=0.041088
+best loss updated,  0.020122725354667637
+DUALCSG - DEBUG - epoch = 1270/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.004675,  errsp+pa = 0.006346, total_loss=0.011021, 1 epoch time =0.179453, left time=0.046907
+best loss updated,  0.011020601979180356
+DUALCSG - DEBUG - epoch = 1280/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.007012,  errsp+pa = 0.010263, total_loss=0.017274, 1 epoch time =0.184073, left time=0.047603
+DUALCSG - DEBUG - epoch = 1290/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.007331,  errsp+pa = 0.012422, total_loss=0.019753, 1 epoch time =0.187849, left time=0.048058
+DUALCSG - DEBUG - epoch = 1300/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.006067,  errsp+pa = 0.009067, total_loss=0.015133, 1 epoch time =0.198216, left time=0.050160
+DUALCSG - DEBUG - epoch = 1310/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.007886,  errsp+pa = 0.011361, total_loss=0.019247, 1 epoch time =0.173758, left time=0.043488
+DUALCSG - DEBUG - epoch = 1320/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.006540,  errsp+pa = 0.008875, total_loss=0.015415, 1 epoch time =0.167004, left time=0.041333
+DUALCSG - DEBUG - epoch = 1330/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.005349,  errsp+pa = 0.007838, total_loss=0.013187, 1 epoch time =0.170366, left time=0.041692
+DUALCSG - DEBUG - epoch = 1340/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.006444,  errsp+pa = 0.009013, total_loss=0.015456, 1 epoch time =0.175100, left time=0.042364
+DUALCSG - DEBUG - epoch = 1350/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.011602,  errsp+pa = 0.020648, total_loss=0.032249, 1 epoch time =0.165505, left time=0.039583
+DUALCSG - DEBUG - epoch = 1360/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.005724,  errsp+pa = 0.007394, total_loss=0.013118, 1 epoch time =0.171194, left time=0.040468
+DUALCSG - DEBUG - epoch = 1370/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.008312,  errsp+pa = 0.011376, total_loss=0.019688, 1 epoch time =0.167979, left time=0.039242
+DUALCSG - DEBUG - epoch = 1380/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.006582,  errsp+pa = 0.009636, total_loss=0.016218, 1 epoch time =0.166021, left time=0.038323
+DUALCSG - DEBUG - epoch = 1390/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.011833,  errsp+pa = 0.025744, total_loss=0.037577, 1 epoch time =0.158638, left time=0.036178
+DUALCSG - DEBUG - epoch = 1400/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.022246,  errsp+pa = 0.122829, total_loss=0.145075, 1 epoch time =0.158688, left time=0.035749
+DUALCSG - DEBUG - epoch = 1410/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.016428,  errsp+pa = 0.022229, total_loss=0.038657, 1 epoch time =0.158504, left time=0.035267
+DUALCSG - INFO - continuing from "best_stage3_64"
+planes_code loaded,  torch.Size([1, 256])
+DUALCSG - DEBUG - loaded epoch 1270
+drop_threshould,  3
+drop_out_times,  2
+float64
+model float time:,  0.32378458976745605
+convex num,  tensor(5., device='cuda:0')
+remove convex time:,  0.36008572578430176
+convex primi needs to be checked,  16
+concave primi needs to be checked,  20
+primitive_count_plane,  13
+primitive_count_quads,  15
+remove plane time:,  0.8952171802520752
+primi count before filtering 36
+primi count after filtering 28
+DUALCSG - DEBUG - epoch = 1420/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.009362,  errsp+pa = 0.011369, total_loss=0.020730, 1 epoch time =0.252377, left time=0.055453
+best loss updated,  0.02073040175891947
+DUALCSG - DEBUG - epoch = 1430/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.009303,  errsp+pa = 0.011357, total_loss=0.020659, 1 epoch time =0.203322, left time=0.044109
+best loss updated,  0.02065928692318266
+DUALCSG - DEBUG - epoch = 1440/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.007151,  errsp+pa = 0.009451, total_loss=0.016602, 1 epoch time =0.388469, left time=0.083197
+best loss updated,  0.016601783610531128
+DUALCSG - DEBUG - epoch = 1450/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.007602,  errsp+pa = 0.010444, total_loss=0.018046, 1 epoch time =0.388070, left time=0.082034
+DUALCSG - DEBUG - epoch = 1460/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.008644,  errsp+pa = 0.011792, total_loss=0.020436, 1 epoch time =0.375252, left time=0.078282
+DUALCSG - DEBUG - epoch = 1470/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.007350,  errsp+pa = 0.010206, total_loss=0.017556, 1 epoch time =0.273268, left time=0.056248
+DUALCSG - DEBUG - epoch = 1480/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.006227,  errsp+pa = 0.009207, total_loss=0.015434, 1 epoch time =0.261181, left time=0.053034
+best loss updated,  0.01543384162723669
+DUALCSG - DEBUG - epoch = 1490/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.006874,  errsp+pa = 0.010796, total_loss=0.017670, 1 epoch time =0.297583, left time=0.059599
+DUALCSG - DEBUG - epoch = 1500/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.012353,  errsp+pa = 0.044582, total_loss=0.056936, 1 epoch time =0.269689, left time=0.053264
+DUALCSG - DEBUG - epoch = 1510/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.010230,  errsp+pa = 0.027207, total_loss=0.037437, 1 epoch time =0.285159, left time=0.055527
+DUALCSG - DEBUG - epoch = 1520/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.008536,  errsp+pa = 0.027667, total_loss=0.036203, 1 epoch time =0.269225, left time=0.051676
+DUALCSG - DEBUG - epoch = 1530/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.012945,  errsp+pa = 0.033845, total_loss=0.046790, 1 epoch time =0.274197, left time=0.051869
+DUALCSG - DEBUG - epoch = 1540/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.009688,  errsp+pa = 0.024376, total_loss=0.034064, 1 epoch time =0.293849, left time=0.054770
+DUALCSG - DEBUG - epoch = 1550/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.011494,  errsp+pa = 0.014953, total_loss=0.026447, 1 epoch time =0.293889, left time=0.053961
+DUALCSG - DEBUG - epoch = 1560/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.008080,  errsp+pa = 0.010261, total_loss=0.018341, 1 epoch time =0.283323, left time=0.051234
+DUALCSG - DEBUG - epoch = 1570/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.012071,  errsp+pa = 0.016830, total_loss=0.028901, 1 epoch time =0.280275, left time=0.049905
+DUALCSG - DEBUG - epoch = 1580/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.008788,  errsp+pa = 0.011621, total_loss=0.020409, 1 epoch time =0.274680, left time=0.048145
+DUALCSG - DEBUG - epoch = 1590/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.005599,  errsp+pa = 0.007458, total_loss=0.013057, 1 epoch time =0.292192, left time=0.050403
+best loss updated,  0.013057488213962642
+DUALCSG - DEBUG - epoch = 1600/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.008095,  errsp+pa = 0.010616, total_loss=0.018712, 1 epoch time =0.333891, left time=0.056669
+DUALCSG - DEBUG - epoch = 1610/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.006680,  errsp+pa = 0.008867, total_loss=0.015547, 1 epoch time =0.346485, left time=0.057844
+DUALCSG - INFO - continuing from "best_stage3_64"
+planes_code loaded,  torch.Size([1, 256])
+DUALCSG - DEBUG - loaded epoch 1590
+drop_threshould,  3
+drop_out_times,  3
+float64
+model float time:,  0.6472222805023193
+convex num,  tensor(5., device='cuda:0')
+remove convex time:,  0.7882165908813477
+convex primi needs to be checked,  13
+concave primi needs to be checked,  15
+primitive_count_plane,  10
+primitive_count_quads,  14
+remove plane time:,  1.5872409343719482
+primi count before filtering 28
+primi count after filtering 24
+DUALCSG - DEBUG - epoch = 1620/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.010682,  errsp+pa = 0.040859, total_loss=0.051541, 1 epoch time =0.512426, left time=0.084123
+best loss updated,  0.051540896340156905
+DUALCSG - DEBUG - epoch = 1630/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.010350,  errsp+pa = 0.029460, total_loss=0.039811, 1 epoch time =0.362929, left time=0.058573
+best loss updated,  0.03981060876394622
+DUALCSG - DEBUG - epoch = 1640/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.009539,  errsp+pa = 0.027063, total_loss=0.036602, 1 epoch time =0.373415, left time=0.059228
+best loss updated,  0.036601784035156015
+DUALCSG - DEBUG - epoch = 1650/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.008588,  errsp+pa = 0.012640, total_loss=0.021227, 1 epoch time =0.368730, left time=0.057460
+best loss updated,  0.02122734108415898
+DUALCSG - DEBUG - epoch = 1660/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.010138,  errsp+pa = 0.033888, total_loss=0.044026, 1 epoch time =0.327647, left time=0.050148
+DUALCSG - DEBUG - epoch = 1670/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.006579,  errsp+pa = 0.018286, total_loss=0.024866, 1 epoch time =0.293230, left time=0.044066
+DUALCSG - DEBUG - epoch = 1680/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.005882,  errsp+pa = 0.008738, total_loss=0.014620, 1 epoch time =0.290611, left time=0.042865
+best loss updated,  0.01461981545398885
+DUALCSG - DEBUG - epoch = 1690/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.010090,  errsp+pa = 0.028348, total_loss=0.038438, 1 epoch time =0.321231, left time=0.046489
+DUALCSG - DEBUG - epoch = 1700/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.006492,  errsp+pa = 0.020618, total_loss=0.027110, 1 epoch time =0.287675, left time=0.040834
+DUALCSG - DEBUG - epoch = 1710/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.009245,  errsp+pa = 0.026821, total_loss=0.036066, 1 epoch time =0.285024, left time=0.039666
+DUALCSG - DEBUG - epoch = 1720/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.007470,  errsp+pa = 0.023956, total_loss=0.031426, 1 epoch time =0.277824, left time=0.037892
+DUALCSG - DEBUG - epoch = 1730/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.010755,  errsp+pa = 0.142648, total_loss=0.153403, 1 epoch time =0.265788, left time=0.035512
+DUALCSG - DEBUG - epoch = 1740/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.010788,  errsp+pa = 0.023080, total_loss=0.033867, 1 epoch time =0.280233, left time=0.036664
+DUALCSG - DEBUG - epoch = 1750/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.008296,  errsp+pa = 0.022676, total_loss=0.030971, 1 epoch time =0.321626, left time=0.041186
+DUALCSG - DEBUG - epoch = 1760/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.011327,  errsp+pa = 0.026844, total_loss=0.038171, 1 epoch time =0.278486, left time=0.034888
+DUALCSG - DEBUG - epoch = 1770/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.007659,  errsp+pa = 0.020368, total_loss=0.028026, 1 epoch time =0.283448, left time=0.034722
+DUALCSG - DEBUG - epoch = 1780/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.009902,  errsp+pa = 0.023634, total_loss=0.033535, 1 epoch time =0.279850, left time=0.033504
+DUALCSG - DEBUG - epoch = 1790/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.010766,  errsp+pa = 0.026203, total_loss=0.036969, 1 epoch time =0.281027, left time=0.032865
+DUALCSG - DEBUG - epoch = 1800/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.006828,  errsp+pa = 0.011021, total_loss=0.017849, 1 epoch time =0.267429, left time=0.030531
+DUALCSG - DEBUG - epoch = 1810/2211 closs = 0.000000, l1 = 0.000000, errSP = 0.018021,  errsp+pa = 0.067153, total_loss=0.085174, 1 epoch time =0.272588, left time=0.030363
+DUALCSG - INFO - continuing from "best_stage3_64"
+planes_code loaded,  torch.Size([1, 256])
+DUALCSG - DEBUG - loaded epoch 1680
+drop_threshould,  3
+drop_out_times,  4
+float64
+model float time:,  0.5096523761749268
+convex num,  tensor(5., device='cuda:0')
+remove convex time:,  0.6009435653686523
+convex primi needs to be checked,  10
+concave primi needs to be checked,  14
+primitive_count_plane,  10
+primitive_count_quads,  14
+remove plane time:,  1.1537230014801025
+primi count before filtering 24
+primi count after filtering 24
+early stop
+stage time:,  174.97072196006775

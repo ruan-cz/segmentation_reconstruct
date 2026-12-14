@@ -1,0 +1,329 @@
+{
+  "id": "00025633",
+  "source": "example_data/selected/00025633_2aaf78a0f41a47b1bae8c447_trimesh_003.obj",
+  "segmentation_seed": 13,
+  "pre_split_angle_degrees": 83,
+  "source_center": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "program_to_world_scale": 1.0000000324107976,
+  "code_base": "2d3b85e",
+  "implementation": "working tree with analytic edge features",
+  "refinement": {
+    "status": "projected_profile_intersection",
+    "patch_splits": 0,
+    "confirmation_before": [
+      0.3484409907722195,
+      0.4479166666666667
+    ],
+    "confirmation_after": [
+      1.0,
+      1.0
+    ],
+    "voxel_iou_96_before": 0.001546029515108925,
+    "voxel_iou_96_after": 1.0,
+    "validation_backend": "ray",
+    "prior_component_method": "component_section_sweep",
+    "prior_component_iou_96": 0.7333333333333333
+  },
+  "pair_frame": "source",
+  "archive_step": true,
+  "after": {
+    "mesh_backend": "validated_step_roundtrip_tessellation",
+    "obj_watertight": true,
+    "step": {
+      "solids": 1,
+      "surfaces": {
+        "GeomAbs_Plane": 20,
+        "GeomAbs_Cylinder": 14
+      }
+    },
+    "export_seconds": 173.5405725557357,
+    "surface_distance_pct": 0.5128430721809646
+  },
+  "before": {
+    "mesh_backend": "validated_brep_tessellation",
+    "obj_watertight": true,
+    "step": {
+      "solids": 1,
+      "surfaces": {
+        "GeomAbs_Plane": 641
+      }
+    },
+    "export_seconds": 12.099153195042163,
+    "surface_distance_pct": 0.7172265066111928
+  },
+  "archive_scad": {
+    "indexed_watertight": true,
+    "indexed_volume": true,
+    "is_volume": true,
+    "watertight": true,
+    "dangling_surface_fraction": 0.0
+  },
+  "after_scad": {
+    "indexed_watertight": true,
+    "indexed_volume": true,
+    "mesh_format": "off",
+    "is_volume": true,
+    "watertight": true,
+    "dangling_surface_fraction": 0.0
+  },
+  "scores": {
+    "archive_obj_48": {
+      "voxel_iou": 0.9064935064935065,
+      "missing_volume_ratio": 0.06933333333333333,
+      "extra_volume_ratio": 0.02666666666666667,
+      "volume_consistency": 0.9573333333333334,
+      "voxel_pitch": 0.016942166531257703
+    },
+    "archive_obj_vs_scad_48": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.016942166531257703
+    },
+    "archive_obj_vs_ir_48": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.016942166531257703
+    },
+    "archive_ir_48": {
+      "voxel_iou": 0.9064935064935065,
+      "missing_volume_ratio": 0.06933333333333333,
+      "extra_volume_ratio": 0.02666666666666667,
+      "volume_consistency": 0.9573333333333334,
+      "voxel_pitch": 0.016942166531257703
+    },
+    "after_ir_48": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.016942166531257703
+    },
+    "after_obj_48": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.016942166531257703
+    },
+    "after_obj_vs_scad_48": {
+      "voxel_iou": 1.0
+    },
+    "after_obj_vs_ir_48": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.016942166531257703
+    },
+    "before_ir_48": {
+      "voxel_iou": 0.9064935064935065,
+      "missing_volume_ratio": 0.06933333333333333,
+      "extra_volume_ratio": 0.02666666666666667,
+      "volume_consistency": 0.9573333333333334,
+      "voxel_pitch": 0.016942166531257703
+    },
+    "before_obj_48": {
+      "voxel_iou": 0.9064935064935065,
+      "missing_volume_ratio": 0.06933333333333333,
+      "extra_volume_ratio": 0.02666666666666667,
+      "volume_consistency": 0.9573333333333334,
+      "voxel_pitch": 0.016942166531257703
+    },
+    "before_obj_vs_ir_48": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.016942166531257703
+    },
+    "archive_scad_48": {
+      "voxel_iou": 0.9064935064935065,
+      "missing_volume_ratio": 0.06933333333333333,
+      "extra_volume_ratio": 0.02666666666666667,
+      "volume_consistency": 0.9573333333333334,
+      "voxel_pitch": 0.016942166531257703
+    },
+    "after_scad_48": {
+      "voxel_iou": 1.0
+    },
+    "archive_obj_96": {
+      "voxel_iou": 0.9148811330298432,
+      "missing_volume_ratio": 0.050998992612491606,
+      "extra_volume_ratio": 0.03729432505036938,
+      "volume_consistency": 0.9862953324378778,
+      "voxel_pitch": 0.008471083265628851
+    },
+    "archive_obj_vs_scad_96": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.008471083265628851
+    },
+    "archive_obj_vs_ir_96": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.008471083265628851
+    },
+    "archive_ir_96": {
+      "voxel_iou": 0.9148811330298432,
+      "missing_volume_ratio": 0.050998992612491606,
+      "extra_volume_ratio": 0.03729432505036938,
+      "volume_consistency": 0.9862953324378778,
+      "voxel_pitch": 0.008471083265628851
+    },
+    "after_ir_96": {
+      "voxel_iou": 0.9995384938116215,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.00046171927468099396,
+      "volume_consistency": 0.9995384938116215,
+      "voxel_pitch": 0.008471083265628851
+    },
+    "after_obj_96": {
+      "voxel_iou": 0.9998531109012695,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.00014691067830758899,
+      "volume_consistency": 0.9998531109012695,
+      "voxel_pitch": 0.008471083265628851
+    },
+    "after_obj_vs_scad_96": {
+      "voxel_iou": 0.999685336689742
+    },
+    "after_obj_vs_ir_96": {
+      "voxel_iou": 0.999685336689742,
+      "missing_volume_ratio": 0.00031466331025802394,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 0.999685336689742,
+      "voxel_pitch": 0.008471083265628851
+    },
+    "before_ir_96": {
+      "voxel_iou": 0.9148811330298432,
+      "missing_volume_ratio": 0.050998992612491606,
+      "extra_volume_ratio": 0.03729432505036938,
+      "volume_consistency": 0.9862953324378778,
+      "voxel_pitch": 0.008471083265628851
+    },
+    "before_obj_96": {
+      "voxel_iou": 0.9148811330298432,
+      "missing_volume_ratio": 0.050998992612491606,
+      "extra_volume_ratio": 0.03729432505036938,
+      "volume_consistency": 0.9862953324378778,
+      "voxel_pitch": 0.008471083265628851
+    },
+    "before_obj_vs_ir_96": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.008471083265628851
+    },
+    "archive_scad_96": {
+      "voxel_iou": 0.9148811330298432,
+      "missing_volume_ratio": 0.050998992612491606,
+      "extra_volume_ratio": 0.03729432505036938,
+      "volume_consistency": 0.9862953324378778,
+      "voxel_pitch": 0.008471083265628851
+    },
+    "after_scad_96": {
+      "voxel_iou": 0.9995384938116215
+    }
+  },
+  "score_protocol": "paired_source_common_grid_20261213",
+  "comparison_baseline_report_path": "experiments/our_auto_quality/test/00025633/report.json",
+  "comparison_baseline_report_sha256": "908e305c4c3ee524adc357a45a19a28504d5540c26a78be0dfb6eb0e99d740e2",
+  "sketch_expression": {
+    "mode": "quality",
+    "status": "quality",
+    "simplified_profiles": 0
+  },
+  "sketch_test_protocol": "source_union_bounds_shared_equal_pitch_48_96",
+  "sketch_test_scores": {
+    "obj_48": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.016942166531257703
+    },
+    "obj_96": {
+      "voxel_iou": 0.9998531109012695,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.00014691067830758899,
+      "volume_consistency": 0.9998531109012695,
+      "voxel_pitch": 0.008471083265628851
+    },
+    "scad_48": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.016942166531257703
+    },
+    "scad_96": {
+      "voxel_iou": 0.9995384938116215,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.00046171927468099396,
+      "volume_consistency": 0.9995384938116215,
+      "voxel_pitch": 0.008471083265628851
+    }
+  },
+  "previous_scad_verification": {
+    "renderer": "OpenSCAD Manifold",
+    "common_grid_bounds": [
+      [
+        -0.40661191940307617,
+        -0.12650133669376373,
+        -0.262039
+      ],
+      [
+        0.40661207409729355,
+        0.12650133669376373,
+        0.262039
+      ]
+    ],
+    "previous_source_voxel_iou_48": 1.0,
+    "previous_source_voxel_iou_96": 0.9995384938116215,
+    "native_cylinders_from_extrusion_profiles": 2,
+    "fitted_scad_profiles": 0
+  },
+  "scad_scores": {
+    "after_scad_48": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.016942166531257703
+    },
+    "after_scad_96": {
+      "voxel_iou": 0.9995384938116215,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.00046171927468099396,
+      "volume_consistency": 0.9995384938116215,
+      "voxel_pitch": 0.008471083265628851
+    },
+    "after_obj_vs_scad_48": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.016942166531257703
+    },
+    "after_obj_vs_scad_96": {
+      "voxel_iou": 0.999685336689742,
+      "missing_volume_ratio": 0.00031466331025802394,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 0.999685336689742,
+      "voxel_pitch": 0.008471083265628851
+    }
+  }
+}

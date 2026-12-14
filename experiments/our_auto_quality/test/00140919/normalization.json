@@ -1,0 +1,10 @@
+{
+  "source_center": [
+    0.0,
+    -3.900000000101045e-05,
+    0.5
+  ],
+  "program_to_world_scale": 113.49443827785608,
+  "working_csg_frame": "bbox_diagonal_normalized",
+  "csg_frame": "source"
+}

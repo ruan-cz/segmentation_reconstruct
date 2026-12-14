@@ -1,0 +1,71 @@
+{
+  "id": "00023471",
+  "name": "file_00023471",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023471_7f45ff9e8c754def8bb4b1cb_trimesh_000.obj",
+  "notebook_group": "success",
+  "source_sha256": "2b14a4c17886907ac7963895a6c9ccdc0e5c5260ede42a4ac97d09f2ef128ef2",
+  "center": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": 0.9999999820517685,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+  "cached_row": 1,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/notebook_20261213/fresh_train_31/00023471/ModelParameters/file_00023471/best_stage3_64.pth",
+  "index": 1,
+  "mode": "train",
+  "execution": "fresh_train",
+  "gpu": 1,
+  "status": "volume_unavailable",
+  "storage": "/home/ruancz/project/csg/D2CSG/notebook_20261213/fresh_train_31/00023471",
+  "training_seconds": 686.7963119768538,
+  "training_parameters": {
+    "learning_rate": 0.0001,
+    "epochs": [
+      500,
+      500,
+      500,
+      1000
+    ],
+    "iterations_per_epoch": 40,
+    "batch_count": 2,
+    "primitives": 1024,
+    "components": 64,
+    "dropout": 3,
+    "seed": 0
+  },
+  "export_parameters": {
+    "phase": 3,
+    "sampling_resolution": 128,
+    "filter_threshold": 20,
+    "concave_level_set": 0.1
+  },
+  "checkpoint_sha256": "c34160c32b4ade26dcb10b78e7b291a82681bd16d7c0f7de94d05d9746c58e31",
+  "testing_seconds": 9.309463506098837,
+  "export_seconds": 12.91596768097952,
+  "primitives": 9,
+  "positive_components": 1,
+  "negative_components": 2,
+  "watertight": false,
+  "is_volume": false,
+  "vertices": 9212,
+  "faces": 18428,
+  "surface_metrics": {
+    "surface_distance_mean": 0.008374931022391391,
+    "surface_distance_p95": 0.013986793296280026,
+    "normal_consistency": 0.9615278998014827,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.008374931022391391,
+  "surface_distance_mean_pct_bbox_diagonal": 0.8374931172706594,
+  "shape_normal_consistency": 0.9615278998014827,
+  "scoring_seconds": 0.10595384798943996,
+  "field_status": "ok",
+  "field_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/fresh_train_field/00023471/report.json",
+  "field_voxel_iou_96": 0.8955183148702192,
+  "field_export_seconds": 1.5267615369521081,
+  "field_scoring_seconds": 1.5528945550322533,
+  "total_seconds": 713.7677778587677
+}

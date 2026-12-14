@@ -1,0 +1,55 @@
+{
+  "id": "00141097",
+  "name": "file_00141097",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00141097_57222034e4b08229a097b208_trimesh_010.obj",
+  "notebook_group": "success",
+  "source_sha256": "3952bb0c082ea65ed3289b16f24c0b14523051311a996b170c2ddb784dd04654",
+  "center": [
+    43.6245,
+    0.0,
+    0.0
+  ],
+  "scale": 87.11718645594564,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+  "cached_row": 22,
+  "checkpoint": "/pub/data/ruancz/D2CSG/notebook_20261213/fresh_train_resume/00141097/ModelParameters/file_00141097/best_stage3_64.pth",
+  "index": 19,
+  "mode": "field_recheck",
+  "status": "ok",
+  "resolution": 192,
+  "native_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/fresh_train/00141097/report.json",
+  "checkpoint_sha256": "7e3242264b75f916962bbc8228d0590b25d0671a0e32ab13d4f9227c3f517ab0",
+  "native_run_mode": "train",
+  "export_seconds": 2.009496907237917,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 50532,
+  "faces": 101072,
+  "surface_metrics": {
+    "surface_distance_mean": 0.6936698581690367,
+    "surface_distance_p95": 1.3840955611700039,
+    "normal_consistency": 0.9373544325224501,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.6936698581690367,
+  "surface_distance_mean_pct_bbox_diagonal": 0.7962491517329007,
+  "shape_normal_consistency": 0.9373544325224501,
+  "metrics_48": {
+    "voxel_iou": 0.8996675840869286,
+    "missing_volume_ratio": 0.00027803153672002225,
+    "extra_volume_ratio": 0.1112126146880089,
+    "volume_consistency": 0.9001430103682517,
+    "voxel_pitch": 1.0686006148656209
+  },
+  "voxel_iou_48": 0.8996675840869286,
+  "metrics_96": {
+    "voxel_iou": 0.8932820844871212,
+    "missing_volume_ratio": 0.000513816526394755,
+    "extra_volume_ratio": 0.11889200604248235,
+    "volume_consistency": 0.8941519151340847,
+    "voxel_pitch": 0.5343003074328104
+  },
+  "voxel_iou_96": 0.8932820844871212,
+  "scoring_seconds": 1.1936616208404303
+}

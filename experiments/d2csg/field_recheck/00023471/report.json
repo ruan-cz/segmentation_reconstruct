@@ -1,0 +1,55 @@
+{
+  "id": "00023471",
+  "name": "file_00023471",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023471_7f45ff9e8c754def8bb4b1cb_trimesh_000.obj",
+  "notebook_group": "success",
+  "source_sha256": "2b14a4c17886907ac7963895a6c9ccdc0e5c5260ede42a4ac97d09f2ef128ef2",
+  "center": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": 0.9999999820517685,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+  "cached_row": 1,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00023471/best_stage3_64.pth",
+  "index": 1,
+  "mode": "field_recheck",
+  "status": "ok",
+  "resolution": 192,
+  "native_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/test/00023471/report.json",
+  "export_seconds": 3.091041348874569,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 62884,
+  "faces": 125756,
+  "surface_metrics": {
+    "surface_distance_mean": 0.008851046013078264,
+    "surface_distance_p95": 0.014474983129707592,
+    "normal_consistency": 0.9614768585569027,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.008851046013078264,
+  "surface_distance_mean_pct_bbox_diagonal": 0.885104617193889,
+  "shape_normal_consistency": 0.9614768585569027,
+  "metrics_48": {
+    "voxel_iou": 0.8847790948275862,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.13022561885333253,
+    "volume_consistency": 0.8847790948275862,
+    "voxel_pitch": 0.012227239087224007
+  },
+  "voxel_iou_48": 0.8847790948275862,
+  "metrics_96": {
+    "voxel_iou": 0.8955182694960998,
+    "missing_volume_ratio": 1.5030926130513532e-05,
+    "extra_volume_ratio": 0.11665501769891552,
+    "volume_consistency": 0.8955437847878907,
+    "voxel_pitch": 0.006113619543612003
+  },
+  "voxel_iou_96": 0.8955182694960998,
+  "scoring_seconds": 6.263668550178409,
+  "checkpoint_sha256": "e1c40a79825002b88a13ba63f99da0204e453594df06d1f7a9f531697182547a",
+  "native_run_mode": "cache"
+}

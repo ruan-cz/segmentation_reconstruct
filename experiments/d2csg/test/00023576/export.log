@@ -1,0 +1,28 @@
+command: ['/home/ruancz/package/miniconda3/envs/d2csg/bin/python', '-Bu', '/home/ruancz/project/segmentation_reconstruct/.pytest_cache/d2csg_notebook_20261213/batch/code/test.py', '-e', '/home/ruancz/project/csg/D2CSG/notebook_20261213/cache/00023576', '-g', '1', '--test', '--start', '20', '--end', '21', '-p', '3', '-c', 'best_stage3_64', '--csg']
+parameters: mc_threshold 0.9, mc_res 256, filter_threshold 20.0
+parameters: phase 3, grid_sample 64, concave_level_set 0.1
+parameters: csg 1
+DUALCSG - INFO - training with 1 GPU(s)
+data source /home/ruancz/project/segmentation_reconstruct/.pytest_cache/d2csg_notebook_20261213/batch/data
+class SDFSamples
+load voxels shape,  torch.Size([32, 1, 64, 64, 64])
+load points shape,  torch.Size([32, 24576, 4])
+DUALCSG - DEBUG - using 32 shapes from data source /home/ruancz/project/segmentation_reconstruct/.pytest_cache/d2csg_notebook_20261213/batch/data
+shape indexes all:  [20]
+index, 20, shape name, file_00023576, phase 3
+load epoch: 1730
+float64
+model float time:,  0.31528520584106445
+convex num,  tensor(2., device='cuda:0')
+remove convex time:,  0.34825825691223145
+convex primi needs to be checked,  7
+concave primi needs to be checked,  8
+primitive_count_plane,  6
+primitive_count_quads,  7
+remove plane time:,  0.5374083518981934
+csg start time:,  0.5454881191253662
+scad output: /home/ruancz/project/csg/D2CSG/notebook_20261213/cache/00023576/Reconstructions_test_csg/file_00023576_stage_3/csg.npz
+convex 30, time: 0.568125
+convex 48, time: 5.201086
+csg meshing done
+DUALCSG - DEBUG - reconstruct time: 15.044321060180664

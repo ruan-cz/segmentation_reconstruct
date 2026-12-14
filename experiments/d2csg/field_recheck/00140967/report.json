@@ -1,0 +1,55 @@
+{
+  "id": "00140967",
+  "name": "file_00140967",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140967_631426bb5199fa39fc8eeb1c_trimesh_008.obj",
+  "notebook_group": "difficult_for_csg",
+  "source_sha256": "fd51c84186eaf19051483824eabe9b669b3fbddd0ec1c0bf64fe0c054bc297f9",
+  "center": [
+    -43.700539000000006,
+    -14.610306000000001,
+    9.95
+  ],
+  "scale": 125.02803685573888,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+  "cached_row": 18,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00140967/best_stage3_64.pth",
+  "index": 31,
+  "mode": "field_recheck",
+  "status": "ok",
+  "resolution": 192,
+  "native_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/test/00140967/report.json",
+  "export_seconds": 2.4205235987901688,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 27022,
+  "faces": 54048,
+  "surface_metrics": {
+    "surface_distance_mean": 0.6831735372135261,
+    "surface_distance_p95": 1.3002426200676707,
+    "normal_consistency": 0.9256378953768998,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.6831735372135261,
+  "surface_distance_mean_pct_bbox_diagonal": 0.5464162714174201,
+  "shape_normal_consistency": 0.9256378953768998,
+  "metrics_48": {
+    "voxel_iou": 0.8843537414965986,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.13076923076923078,
+    "volume_consistency": 0.8843537414965986,
+    "voxel_pitch": 2.2920817534128823
+  },
+  "voxel_iou_48": 0.8843537414965986,
+  "metrics_96": {
+    "voxel_iou": 0.8132644740418592,
+    "missing_volume_ratio": 0.0009182736455463728,
+    "extra_volume_ratio": 0.22848317889640204,
+    "volume_consistency": 0.8146208772526352,
+    "voxel_pitch": 1.1460408767064412
+  },
+  "voxel_iou_96": 0.8132644740418592,
+  "scoring_seconds": 4.0978785660117865,
+  "checkpoint_sha256": "a85d0ddf8a54b629f96ee8ef1c701201237495f166d3bfe29eb80720f7d57eae",
+  "native_run_mode": "cache"
+}

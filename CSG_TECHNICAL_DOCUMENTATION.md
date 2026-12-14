@@ -2,7 +2,7 @@
 
 > 本文档描述从分割后的三角网格（segmented PLY）到 CSG IR、SCAD、STEP 与 OBJ 的技术流程。
 > 依据当前代码核实整理（`csg/graph_construct.py`、`primitive_fitting/fitting.py`、`primitive_fitting/geometry_primitive.py`、`csg/csg_core/`、`csg/csg_reconstruction.py`、`csg_process.ipynb`）。
-> 2026-12-10 核对 HEAD `feb7725` 与当前工作区。跨组件支撑复核及导出验证见第 10.10 节，分母和逐件来源见 [实验归档](experiments/baseline.md)。本轮为静态文档核对。
+> 2026-12-13 静态核对 HEAD `2d3b85e` 与当前工作区。跨组件支撑复核见第 10.10 节，新版圆角、沉孔和正式几何导出回归见第 10.11 节，逐件来源见 [实验归档](experiments/baseline.md)。
 
 ---
 
@@ -270,6 +270,16 @@ plane 法向聚类 → 局部正交坐标系假设 → plane 表面转换到局�
 - cone 角度限 [3°, 78°]，torus 要求 major > 1.1·minor；
 - `confidence = 0.25·exp(−10·err)`（低于标准 candidate，作为补充解释）。
 
+#### 跨组件的解析圆角和沉孔
+
+`refine_component_csg` 在截面包络或投影裁剪获得支持后，从源网格的端盖、截面环和分割确定的候选轴恢复局部几何。它沿用占据、法向两侧探针和共同域 IoU 门禁。高一致性的基础解走原路径。
+
+- `RIM_FILLET_EXTRUSION` 用同半径的内缩端盖和近端盖截面确认整个拉伸边的圆角，保留识别到的孔或盲槽。STEP 在两圈端盖边上调用 OCCT 圆角；SCAD 按圆角截面细分。
+- 拉伸 `profile_segments` 记录直线和三点定圆弧。STEP 优先构造解析圆弧边，精确布尔裁剪不稳定时可逐步回退到采样轮廓。SCAD 用圆心、半径和扫角生成圆弧，IR 的占据查询使用存储的采样轮廓。
+- `REVOLVED_PROFILE` 跟踪同轴圆截面，拟合圆柱段与圆台段的分界。两个部分用一条子午轮廓旋转生成连续沉孔刀具，可在 STEP 里保留圆柱面和圆锥面。
+
+STEP 导出记录求值后的 B-rep。任意三维边上的局部倒角仍需确认相邻支撑面、边链及倒角宽度。OBJ 优先直接三角化，需要时重试经过 STEP 回读验证的边界，并再次检查序列化后的 OBJ 水密性。[Notebook 33 件回归](experiments/baseline.md#212-解析圆角与沉孔的-notebook-配对回归)
+
 ### 5.7 圆柱弦切缺口刀具（planar notch cutters）
 
 `generate_planar_notch_cutters()` 处理"圆柱被平行于其轴的平面削去一段弦"的缺口（D 形平面/盲槽）。这类缺口只露出一个小矩形面（有时加槽底面），现有生成器都无法触发：cube 需要 ≥3 个面且端盖面越界会被 `_valid_cube_region` 拒绝、extrusion 侧面驱动需要 ≥3 个侧面、端盖对驱动要求两枚全等端面。改为从圆柱参数与弦平面**解析构造盒形刀具**：
@@ -473,7 +483,8 @@ EMPTY:         false
 | CONE | `translate rotate cylinder(h, r1, r2)`（半径 = `max(0, extent)·tan(angle)`） |
 | TORUS | `translate rotate rotate_extrude() translate([major,0,0]) circle(r=minor)` |
 | INNER_TORUS | `difference() { cylinder(r=major); torus(major, minor); }`（有限轴向） |
-| EXTRUSION / SPLINE_EXTRUSION | `multmatrix(4×4) linear_extrude(height) polygon(points)` |
+| EXTRUSION / SPLINE_EXTRUSION | 完整且经几何检查的圆截面用 `cylinder()`。矩形用 `square()` 后拉伸。有解析线圆弧或可复现样条的草图，由脚本中的几何参数在渲染时生成轮廓点 |
+| RIM_FILLET_EXTRUSION | 两条圆角圆柱母线经 `rotate_extrude()` 成形后取 `hull()`。双圆圆心、圆半径、厚度和圆角半径保留在源码中 |
 
 **轴旋转（`_axis_rotation`）**：把 OpenSCAD 默认 Z 轴旋转到 candidate 轴——角取 `acos(clip(z·axis))`、轴取 `cross(z, axis)`，平行/反平行退化时用固定 fallback 轴。
 
@@ -481,7 +492,7 @@ EMPTY:         false
 
 Extrusion 的局部 X/Y 基与拉伸轴组成 4×4 变换矩阵，因此拉伸方向不局限于世界坐标轴。
 
-`SPLINE_EXTRUSION` 的 OpenSCAD 导出读取采样后的 `polygon`，不输出 B 样条控制点、节点向量或侧面控制网。`.scad` 保留布尔组合，但其自由轮廓是分段线性近似；提高 `$fn` 不会细分这个显式点列。其他格式的参数曲面和布尔树保留能力见第 10.2 节，当前 STEP 导出实现见第 10.3 节。
+含 `profile_segments` 的草图用线段端点和圆弧的圆心、半径、起始角及有向扫角写入 `.scad`。圆弧在渲染时采样，可随 `$fn` 加密。B 样条在能复现已登记轮廓时用节点、控制点、次数和采样参数在 SCAD 中求值，其他样条沿用既有轮廓。STEP 默认采用 B 样条边。`scad_profile` 保存单独经过渲染验收的简化轮廓，其余导出和 IR 占据查询沿用原实体轮廓。其他格式见第 10.2、10.3 节。
 
 ### 10.1 自由曲线与拉伸曲面的内部表示
 
@@ -501,7 +512,7 @@ CSG 的叶节点必须有实体内外语义，自由曲线或单张曲面通常�
 
 | 格式 | 自由曲线/曲面的表示 | 布尔结构与限制 |
 |---|---|---|
-| OpenSCAD `.scad` | 曲线采样后构成 `polygon` 再拉伸/旋转；一般曲面可离散并封闭为 `polyhedron` | 脚本可保留布尔树；本项目导出不保存样条参数。[接口](https://files.openscad.org/documentation/manual/CheatSheet.html) |
+| OpenSCAD `.scad` | 圆和矩形使用原生基元。直线、圆弧和已核验的 B 样条由几何参数构造，渲染时离散 | 脚本保留布尔构造。[接口](https://files.openscad.org/documentation/manual/CheatSheet.html) |
 | STEP `.step/.stp` | B 样条/NURBS 曲面和裁剪边界，通过面、边、壳构成 B-rep 实体 | 相关 schema 有 `csg_solid`、`boolean_result`，操作数可为 `solid_model`；树的交换需核实 AP/schema 和两端读写器，单独输出求值后的 B-rep 不会自动保留树。[曲面](https://www.steptools.com/docs/stp_aim/html/t_b_spline_surface_with_knots.html)、[CSG](https://www.steptools.com/docs/stp_aim/html/t_csg_solid.html)、[操作数](https://www.steptools.com/docs/stp_aim/html/t_boolean_operand.html) |
 | IGES `.igs/.iges` | Type 126 有理 B 样条曲线、Type 128 有理 B 样条曲面，结合裁剪边界表示面片 | Type 180 可表示正则化布尔树；仅交换曲面片不等于交换实体 CSG。[曲线/曲面](https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir4600.pdf)、[布尔树](https://occt3d.com/dev/doc/refman/html/class_i_g_e_s_solid___boolean_tree.html) |
 | BRL-CAD `.g` | 数据库保存 B-rep/NURBS 对象作为实体叶节点 | combination 保存布尔组合层级；保留并查询组合与显式求出新的裁剪 NURBS 边界是不同能力。[数据库格式](https://brl-cad.github.io/docs/specifications/BRL_CAD_g_format_V5.html)、[B-rep 写入](https://brlcad.org/docs/api/df/d02/group__libwdb.html) |
@@ -528,7 +539,7 @@ export_csg(csg_ir, output_path, format="step", spline_mode="bspline", tolerance=
 
 文件格式包括 `openscad/scad`、`step/stp` 与 `obj`。文件导出返回 `Path`。直接调用 `csg_to_openscad` 返回源码文本。
 
-**可选依赖**。STEP 和 OBJ 需要 OCP，由 `csg/requirements-step.txt` 登记。此前 Python 3.12.3 的 STEP 验证和本阶段 Python 3.10.12 的导出回归属于不同环境。OCP 仅在相应导出或 B-rep 功能调用时加载。
+**可选依赖**。STEP 和 OBJ 需要 OCP，由 `csg/requirements-step.txt` 登记。OCP 仅在相应导出或 B-rep 功能调用时加载。各阶段环境以各自的报告为准，2026-12-13 定向验证环境见第 10.11 节。
 
 | IR 类型 | STEP 几何构建 |
 |---|---|
@@ -536,21 +547,23 @@ export_csg(csg_ir, output_path, format="step", spline_mode="bspline", tolerance=
 | CYLINDER / CONE | 按 axis、extent 和起点构造解析圆柱/截锥，圆锥半径约定与 OpenSCAD 一致 |
 | SPHERE / TORUS | 解析球面/环面；支持轴方向 |
 | INNER_TORUS | 有限圆柱减去环面 |
-| EXTRUSION | 平面多边形 wire → face → prism |
-| SPLINE_EXTRUSION | 使用 SciPy 节点/控制点构造样条，对有效参数区间精确截段并夹持端点，再构造闭合 wire 和拉伸实体；截段只插节点，不重新拟合 |
+| EXTRUSION | 平面轮廓 wire → face → prism。有 `profile_segments` 时优先使用直线和三点定圆弧 |
+| SPLINE_EXTRUSION | 有 `profile_segments` 时优先使用解析轮廓。普通样条以 SciPy 节点和控制点构造，对有效参数区间精确截段并夹持端点，再构造闭合 wire 和拉伸实体 |
+| RIM_FILLET_EXTRUSION | 从直线和圆弧轮廓拉伸，在两圈端盖边用 `BRepFilletAPI_MakeFillet` 构造圆角 |
+| REVOLVED_PROFILE | 构造二维子午轮廓后用 `BRepPrimAPI_MakeRevol` 生成旋转实体 |
 | UNION / DIFFERENCE / INTERSECTION | Open CASCADE Fuse / Cut / Common，递归求值；丢弃纯面/边等零体积结果 |
 
-基元的 `clip_bounds` 通过与轴对齐盒求交实现。最终执行 B-rep 有效性检查，检查 STEP Transfer/Write 返回状态，并在同目录临时文件中完成 STEP 写入、回读、回读 B-rep 有效性及实体数量检查，通过后才替换目标文件。失败时清理临时文件并保留已有目标文件。不支持的节点、构造/布尔失败、空结果或无效交换结果均报错，不静默跳过候选或自动改用多边形。此导出保护不替代第 10.4 节的体积和几何占据验证。
+基元的 `clip_bounds` 通过与轴对齐盒求交实现。最终检查 B-rep 有效性和 STEP Transfer/Write 返回状态，在同目录临时文件中写入、回读并复核 B-rep 有效性及实体数量，通过后才替换目标文件。导出失败时清理临时文件、保留已有目标文件，并报告错误。几何验收还包括下文的占据、体积核查和第 10.4 节的整模评分。
 
 **有效性与几何保护**：有效 B-rep 不一定保留了整棵 IR 的实体。后端以固定随机种子的 2048 个包围盒内点，检查构造前后及 STEP 回读的 IR 占据 IoU ≥ 0.995，防止把丢失主体或空结果当作成功。连续样条与 IR 多边形的微小差异仍允许存在。该快速保护是采样检查，最终模型验收还使用第 10.4 节的规则网格及可见边界采样。
 
-**有限重试**：先采用原有 frame，再尝试稳定参考方向下 60°、90°、20° 周期缝；若仍失败，允许 fuzzy tolerance 从 `tolerance` 增至 `max_tolerance`（默认为前者十倍）。设置 `max_tolerance=tolerance` 可禁止容差升级。布尔算法在配置参数后仅 Build 一次，采用非破坏模式。STEP 交换失败时可精确转换为有理 NURBS 再交换，不使用三角网格代替 CAD 曲面。每个候选均需通过拓扑、占据和往返检查；全部失败仍抛错、保留旧文件。`diagnostics={}` 可接收所用周期缝、实际布尔容差、NURBS 转换及体积核查方式，统一接口与 Notebook 调用方式不变。
+**有限重试**。先采用原有 frame，再尝试稳定参考方向下 60°、90°、20° 周期缝。每种缝配置先尝试原始解析轮廓，再尝试将线段和圆弧合计最多的一条 `profile_segments` 改用其已保存的采样轮廓，必要时再用所有对应的采样轮廓。若仍失败，允许 fuzzy tolerance 从 `tolerance` 增至 `max_tolerance`，默认为前者十倍。设置 `max_tolerance=tolerance` 可禁止容差升级。布尔算法使用非破坏模式。STEP 交换失败时可转换为有理 NURBS 再交换。候选须通过拓扑、占据和往返检查。`diagnostics={}` 可接收所用周期缝、实际布尔容差、NURBS 转换及体积核查方式。
 
 OCCT 对小于自身 `Precision.Confusion`（本机 1e-7）的正圆锥顶半径会拒绝构造，因此仅将这种小于内核分辨率的顶半径视作零；普通截锥不变。此处理及有限布尔容差不等于精确几何证明，实际误差须结合模型尺度和验证结果评价。
 
 **体积核查**：优先比较启用样条 span 的 Gauss–Kronrod 体积，要求往返相对误差 < 1e-6。若近相切裁剪面给出不一致积分，使用相对弦偏差 1e-5、3e-6 的两级三角化独立核对体积差；要求差值收敛且最终绝对差不超过 `max(1e-6·V, 4·实际布尔容差·表面积)`。这是工程数值验收预算，不是严格几何误差上界；仅以三角化做核查，输出仍为 CAD B-rep。报告同时保留原积分、核查体积、方法、预算和两级差值，避免掩盖积分异常。
 
-**样条模式**：`spline_mode="bspline"`（默认）保留拟合后的平滑参数曲线；`"polygon"` 使用 IR 的采样轮廓，以便对照现有占据判断和 OpenSCAD。两种模式下圆柱、球、环面等仍为解析几何；OpenSCAD 渲染时的圆周分段误差不会被复制。连续样条与 160 点轮廓本就存在小量差异，不能要求所有边界附近的占据完全相同。
+**样条模式**。对普通样条，STEP 的 `spline_mode="bspline"` 默认保留平滑参数曲线，`"polygon"` 使用 IR 的采样轮廓。两种模式均优先使用显式的 `profile_segments`，圆柱、球和环面也使用解析几何。连续样条与 160 点轮廓在边界附近可能产生小量占据差异。
 
 **坐标与精度**：输出坐标数值不缩放，STEP 长度单位固定为毫米；输入为归一化网格时不会自动恢复原 CAD 的物理尺寸。初始布尔 fuzzy tolerance 默认 `1e-7`，单位为输入坐标单位，实际重试值见 diagnostics。STEP 保存最终实体 B-rep，不保存本项目原始 CSG 树或特征历史；有此需要时同时保留 IR。
 
@@ -681,7 +694,7 @@ python -B -m pytest -p no:cacheprovider csg/test/test_step.py csg/test/test_vali
 
 `benchmark.py` 的 `ours` 在分割和 CSG 构建后、剩余时间允许时调用 `refine_csg_with_mesh`，用源网格占据与法向两侧探针复核小范围布尔修改、包围裁剪、空树的加法候选及源截面。先用 20³ 网格和 384 个表面点（种子 13，偏移 0.004 倍对角线），入选候选再用 36³ 和 768 点（种子 29，偏移 0.005）复核。原树两项分数均至少为 0.95 时即保留。分层候选仅在初始 IoU < 0.5 或探针不足且无普通截面提案时尝试。
 
-有效占据格少于 16 或有效法向探针对少于 64 时，源截面候选可加密或缩小两侧偏移。分层和需要自适应探针且未经完整认证的截面，在两套探针上均须达到 IoU 与边界正确率各 0.97。普通修复也要在两套探针上满足改进门槛。该复核和 `ours_profile` 的独立超时复试由 ABC 批跑执行。Notebook 标准链仍直接搜索与验证，实验对照分数仍用固定域 48／96 与 1,024 个探针。[执行协议、归档及未完成项](experiments/baseline.md#29-2026-12-06-abc-千件重跑与后续定向验证)
+有效占据格少于 16 或有效法向探针对少于 64 时，源截面候选可加密或缩小两侧偏移。分层和需要自适应探针且未经完整认证的截面，在两套探针上均须达到 IoU 与边界正确率各 0.97。普通修复也要在两套探针上满足改进门槛。该复核和 `ours_profile` 的独立超时复试由 ABC 批跑执行，实验对照分数使用固定域 48／96 与 1,024 个探针。Notebook 在基本搜索之后调用第 10.10 节的 `refine_component_csg`。[执行协议、归档及未完成项](experiments/baseline.md#29-2026-12-06-abc-千件重跑与后续定向验证)
 
 ### 10.10 跨组件支撑复核与导出一致性
 
@@ -689,9 +702,17 @@ python -B -m pytest -p no:cacheprovider csg/test/test_step.py csg/test/test_vali
 
 验收用源网格两组独立占据和法向探针。默认粗探针为 24 格，确认探针为 54 格，粗 IoU 达到 0.985 保留基础结果。候选需达到两轮 IoU 增益 0.004，法向两侧正确率最多下降 0.01。候选还需在共同等距网格 IoU@96 提升至少 0.002。基线 IoU@96 ≥ 0.98 时保护其免于被分层截面近似替换。射线索引不可用时使用截面交点奇偶规则。这个方法提供受限候选，完整实例归属与精确曲面分解仍以源网格和独立验证为准。[实现](csg/csg_core/shared_patches.py)
 
-`csg_core/mesh.py` 的 OBJ 默认使用和 SCAD 相同的 `polygon` 样条截面，STEP 默认保留 `bspline`。OBJ 由 Open CASCADE B-rep 直接三角化，默认相对弦偏差 0.001、角偏差 0.05 rad。按模型尺度焊接接缝节点，检查三角网格的闭合、有向体积，并在写文件前回读 OBJ 检查。只有实验批处理在直接导出失败或质量退步时另作占据场网格，逐件报告记录后端和分辨率。
+`csg_core/mesh.py` 对普通样条默认使用 `polygon`，对显式的直线和圆弧段优先构造解析轮廓。OBJ 优先直接三角化通过占据验证的 Open CASCADE B-rep，默认相对弦偏差 0.001、角偏差 0.05 rad。写出前焊接接缝节点，检查闭合和有向体积，并验证序列化后的 OBJ。直接路径失败时，在目标目录下通过临时 STEP 生成并验证交换边界，回读后重新三角化。`mesh_backend` 记录 `validated_brep_tessellation` 或 `validated_step_roundtrip_tessellation`。实验批处理另有独立的占据场网格后备，逐件报告记录后端和分辨率。
 
-阶段实测中，旧渲染的 `00140400` 和 `00141097` 有反向重合三角面，`00140750` 的共面盒体在 9 位有效数字序列化后产生约 3×10⁻⁸ 模型单位间隙。三件从同一 IR 直接导出的 B-rep 网格均水密。四件定向恢复用过已验证的分片和 GT 辅助标签，随后另从原始 OBJ 重跑全量。全量正式 OBJ 的配对检查会拒绝退步候选，`00024132` 因此保留同批新基线。跨组件定向回归 6 项、导出定向回归 5 项通过。最新 33 件 OBJ 水密，32 个 STEP 回读有效。OpenSCAD 界面和完整 STEP 回归仍缺本阶段验收。[配对协议及产物](experiments/baseline.md#210-跨组件-patch-的全新配对回归)
+2026-12-08 的实跑中，旧渲染的 `00140400` 和 `00141097` 有反向重合三角面，`00140750` 的共面盒体在 9 位有效数字序列化后产生约 3×10⁻⁸ 模型单位间隙。三件从同一 IR 直接导出的 B-rep 网格均水密。四件定向恢复用过已验证的分片和 GT 辅助标签，随后另从原始 OBJ 重跑全量。该批正式 OBJ 的配对检查拒绝了 `00024132` 的退步候选，保留同批新基线。该批次跨组件定向回归 6 项、导出定向回归 5 项通过，33 件 OBJ 水密，32 个 STEP 回读有效。[配对协议及产物](experiments/baseline.md#210-跨组件-patch-的全新配对回归)
+
+### 10.11 解析圆角、沉孔与 OBJ 导出回归
+
+第 5.6 节的特征提案由源端盖、截面环和候选轴约束，与基础搜索后得到的 IR 一起做占据和边界探针复核。2026-12-13 实跑对冻结 32 件和 `00003194` 重新分割，以同一新分割比较修复前后的正式 OBJ。同输入 IoU@96 有 6 件提升、27 件持平。33 件 OBJ 水密，32 个 STEP 回读有效，`00023582` 两路 STEP 均失败。五件已发布的修复各有一个有效 STEP 实体，`00024132` 和 `00025633` 的正式 OBJ 采用 STEP 回读边界三角化。同源 SCAD 的 Manifold 渲染网格与对应 OBJ 的 IoU@96 为 0.999226–1.000000。逐件导出后端、评分用网格处理及产物路径见 [配对协议](experiments/baseline.md#212-解析圆角与沉孔的-notebook-配对回归)。
+
+本机 `.pytest_cache/feature_reconstruction/` 保留实现阶段的测试日志。py39 细化组 6 项通过，`install`（Python 3.11）STEP／OBJ 定向组 21 项通过、8 项未入定向组。完整 STEP 套件在原提交也复现 8 项失败，涉及 7 项缺少 `igl` 和 1 项样条类型错误。该阶段的 SCAD 验证使用 WASM Manifold。本轮只核对代码、报告、链接和已存日志。Notebook 图形界面、完整 STEP 套件的成功验收，以及最终代码在 ABC 千件上的端到端回归仍待完成。[环境与交接核对](experiments/deployment_status.md#8-2026-12-13-交接核对)
+
+2026-12-14 修复 `00024082` 的终末凸边保护后，两个同轴圆柱槽各自拟合。投影轮廓约束的方盒由一个等截面拉伸体替代，保留圆柱刀具，并以同一组占据和边界探针验收。正式 OBJ 与 SCAD 共格 IoU@96 为 1.000000，STEP 回读为一个有效实体。`00140756` 的 SCAD 用两端圆角旋转体的凸包表达主体，随后减五棱柱。另三件 `00024132`、`00025633`、`00140967` 的线段及圆弧草图也改为参数化 SCAD 构造。五件重新渲染的 SCAD 与正式 OBJ 的共同网格 IoU@96 为 0.999226–1.000000。[质量主表](experiments/our_auto_quality/ours_notebook_quality_report.csv)
 
 ## 11. 公共 API 与运行入口
 
@@ -733,11 +754,13 @@ export_csg(csg_ir, output_path, format=output_format, **output_options)
 |---|---|---|
 | `gt` | `example_data/final/ply/<sample_name>/gt.ply` | `experiments/our_gt/test/<model_id>/` |
 | `our_manual` | `experiments/our_manual/test/<model_id>/seg.ply` | 输入同目录 |
-| `our_auto` | `experiments/our_auto/test/<model_id>/seg.ply` | 输入同目录 |
+| `our_auto` | `experiments/our_auto_quality/test/<model_id>/seg.ply` | `experiments/our_auto_<sketch_expression>/test/<model_id>/` |
+
+草图模式在跨组件细化后执行。`sketch_expression="quality"` 保留当前拟合。`"compact"` 尝试以直线、圆弧或圆柱简化草图，并按源几何和质量版 IR 在共同 48／96 格上验收，默认最大绝对 IoU 降幅为 0.003。`validation_report["sketch_expression"]` 记录选择结果。正式批量发布另回读 OBJ、STEP 和 SCAD，更新对应质量主表。
 
 第 4 节按 `output_format` 选择 `csg.scad`、`csg.step` 或直接三角化的 `csg.obj`。`output_options` 可传对应导出选项。批处理另保存 IR、报告与 `reconstruction.obj`。使用备选 IR 时，基础搜索的 patch 覆盖、缺失编号和拟合误差保留在 `baseline_*` 字段。相对路径以 Notebook 内核工作目录为准，切换模型后重新执行预处理和重建。
 
-当前 `input_source="our_auto"`，`sample_name="00003194_2b97354c71234352a346768e_001"`，对应 `experiments/our_auto/test/00003194/seg.ply` 已存在。`min_patch_faces=1`，启用 torus、体素验证和 patch 图。`export_model=False`，`output_format="openscad"`。本轮核对了保存配置和输入文件。Notebook 图形显示及 OCP 导出未重新执行。
+当前保存 `input_source="our_auto"`、`sample_name=()`，运行前需选定完整样本名。历史回归输入 `00003194_2b97354c71234352a346768e_001` 的 `experiments/our_auto_quality/test/00003194/seg.ply` 可读。`min_patch_faces=1`，启用 torus、体素验证和 patch 图。`export_model=False`，`output_format="openscad"`。本轮静态核对了保存配置和历史输入文件。
 
 历史记录（2026-10-13）：当时选用 `00023435_.../gt.ply`，保存配置为 `visualize_patches=True`、`output_format="step"`、`export_model=False`。验证进程关闭绘图并在内存临时开启导出，写出该模型的 STEP（73464 字节）和 SCAD（675 字节），STEP 回读为有效单实体；同时检查了关闭导出的分支及 Notebook 结构。此前四模型验证与 `00140710` 已知限制见第 10.4 节。
 
@@ -788,6 +811,7 @@ PrimitiveCandidate(
 6. **intersection 保守**：要求双向表面互包含 + 沿真实边界相接；segmentation 未保留交线时可能漏检。
 7. **重建误差验证仍为近似**：STEP 导出会执行 Open CASCADE B-rep 布尔运算，但相对于输入网格的重建误差验证仍基于占据采样等近似指标，不构成精确几何等价证明。
 8. **无全局参数精化**：各 primitive 独立拟合，共轴、共面、等高等关系只靠 heuristic 修正，CSG 树确定后无联合优化。
+9. **局部过渡特征**。现有解析路径覆盖截面圆弧、同半径的整圈拉伸边圆角和圆柱接圆台的沉孔。任意三维边链的倒角、可变半径圆角和 CAD 特征历史的交换仍待实现或验收。STEP 保存求值后的 B-rep，特征参数保存在对应的 CSG IR 中。
 
 ---
 
@@ -808,7 +832,7 @@ PrimitiveCandidate(
 
 ### 14.3 圆角、倒角与薄壁修复的实测结果
 
-以下为此前局部修复阶段的对照数据；本轮全部 20 模型的最新指标、阶段耗时和产物验收以第 10.5 节及 逐模型 `csg_report.json` 为准。
+以下为 2026-10 局部修复阶段的 20 模型对照，指标和产物见第 10.5 节及逐模型 `csg_report.json`。2026-12-13 的 Notebook 回归见第 10.11 节。
 
 | 模型 | 修复前 surface / voxel IoU | 修复后 surface / voxel IoU | 主要原因与处理 |
 |---|---:|---:|---|

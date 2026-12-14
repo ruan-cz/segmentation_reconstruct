@@ -217,7 +217,25 @@ def _extrusion(api, operation, parameters, spline_mode):
     extent = np.asarray(parameters["extent"], dtype=float)
     if basis.shape != (3, 2) or extent.shape != (2,) or extent[1] <= extent[0]:
         raise ValueError("extrusion requires a 3 x 2 basis and increasing extent")
-    if operation == "SPLINE_EXTRUSION" and spline_mode == "bspline":
+    if operation == "RIM_FILLET_EXTRUSION" or "profile_segments" in parameters:
+        from OCP.GC import GC_MakeArcOfCircle
+        from .edge_features import rim_profile
+
+        profile = (rim_profile(parameters) if operation == "RIM_FILLET_EXTRUSION"
+                   else parameters["profile_segments"])
+        builder = api.BRepBuilderAPI_MakeWire()
+        for segment in profile:
+            geom = origin + np.asarray(segment) @ basis.T + extent[0] * axis
+            points = [api.gp_Pnt(*point) for point in geom]
+            curve = points if len(points) == 2 else [GC_MakeArcOfCircle(*points).Value()]
+            edge = api.BRepBuilderAPI_MakeEdge(*curve)
+            if not edge.IsDone():
+                raise _BooleanFailure("could not build a line or arc in the extrusion profile")
+            builder.Add(edge.Edge())
+        if not builder.IsDone():
+            raise _BooleanFailure("could not build the analytic extrusion profile wire")
+        wire = builder.Wire()
+    elif operation == "SPLINE_EXTRUSION" and spline_mode == "bspline":
         wire = _bspline_wire(api, parameters, origin, axis, basis, extent[0])
     else:
         profile = np.asarray(
@@ -240,7 +258,29 @@ def _extrusion(api, operation, parameters, spline_mode):
     )
     if not prism.IsDone():
         raise ValueError("could not construct an extrusion solid")
-    return prism.Shape()
+    shape = prism.Shape()
+    if operation == "RIM_FILLET_EXTRUSION":
+        from OCP.BRep import BRep_Tool
+        from OCP.BRepFilletAPI import BRepFilletAPI_MakeFillet
+        from OCP.TopAbs import TopAbs_EDGE
+        from OCP.TopExp import TopExp
+        from OCP.TopTools import TopTools_IndexedMapOfShape
+
+        edges = TopTools_IndexedMapOfShape()
+        TopExp.MapShapes_s(shape, TopAbs_EDGE, edges)
+        fillet = BRepFilletAPI_MakeFillet(shape)
+        for index in range(1, edges.Extent() + 1):
+            edge = api.TopoDS.Edge_s(edges.FindKey(index))
+            ends = [TopExp.FirstVertex_s(edge), TopExp.LastVertex_s(edge)]
+            positions = np.array([BRep_Tool.Pnt_s(end).Coord() for end in ends])
+            heights = (positions - origin) @ axis
+            if np.any(np.all(np.abs(heights - extent[:, None]) <= api.Precision.Confusion_s(), axis=1)):
+                fillet.Add(float(parameters["rim_radius"]), edge)
+        fillet.Build()
+        if not fillet.IsDone():
+            raise ValueError("could not construct the two rim fillets")
+        return fillet.Shape()
+    return shape
 
 
 def _build_brep(node, *, spline_mode, tolerance, seam_angle):
@@ -326,7 +366,25 @@ def _build_brep(node, *, spline_mode, tolerance, seam_angle):
             }}
             torus = {"op": "TORUS", "parameters": p}
             shape = _boolean(api, "DIFFERENCE", build(cylinder), build(torus), tolerance)
-        elif operation in {"EXTRUSION", "SPLINE_EXTRUSION"}:
+        elif operation == "REVOLVED_PROFILE":
+            from OCP.BRepPrimAPI import BRepPrimAPI_MakeRevol
+            from OCP.gp import gp_Ax1
+
+            axis = _unit(p["axis"])
+            origin = _vector(p["axis_point"], "axis_point")
+            direction = np.asarray(_axis_frame(api, origin, axis, seam_angle).XDirection().Coord())
+            profile = api.BRepBuilderAPI_MakePolygon()
+            for radius, height in p["profile"]:
+                profile.Add(api.gp_Pnt(*(origin + radius * direction + height * axis)))
+            profile.Close()
+            face = api.BRepBuilderAPI_MakeFace(profile.Wire(), True)
+            if not face.IsDone():
+                raise ValueError("could not construct the revolved profile face")
+            revolved = BRepPrimAPI_MakeRevol(face.Face(), gp_Ax1(api.gp_Pnt(*origin), api.gp_Dir(*axis)), True)
+            if not revolved.IsDone():
+                raise ValueError("could not revolve the profile")
+            shape = revolved.Shape()
+        elif operation in {"EXTRUSION", "SPLINE_EXTRUSION", "RIM_FILLET_EXTRUSION"}:
             shape = _extrusion(api, operation, p, spline_mode)
         else:
             raise ValueError(f"unsupported CSG operation: {operation}")
@@ -363,7 +421,8 @@ def _validation_samples(node):
     def check(current):
         if current["op"] not in {"EMPTY", "UNION", "DIFFERENCE", "INTERSECTION", "CUBE",
                                  "SPHERE", "CYLINDER", "CONE", "TORUS", "INNER_TORUS",
-                                 "EXTRUSION", "SPLINE_EXTRUSION", "DRAFTED_EXTRUSION"}:
+                                 "EXTRUSION", "SPLINE_EXTRUSION", "DRAFTED_EXTRUSION",
+                                 "RIM_FILLET_EXTRUSION", "REVOLVED_PROFILE"}:
             raise ValueError(f"unsupported CSG operation: {current['op']}")
         if current["op"] == "CUBE" and "rotation" not in current["parameters"]:
             from scipy.spatial.transform import Rotation
@@ -453,14 +512,42 @@ def _compare_volumes(api, before, after, tolerance):
     return details
 
 
+def _profile_variants(node):
+    """Fallback to the shared SCAD samples if exact arc trimming is unstable."""
+    yield node
+
+    def profiles(current):
+        parameters = current.get("parameters", {})
+        if "profile_segments" in parameters:
+            yield parameters
+        for child in current.get("children", []):
+            yield from profiles(child)
+
+    def sample(current, unsupported):
+        if "children" in current:
+            return {**current, "children": [sample(child, unsupported) for child in current["children"]]}
+        parameters = current.get("parameters", {})
+        if id(parameters) not in unsupported:
+            return current
+        return {**current, "parameters": {key: value for key, value in parameters.items()
+                                          if key != "profile_segments"}}
+
+    analytic = sorted(profiles(node), key=lambda p: -len(p["profile_segments"]))
+    if analytic:
+        yield sample(node, {id(analytic[0])})
+        if len(analytic) > 1:
+            yield sample(node, {id(parameters) for parameters in analytic})
+
+
 def _brep_candidates(node, *, spline_mode, tolerance, max_tolerance=None, samples=None):
-    """Retry invalid topology using alternative seams, never altered geometry.
+    """Retry invalid topology with alternative seams and bounded profile representations.
 
     Keep the historical OCCT frame first. For nearly tangent fitted surfaces,
     the intersection with a periodic seam can produce unorientable faces.
     Rebuild using stable reference frames rotated by 60, 90 and 20 degrees.
-    A bounded fuzzy-tolerance retry handles fitted near-coincident faces.
-    Every candidate must also agree with IR occupancy before being yielded.
+    A bounded fuzzy-tolerance retry handles fitted near-coincident faces. Circular
+    profiles can use their shared samples when analytic trimming fails. Every
+    candidate must agree with IR occupancy before being yielded.
     """
     api = _ocp()
     if not np.isfinite(tolerance) or tolerance <= 0:
@@ -469,26 +556,28 @@ def _brep_candidates(node, *, spline_mode, tolerance, max_tolerance=None, sample
     if not np.isfinite(max_tolerance) or max_tolerance < tolerance:
         raise ValueError("max_tolerance must be finite and >= tolerance")
     samples = _validation_samples(node) if samples is None else samples
+    variants = tuple(_profile_variants(node))
     found_valid = False
     last_error = None
     for boolean_tolerance in dict.fromkeys((tolerance, max_tolerance)):
         for seam_angle in (None, np.pi / 3, np.pi / 2, np.pi / 9):
-            try:
-                shape = _build_brep(
-                    node, spline_mode=spline_mode, tolerance=boolean_tolerance, seam_angle=seam_angle
-                )
-            except _BooleanFailure as error:
-                last_error = error
-                continue
-            if api.BRepCheck_Analyzer(shape).IsValid():
-                agreement = _shape_agreement(api, shape, samples)
-                if agreement < 0.995:
-                    last_error = ValueError(f"B-rep/IR occupancy IoU={agreement:.6f} < 0.995")
+            for variant in variants:
+                try:
+                    shape = _build_brep(
+                        variant, spline_mode=spline_mode, tolerance=boolean_tolerance, seam_angle=seam_angle
+                    )
+                except _BooleanFailure as error:
+                    last_error = error
                     continue
-                found_valid = True
-                yield shape, {"boolean_tolerance": boolean_tolerance,
-                              "seam_degrees": None if seam_angle is None else float(np.rad2deg(seam_angle)),
-                              "brep_ir_sample_iou": agreement}
+                if api.BRepCheck_Analyzer(shape).IsValid():
+                    agreement = _shape_agreement(api, shape, samples)
+                    if agreement < 0.995:
+                        last_error = ValueError(f"B-rep/IR occupancy IoU={agreement:.6f} < 0.995")
+                        continue
+                    found_valid = True
+                    yield shape, {"boolean_tolerance": boolean_tolerance,
+                                  "seam_degrees": None if seam_angle is None else float(np.rad2deg(seam_angle)),
+                                  "brep_ir_sample_iou": agreement}
     if not found_valid:
         raise ValueError(f"CSG evaluation produced no valid, geometry-consistent B-rep after retries: {last_error}")
 
@@ -555,9 +644,9 @@ def csg_to_step(node, path, *, spline_mode="bspline", tolerance=1e-7, max_tolera
 
     Model coordinates are interpreted as millimetres; no rescaling is applied.
     Validate a temporary file by reading it back before replacing the target.
-    Invalid topology or failed exchange retries alternative periodic seams,
-    with unchanged IR geometry and bounded fuzzy tolerance. All attempts failing raises and
-    preserves the target; no implicit polygon fallback is performed.
+    Failed attempts retry periodic seams, bounded fuzzy tolerance and the shared
+    samples of circular profiles against unchanged IR occupancy. An unsuccessful
+    export preserves the target file.
     """
     api = _ocp()
     samples = _validation_samples(node)

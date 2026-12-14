@@ -59,6 +59,75 @@ def contains(shape, points):
     return inside
 
 
+@requires_ocp
+def test_rim_fillet_and_countersink_keep_analytic_step_surfaces(tmp_path):
+    from OCP.BRepAdaptor import BRepAdaptor_Surface
+    from OCP.TopAbs import TopAbs_FACE
+
+    body = {"op": "RIM_FILLET_EXTRUSION", "parameters": {
+        "axis_point": [0, 0, 0], "axis": [0, 0, 1], "extent": [0, 1],
+        "basis": [[1, 0], [0, 1], [0, 0]], "profile_centers": [[-1, 0], [1, 0]],
+        "profile_radii": [0.75, 0.75], "rim_radius": 0.2,
+    }}
+    bore = {"op": "REVOLVED_PROFILE", "parameters": {
+        "axis_point": [0, 0, 0], "axis": [0, 0, 1],
+        "profile": [[0, -0.01], [0.2, -0.01], [0.2, 0.75], [0.4, 1.01], [0, 1.01]],
+    }}
+    model = {"op": "DIFFERENCE", "children": [body, bore]}
+    points = np.array([[0, 0.69, 0.01], [0, 0.55, 0.01], [0, 0.69, 0.5],
+                       [0.3, 0, 0.5], [0.3, 0, 0.98], [0, 0, 0.5]])
+    expected = [False, True, True, True, False, False]
+    assert csg_contains(model, points).tolist() == expected
+    shape = read_step(export_csg(model, tmp_path / "features.step"))
+    assert contains(shape, points).tolist() == expected
+    api = step._ocp()
+    faces = api.TopExp_Explorer(shape, TopAbs_FACE)
+    surfaces = set()
+    while faces.More():
+        surface = BRepAdaptor_Surface(api.TopoDS.Face_s(faces.Current()))
+        surfaces.add(surface.GetType().name)
+        faces.Next()
+    assert {"GeomAbs_Cylinder", "GeomAbs_Cone", "GeomAbs_Torus"} <= surfaces
+
+
+def test_openscad_rounds_and_arcs_retain_geometric_parameters(tmp_path):
+    basis = {"axis_point": [0, 0, 0], "axis": [0, 0, 1], "extent": [0, 1],
+             "basis": [[1, 0], [0, 1], [0, 0]]}
+    body = {"op": "RIM_FILLET_EXTRUSION", "parameters": {
+        **basis, "profile_centers": [[-1, 0], [1, 0]],
+        "profile_radii": [0.75, 0.5], "rim_radius": 0.2,
+    }}
+    cutter = {"op": "EXTRUSION", "parameters": {
+        **basis, "polygon": [[0, 0], [1, 0], [1, 1], [0, 1]],
+        "profile_segments": [[[0, 0], [1, 0]], [[1, 0], [1.5, 0.5], [1, 1]],
+                             [[1, 1], [0, 1]], [[0, 1], [0, 0]]],
+    }}
+    model = {"op": "DIFFERENCE", "children": [body, cutter]}
+    source = export_csg(model, tmp_path / "features.scad").read_text()
+    assert "polyhedron" not in source
+    assert "f=0.2" in source and "hull()" in source
+    assert source.count("rotate_extrude") == 2
+    assert "linear_extrude" in source and "sweep=180" in source
+
+
+def test_openscad_recognizes_sampled_cylinders_and_evaluates_splines(tmp_path):
+    frame = {"axis_point": [0, 0, 0], "axis": [0, 0, 1], "extent": [0, 1],
+             "basis": [[1, 0], [0, 1], [0, 0]]}
+    angles = np.linspace(0, 2 * np.pi, 64, endpoint=False)
+    ring = np.column_stack((np.cos(angles), np.sin(angles)))
+    node = {"op": "EXTRUSION", "parameters": {**frame, "polygon": ring.tolist()}}
+    source = export_csg(node, tmp_path / "circle.scad").read_text()
+    assert "cylinder(h=1" in source and "polygon(" not in source
+
+    node["parameters"]["polygon"] = ring[::16].tolist()
+    source = export_csg(node, tmp_path / "square.scad").read_text()
+    assert "square(" in source and "cylinder(" not in source
+
+    source = export_csg(spline_node(reverse=True), tmp_path / "spline.scad").read_text()
+    assert "function sketch_spline_point(" in source and "controls=" in source
+    assert "polygon(points=[[" not in source
+
+
 def spline_node(reverse=False):
     angles = np.linspace(0, 2 * np.pi, 48, endpoint=False)
     radii = 1 + 0.22 * np.cos(3 * angles)
@@ -111,6 +180,31 @@ def test_obj_export_fuses_touching_solids_and_rejects_empty_output(tmp_path):
     with pytest.raises(ValueError, match="no watertight OBJ"):
         export_csg({"op": "EMPTY"}, path)
     assert trimesh.load_mesh(path).volume == pytest.approx(12.0)
+
+
+@requires_ocp
+def test_obj_export_retries_tessellation_from_validated_step(tmp_path, monkeypatch):
+    import trimesh
+
+    from csg.csg_core import mesh
+
+    node = box()
+    direct_shape = csg_to_brep(node)
+    monkeypatch.setattr(mesh, "_brep_candidates", lambda *args, **kwargs: [(direct_shape, {})])
+    triangulate = mesh._triangulate
+
+    def reject_direct_shape(shape, *args):
+        if shape is direct_shape:
+            return None
+        return triangulate(shape, *args)
+
+    monkeypatch.setattr(mesh, "_triangulate", reject_direct_shape)
+    diagnostics = {}
+    path = export_csg(node, tmp_path / "model.obj", diagnostics=diagnostics)
+    exported = trimesh.load_mesh(path)
+    assert exported.is_volume and exported.volume == pytest.approx(8.0)
+    assert diagnostics["mesh_backend"] == "validated_step_roundtrip_tessellation"
+    assert list(tmp_path.iterdir()) == [path]
 
 
 @requires_ocp

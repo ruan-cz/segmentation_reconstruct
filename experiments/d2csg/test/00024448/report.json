@@ -1,0 +1,48 @@
+{
+  "id": "00024448",
+  "name": "file_00024448",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024448_274a7c9d6def4a699961a747_trimesh_002.obj",
+  "notebook_group": "success",
+  "source_sha256": "62aab0c1ffd3ec396f38dc21a57ccdd5c5604409405f590d22b8a8dfe58148be",
+  "center": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": 0.9999999901184209,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+  "cached_row": 9,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00024448/best_stage3_64.pth",
+  "index": 5,
+  "mode": "cache",
+  "status": "volume_unavailable",
+  "storage": "/home/ruancz/project/csg/D2CSG/notebook_20261213/cache/00024448",
+  "training_seconds": null,
+  "training_parameters": null,
+  "export_parameters": {
+    "phase": 3,
+    "sampling_resolution": 128,
+    "filter_threshold": 20,
+    "concave_level_set": 0.1
+  },
+  "checkpoint_sha256": "ff3093c883a2055baf5e50278d75952749a5b8ba9225753f5c225fc4430aae30",
+  "export_seconds": 11.970960036385804,
+  "primitives": 10,
+  "positive_components": 1,
+  "negative_components": 2,
+  "watertight": false,
+  "is_volume": false,
+  "vertices": 7823,
+  "faces": 15648,
+  "surface_metrics": {
+    "surface_distance_mean": 0.007015326949290112,
+    "surface_distance_p95": 0.01266116127859158,
+    "normal_consistency": 0.9460595257630308,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.007015326949290112,
+  "surface_distance_mean_pct_bbox_diagonal": 0.7015327018612622,
+  "shape_normal_consistency": 0.9460595257630308,
+  "scoring_seconds": 0.1251486912369728
+}

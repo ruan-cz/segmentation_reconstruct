@@ -92,12 +92,14 @@ def _fit_periodic_bspline(profile, sample_count=160):
     )
     if signed_area < 0.0:
         sampled = sampled[::-1]
+        sample_parameters = sample_parameters[::-1]
     return {
         "spline_degree": int(degree),
         "spline_knots": np.asarray(knots, dtype=float),
         "spline_control_points": controls,
         "spline_periodic": True,
         "sampled_profile": sampled,
+        "spline_sample_parameters": sample_parameters,
         "spline_fit_error": error,
     }
 
@@ -131,7 +133,8 @@ def fit_closed_bspline_with_line(curve_points, normal, offset, sample_count=160)
     knots = np.r_[free.t[:-1], np.full(4, 2.)]
     controls = np.vstack((controls, line_controls))
     spline = scipy.interpolate.BSpline(knots, controls, 3)
-    sampled = spline(np.unique(np.r_[np.linspace(0., 1., sample_count), u]))
+    sample_parameters = np.unique(np.r_[np.linspace(0., 1., sample_count), u])
+    sampled = spline(sample_parameters)
     error = np.linalg.norm(spline(u) - points) / np.sqrt(len(points))
     return {
         "spline_degree": 3,
@@ -140,6 +143,7 @@ def fit_closed_bspline_with_line(curve_points, normal, offset, sample_count=160)
         "spline_periodic": False,
         "spline_straight_span_start": 1.,
         "sampled_profile": sampled,
+        "spline_sample_parameters": sample_parameters,
         "spline_fit_error": float(error / np.linalg.norm(np.ptp(points, axis=0))),
     }
 
@@ -257,9 +261,11 @@ def fit_open_bspline(profile, sample_count=160):
         raise ValueError('an open cubic profile needs four distinct points')
     tck, u = scipy.interpolate.splprep(profile.T, k=3, s=len(profile)*(2e-3*scale)**2, per=False)
     fitted = np.asarray(scipy.interpolate.splev(u, tck)).T
+    sample_parameters = np.linspace(0, 1, sample_count)
     return dict(spline_degree=3, spline_knots=np.asarray(tck[0]),
                 spline_control_points=np.asarray(tck[1]).T, spline_periodic=False,
-                sampled_profile=np.asarray(scipy.interpolate.splev(np.linspace(0, 1, sample_count), tck)).T,
+                sampled_profile=np.asarray(scipy.interpolate.splev(sample_parameters, tck)).T,
+                spline_sample_parameters=sample_parameters,
                 spline_fit_error=float(np.sqrt(np.mean(np.sum((fitted-profile)**2, axis=1)))/scale))
 
 

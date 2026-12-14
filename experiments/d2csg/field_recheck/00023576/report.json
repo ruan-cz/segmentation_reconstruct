@@ -1,0 +1,55 @@
+{
+  "id": "00023576",
+  "name": "file_00023576",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023576_35c7024f831f44048104c331_trimesh_000.obj",
+  "notebook_group": "extrusion_or_csg",
+  "source_sha256": "c63bed1261f6d091642c415ddd3670517698cc4e057b236850ab0d99c9512fb8",
+  "center": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": 1.0000000019794397,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+  "cached_row": 2,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00023576/best_stage3_64.pth",
+  "index": 20,
+  "mode": "field_recheck",
+  "status": "ok",
+  "resolution": 192,
+  "native_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/test/00023576/report.json",
+  "export_seconds": 3.047683007083833,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 65708,
+  "faces": 131416,
+  "surface_metrics": {
+    "surface_distance_mean": 0.007788601223941293,
+    "surface_distance_p95": 0.015186578497987262,
+    "normal_consistency": 0.9688237247989201,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.007788601223941293,
+  "surface_distance_mean_pct_bbox_diagonal": 0.7788601208524226,
+  "shape_normal_consistency": 0.9688237247989201,
+  "metrics_48": {
+    "voxel_iou": 0.9613624544981799,
+    "missing_volume_ratio": 0.0009187202766969304,
+    "extra_volume_ratio": 0.039234760051880674,
+    "volume_consistency": 0.9630979024618748,
+    "voxel_pitch": 0.016549391051133473
+  },
+  "voxel_iou_48": 0.9613624544981799,
+  "metrics_96": {
+    "voxel_iou": 0.9541930297686962,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.04800597866702901,
+    "volume_consistency": 0.9541930297686962,
+    "voxel_pitch": 0.008274695525566736
+  },
+  "voxel_iou_96": 0.9541930297686962,
+  "scoring_seconds": 4.549550363793969,
+  "checkpoint_sha256": "c0abe6b1c138caafef4920b96ed1f10d9a7a28e97a6f6c0a4240b042cf97fd86",
+  "native_run_mode": "cache"
+}

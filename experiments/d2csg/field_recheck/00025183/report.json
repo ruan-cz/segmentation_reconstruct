@@ -1,0 +1,55 @@
+{
+  "id": "00025183",
+  "name": "file_00025183",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025183_021c990acfc648618a49bd47_trimesh_000.obj",
+  "notebook_group": "success",
+  "source_sha256": "368edaf57838e3c01645d562a0398dfa1fe62d549a8320051f08c27d7962e462",
+  "center": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": 0.99999998958149,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+  "cached_row": 13,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00025183/best_stage3_64.pth",
+  "index": 8,
+  "mode": "field_recheck",
+  "status": "ok",
+  "resolution": 192,
+  "native_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/test/00025183/report.json",
+  "export_seconds": 2.2553646792657673,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 64358,
+  "faces": 128716,
+  "surface_metrics": {
+    "surface_distance_mean": 0.008488885745112248,
+    "surface_distance_p95": 0.016505349728237254,
+    "normal_consistency": 0.9494171258310504,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.008488885745112248,
+  "surface_distance_mean_pct_bbox_diagonal": 0.848888583355379,
+  "shape_normal_consistency": 0.9494171258310504,
+  "metrics_48": {
+    "voxel_iou": 0.9147988557772386,
+    "missing_volume_ratio": 0.00449207975411774,
+    "extra_volume_ratio": 0.0882260225392072,
+    "volume_consistency": 0.9227357015598299,
+    "voxel_pitch": 0.014590341597795486
+  },
+  "voxel_iou_48": 0.9147988557772386,
+  "metrics_96": {
+    "voxel_iou": 0.9419581430710318,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.061618297326605696,
+    "volume_consistency": 0.9419581430710318,
+    "voxel_pitch": 0.007295170798897743
+  },
+  "voxel_iou_96": 0.9419581430710318,
+  "scoring_seconds": 2.675226795952767,
+  "checkpoint_sha256": "0284b44e0ee13c05c9ac31cb96f4353313c0f6118cce17c8533240bfa2ad685c",
+  "native_run_mode": "cache"
+}

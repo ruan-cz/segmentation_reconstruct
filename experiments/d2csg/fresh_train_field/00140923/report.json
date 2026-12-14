@@ -1,0 +1,55 @@
+{
+  "id": "00140923",
+  "name": "file_00140923",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140923_0e818d7ff8780682567c824e_trimesh_000.obj",
+  "notebook_group": "difficult_for_csg",
+  "source_sha256": "de08835fca272523460bbe17c9d8d0d689d2cb092617525dddc74abe534a5623",
+  "center": [
+    -26.6494985,
+    -25.0,
+    11.380435000000002
+  ],
+  "scale": 169.6878153888171,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+  "cached_row": 16,
+  "checkpoint": "/pub/data/ruancz/D2CSG/notebook_20261213/fresh_train_resume/00140923/ModelParameters/file_00140923/best_stage3_64.pth",
+  "index": 30,
+  "mode": "field_recheck",
+  "status": "ok",
+  "resolution": 192,
+  "native_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/fresh_train/00140923/report.json",
+  "checkpoint_sha256": "83c65d9fa247f31014606266d0e7995d97dc041e70e2cddc4b7cfd1b2fdaef24",
+  "native_run_mode": "train",
+  "export_seconds": 4.34159943414852,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 54026,
+  "faces": 108032,
+  "surface_metrics": {
+    "surface_distance_mean": 1.7213088117940236,
+    "surface_distance_p95": 2.6095853893636956,
+    "normal_consistency": 0.9383640043831301,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 1.7213088117940236,
+  "surface_distance_mean_pct_bbox_diagonal": 1.0143974143634726,
+  "shape_normal_consistency": 0.9383640043831301,
+  "metrics_48": {
+    "voxel_iou": 0.7518376302797586,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.33007441996206044,
+    "volume_consistency": 0.7518376302797586,
+    "voxel_pitch": 2.5245652198791504
+  },
+  "voxel_iou_48": 0.7518376302797586,
+  "metrics_96": {
+    "voxel_iou": 0.8093973294839408,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.23548715022025646,
+    "volume_consistency": 0.8093973294839408,
+    "voxel_pitch": 1.2622826099395752
+  },
+  "voxel_iou_96": 0.8093973294839408,
+  "scoring_seconds": 1.0142368939705193
+}

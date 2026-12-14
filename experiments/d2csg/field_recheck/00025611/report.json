@@ -1,0 +1,55 @@
+{
+  "id": "00025611",
+  "name": "file_00025611",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025611_37f3a717a9b842cfbe5f6005_trimesh_002.obj",
+  "notebook_group": "success",
+  "source_sha256": "f41a1eeeffc451886a100dd3eaf52fc63c51ccff71a7cab476fb8ecab6854c5c",
+  "center": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": 0.9999999986136334,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+  "cached_row": 14,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00025611/best_stage3_64.pth",
+  "index": 9,
+  "mode": "field_recheck",
+  "status": "ok",
+  "resolution": 192,
+  "native_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/test/00025611/report.json",
+  "export_seconds": 2.05064629483968,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 61278,
+  "faces": 122556,
+  "surface_metrics": {
+    "surface_distance_mean": 0.007321721122813372,
+    "surface_distance_p95": 0.013339193227171591,
+    "normal_consistency": 0.9621435237231255,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.007321721122813372,
+  "surface_distance_mean_pct_bbox_diagonal": 0.7321721132963961,
+  "shape_normal_consistency": 0.9621435237231255,
+  "metrics_48": {
+    "voxel_iou": 0.9601027367544209,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.04155520208227894,
+    "volume_consistency": 0.9601027367544209,
+    "voxel_pitch": 0.012167690942684809
+  },
+  "voxel_iou_48": 0.9601027367544209,
+  "metrics_96": {
+    "voxel_iou": 0.959313149021667,
+    "missing_volume_ratio": 2.261752632114626e-06,
+    "extra_volume_ratio": 0.042410123604781344,
+    "volume_consistency": 0.9593174002191436,
+    "voxel_pitch": 0.006083845471342404
+  },
+  "voxel_iou_96": 0.959313149021667,
+  "scoring_seconds": 5.676756598986685,
+  "checkpoint_sha256": "fe36d62ede67948c83d95c7f295f464523418dd14bb41cc7814a68e0f60a646e",
+  "native_run_mode": "cache"
+}

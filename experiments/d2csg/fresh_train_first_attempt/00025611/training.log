@@ -1,0 +1,144 @@
+command: ['/home/ruancz/package/miniconda3/envs/d2csg/bin/python', '-Bu', '/home/ruancz/project/csg/D2CSG/notebook_20261213/prepared/code/fine-tuning_dropout.py', '-e', '/home/ruancz/project/csg/D2CSG/notebook_20261213/fresh_train_31/00025611', '-g', '1', '--test', '--start', '9', '--end', '10']
+gpu: , 1
+DUALCSG - DEBUG - running /home/ruancz/project/csg/D2CSG/notebook_20261213/fresh_train_31/00025611
+DUALCSG - INFO - Experiment description: 
+This experiment learns a shape representation for CAD shapes 
+data source /home/ruancz/project/csg/D2CSG/notebook_20261213/prepared/data
+class SDFSamples
+load voxels shape,  torch.Size([32, 1, 64, 64, 64])
+load points shape,  torch.Size([32, 24576, 4])
+DUALCSG - DEBUG - using 32 shapes from data source /home/ruancz/project/csg/D2CSG/notebook_20261213/prepared/data
+shape indexes all:  [9]
+DUALCSG - INFO - There are 32 shapes loaded
+DUALCSG - INFO - There are 1 shapes to be fine-tuned
+point batch num,  2
+point_batch_size,  12288
+DUALCSG - INFO - Parameters: test flag True, expriment /home/ruancz/project/csg/D2CSG/notebook_20261213/fresh_train_31/00025611, grid_sample 64, leaky True, shapenet False noweight False
+DUALCSG - INFO - drop 3, primi count 1024, convex count 64
+seed,  0
+fine-tuning shape index 9
+fine-tuning shape name file_00025611
+phase ,  0
+DUALCSG - INFO - starting from epoch 1
+DUALCSG - DEBUG - epoch = 10/501 closs = 0.000000, l1 = 0.000000, errSP = 0.075250,  errsp+pa = 0.026713, total_loss=68.988537, 1 epoch time =0.408745, left time=0.055748
+best loss updated,  0.10196330684120766
+DUALCSG - DEBUG - epoch = 20/501 closs = 0.000000, l1 = 0.000000, errSP = 0.015328,  errsp+pa = 0.012590, total_loss=59.305606, 1 epoch time =0.402152, left time=0.053732
+best loss updated,  0.027918169030454007
+DUALCSG - DEBUG - epoch = 30/501 closs = 0.000000, l1 = 0.000000, errSP = 0.010899,  errsp+pa = 0.008230, total_loss=56.771370, 1 epoch time =0.482109, left time=0.063076
+best loss updated,  0.019128536037169394
+DUALCSG - DEBUG - epoch = 40/501 closs = 0.000000, l1 = 0.000000, errSP = 0.008219,  errsp+pa = 0.006381, total_loss=54.229320, 1 epoch time =0.519384, left time=0.066510
+best loss updated,  0.014600439893547446
+DUALCSG - DEBUG - epoch = 50/501 closs = 0.000000, l1 = 0.000000, errSP = 0.003227,  errsp+pa = 0.002792, total_loss=51.674727, 1 epoch time =0.483309, left time=0.060548
+best loss updated,  0.006018923071678728
+DUALCSG - DEBUG - epoch = 60/501 closs = 0.000000, l1 = 0.000000, errSP = 0.003699,  errsp+pa = 0.002969, total_loss=49.124603, 1 epoch time =0.522289, left time=0.063980
+DUALCSG - DEBUG - epoch = 70/501 closs = 0.000000, l1 = 0.000000, errSP = 0.007502,  errsp+pa = 0.004833, total_loss=46.576382, 1 epoch time =0.426631, left time=0.051077
+DUALCSG - DEBUG - epoch = 80/501 closs = 0.000000, l1 = 0.000000, errSP = 0.008729,  errsp+pa = 0.004516, total_loss=44.021209, 1 epoch time =0.425990, left time=0.049817
+DUALCSG - DEBUG - epoch = 90/501 closs = 0.000000, l1 = 0.000000, errSP = 0.003159,  errsp+pa = 0.002146, total_loss=41.456138, 1 epoch time =0.388633, left time=0.044369
+best loss updated,  0.005304532989975996
+DUALCSG - DEBUG - epoch = 100/501 closs = 0.000000, l1 = 0.000000, errSP = 0.003410,  errsp+pa = 0.002412, total_loss=38.898612, 1 epoch time =0.577207, left time=0.064294
+DUALCSG - DEBUG - epoch = 110/501 closs = 0.000000, l1 = 0.000000, errSP = 0.111322,  errsp+pa = 0.007468, total_loss=36.453156, 1 epoch time =0.391032, left time=0.042470
+DUALCSG - DEBUG - epoch = 120/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002913,  errsp+pa = 0.001913, total_loss=33.779731, 1 epoch time =0.429961, left time=0.045504
+best loss updated,  0.004825903760502115
+DUALCSG - DEBUG - epoch = 130/501 closs = 0.000000, l1 = 0.000000, errSP = 0.071194,  errsp+pa = 0.012760, total_loss=31.299888, 1 epoch time =0.692604, left time=0.071377
+DUALCSG - DEBUG - epoch = 140/501 closs = 0.000000, l1 = 0.000000, errSP = 0.009243,  errsp+pa = 0.008116, total_loss=28.672963, 1 epoch time =0.396243, left time=0.039734
+DUALCSG - DEBUG - epoch = 150/501 closs = 0.000000, l1 = 0.000000, errSP = 0.011175,  errsp+pa = 0.009839, total_loss=26.116500, 1 epoch time =0.387859, left time=0.037816
+DUALCSG - DEBUG - epoch = 160/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002335,  errsp+pa = 0.001921, total_loss=23.539371, 1 epoch time =0.348974, left time=0.033056
+best loss updated,  0.004255956242559478
+DUALCSG - DEBUG - epoch = 170/501 closs = 0.000000, l1 = 0.000000, errSP = 0.003685,  errsp+pa = 0.002960, total_loss=20.981505, 1 epoch time =0.497691, left time=0.045760
+DUALCSG - DEBUG - epoch = 180/501 closs = 0.000000, l1 = 0.000000, errSP = 0.003524,  errsp+pa = 0.002460, total_loss=18.420608, 1 epoch time =0.336299, left time=0.029987
+DUALCSG - DEBUG - epoch = 190/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002298,  errsp+pa = 0.001791, total_loss=15.858274, 1 epoch time =0.346536, left time=0.029937
+best loss updated,  0.00408824374753749
+DUALCSG - DEBUG - epoch = 200/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001660,  errsp+pa = 0.001195, total_loss=13.296683, 1 epoch time =0.378579, left time=0.031653
+best loss updated,  0.0028550887305755167
+DUALCSG - DEBUG - epoch = 210/501 closs = 0.000000, l1 = 0.000000, errSP = 0.010536,  errsp+pa = 0.009418, total_loss=10.753449, 1 epoch time =0.322654, left time=0.026081
+DUALCSG - DEBUG - epoch = 220/501 closs = 0.000000, l1 = 0.000000, errSP = 0.007248,  errsp+pa = 0.006771, total_loss=8.187052, 1 epoch time =0.193113, left time=0.015074
+DUALCSG - DEBUG - epoch = 230/501 closs = 0.000000, l1 = 0.000000, errSP = 0.003943,  errsp+pa = 0.003105, total_loss=5.619782, 1 epoch time =0.196596, left time=0.014799
+DUALCSG - DEBUG - epoch = 240/501 closs = 0.000000, l1 = 0.000000, errSP = 0.003207,  errsp+pa = 0.002609, total_loss=3.065992, 1 epoch time =0.293004, left time=0.021243
+DUALCSG - DEBUG - epoch = 250/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001778,  errsp+pa = 0.001360, total_loss=0.825021, 1 epoch time =0.361689, left time=0.025218
+DUALCSG - DEBUG - epoch = 260/501 closs = 0.000000, l1 = 0.000000, errSP = 0.005003,  errsp+pa = 0.004257, total_loss=0.029913, 1 epoch time =0.360567, left time=0.024138
+DUALCSG - DEBUG - epoch = 270/501 closs = 0.000000, l1 = 0.000000, errSP = 0.003510,  errsp+pa = 0.002901, total_loss=0.008033, 1 epoch time =0.376840, left time=0.024181
+DUALCSG - DEBUG - epoch = 280/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002100,  errsp+pa = 0.001836, total_loss=0.005563, 1 epoch time =0.364866, left time=0.022399
+DUALCSG - DEBUG - epoch = 290/501 closs = 0.000000, l1 = 0.000000, errSP = 0.011060,  errsp+pa = 0.010260, total_loss=0.022977, 1 epoch time =0.303057, left time=0.017763
+DUALCSG - DEBUG - epoch = 300/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002344,  errsp+pa = 0.001999, total_loss=0.006040, 1 epoch time =0.329297, left time=0.018386
+DUALCSG - DEBUG - epoch = 310/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001637,  errsp+pa = 0.001420, total_loss=0.004736, 1 epoch time =0.297981, left time=0.015810
+DUALCSG - DEBUG - epoch = 320/501 closs = 0.000000, l1 = 0.000000, errSP = 0.009431,  errsp+pa = 0.009070, total_loss=0.020180, 1 epoch time =0.298315, left time=0.014999
+DUALCSG - DEBUG - epoch = 330/501 closs = 0.000000, l1 = 0.000000, errSP = 0.009603,  errsp+pa = 0.009969, total_loss=0.021228, 1 epoch time =0.319138, left time=0.015159
+DUALCSG - DEBUG - epoch = 340/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002829,  errsp+pa = 0.002470, total_loss=0.007041, 1 epoch time =0.299874, left time=0.013411
+DUALCSG - DEBUG - epoch = 350/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002109,  errsp+pa = 0.001834, total_loss=0.005589, 1 epoch time =0.329066, left time=0.013803
+DUALCSG - DEBUG - epoch = 360/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002098,  errsp+pa = 0.001927, total_loss=0.005700, 1 epoch time =0.297994, left time=0.011671
+DUALCSG - DEBUG - epoch = 370/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001635,  errsp+pa = 0.001447, total_loss=0.004767, 1 epoch time =0.301521, left time=0.010972
+DUALCSG - DEBUG - epoch = 380/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001680,  errsp+pa = 0.001482, total_loss=0.004851, 1 epoch time =0.298926, left time=0.010047
+DUALCSG - DEBUG - epoch = 390/501 closs = 0.000000, l1 = 0.000000, errSP = 0.004015,  errsp+pa = 0.003362, total_loss=0.009136, 1 epoch time =0.298732, left time=0.009211
+DUALCSG - DEBUG - epoch = 400/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001981,  errsp+pa = 0.001707, total_loss=0.005358, 1 epoch time =0.298292, left time=0.008369
+DUALCSG - DEBUG - epoch = 410/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001556,  errsp+pa = 0.001299, total_loss=0.004538, 1 epoch time =0.301092, left time=0.007611
+best loss updated,  0.002854586753528565
+DUALCSG - DEBUG - epoch = 420/501 closs = 0.000000, l1 = 0.000000, errSP = 0.148283,  errsp+pa = 0.009340, total_loss=0.162456, 1 epoch time =0.415603, left time=0.009351
+DUALCSG - DEBUG - epoch = 430/501 closs = 0.000000, l1 = 0.000000, errSP = 0.012680,  errsp+pa = 0.007682, total_loss=0.022545, 1 epoch time =0.298166, left time=0.005880
+DUALCSG - DEBUG - epoch = 440/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002590,  errsp+pa = 0.002338, total_loss=0.006596, 1 epoch time =0.298343, left time=0.005055
+DUALCSG - DEBUG - epoch = 450/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001287,  errsp+pa = 0.001106, total_loss=0.004055, 1 epoch time =0.298638, left time=0.004231
+best loss updated,  0.0023924274915771097
+DUALCSG - DEBUG - epoch = 460/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001402,  errsp+pa = 0.001256, total_loss=0.004324, 1 epoch time =0.583899, left time=0.006650
+DUALCSG - DEBUG - epoch = 470/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002129,  errsp+pa = 0.001670, total_loss=0.005550, 1 epoch time =0.380038, left time=0.003273
+DUALCSG - DEBUG - epoch = 480/501 closs = 0.000000, l1 = 0.000000, errSP = 0.010565,  errsp+pa = 0.011357, total_loss=0.023642, 1 epoch time =0.385387, left time=0.002248
+DUALCSG - DEBUG - epoch = 490/501 closs = 0.000000, l1 = 0.000000, errSP = 0.002617,  errsp+pa = 0.002637, total_loss=0.006933, 1 epoch time =0.398823, left time=0.001219
+DUALCSG - DEBUG - epoch = 500/501 closs = 0.000000, l1 = 0.000000, errSP = 0.001525,  errsp+pa = 0.001370, total_loss=0.004498, 1 epoch time =0.379355, left time=0.000105
+stage time:,  188.35488390922546
+phase ,  1
+DUALCSG - INFO - continuing from "best_stage0_64"
+planes_code loaded,  torch.Size([1, 256])
+DUALCSG - DEBUG - loaded
+DUALCSG - INFO - starting from epoch 451
+DUALCSG - DEBUG - epoch = 460/951 closs = 0.000000, l1 = 0.000000, errSP = 0.037646,  errsp+pa = 0.009530, total_loss=0.057579, 1 epoch time =0.295263, left time=0.040271
+best loss updated,  0.04717623371398076
+DUALCSG - DEBUG - epoch = 470/951 closs = 0.000000, l1 = 0.000000, errSP = 0.031648,  errsp+pa = 0.007980, total_loss=0.044757, 1 epoch time =0.399029, left time=0.053315
+best loss updated,  0.03962799436412752
+Traceback (most recent call last):
+  File "/home/ruancz/package/miniconda3/envs/d2csg/lib/python3.7/site-packages/torch/serialization.py", line 423, in save
+    _save(obj, opened_zipfile, pickle_module, pickle_protocol)
+  File "/home/ruancz/package/miniconda3/envs/d2csg/lib/python3.7/site-packages/torch/serialization.py", line 650, in _save
+    zip_file.write_record(name, storage.data_ptr(), num_bytes)
+RuntimeError: [enforce fail at inline_container.cc:445] . PytorchStreamWriter failed writing file data/13: file write failed
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ruancz/project/csg/D2CSG/notebook_20261213/prepared/code/fine-tuning_dropout.py", line 599, in <module>
+    args.pcr, args.voxel, args.shapenet_flag, args.noweight, args.initial, int(args.seed), args.mid_results, int(args.drop), int(args.p_c), int(args.c_c))
+  File "/home/ruancz/project/csg/D2CSG/notebook_20261213/prepared/code/fine-tuning_dropout.py", line 459, in main_function
+    save_checkpoints_best(epoch)
+  File "/home/ruancz/project/csg/D2CSG/notebook_20261213/prepared/code/fine-tuning_dropout.py", line 168, in save_checkpoints_best
+    ws.save_model_bsp_shapename(experiment_directory, shapename, "best_stage%d_%d.pth"%(phase, grid_sample), decoder, generator, planes_code, optimizer_all, epoch)
+  File "/home/ruancz/project/csg/D2CSG/notebook_20261213/prepared/code/utils/workspace.py", line 122, in save_model_bsp_shapename
+    os.path.join(model_params_dir, filename)
+  File "/home/ruancz/package/miniconda3/envs/d2csg/lib/python3.7/site-packages/torch/serialization.py", line 424, in save
+    return
+  File "/home/ruancz/package/miniconda3/envs/d2csg/lib/python3.7/site-packages/torch/serialization.py", line 290, in __exit__
+    self.file_like.write_end_of_file()
+RuntimeError: [enforce fail at inline_container.cc:325] . unexpected pos 7424 vs 7316
+terminate called after throwing an instance of 'c10::Error'
+  what():  [enforce fail at inline_container.cc:325] . unexpected pos 7424 vs 7316
+frame #0: c10::ThrowEnforceNotMet(char const*, int, char const*, std::string const&, void const*) + 0x55 (0x7f6c20c7e2f5 in /home/ruancz/package/miniconda3/envs/d2csg/lib/python3.7/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0x3cbbe2c (0x7f6be1264e2c in /home/ruancz/package/miniconda3/envs/d2csg/lib/python3.7/site-packages/torch/lib/libtorch_cpu.so)
+frame #2: mz_zip_writer_add_mem_ex_v2 + 0x5c5 (0x7f6be125e775 in /home/ruancz/package/miniconda3/envs/d2csg/lib/python3.7/site-packages/torch/lib/libtorch_cpu.so)
+frame #3: caffe2::serialize::PyTorchStreamWriter::writeRecord(std::string const&, void const*, unsigned long, bool) + 0xb9 (0x7f6be1266419 in /home/ruancz/package/miniconda3/envs/d2csg/lib/python3.7/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: caffe2::serialize::PyTorchStreamWriter::writeEndOfFile() + 0x2c3 (0x7f6be12668e3 in /home/ruancz/package/miniconda3/envs/d2csg/lib/python3.7/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: caffe2::serialize::PyTorchStreamWriter::~PyTorchStreamWriter() + 0x125 (0x7f6be1266b55 in /home/ruancz/package/miniconda3/envs/d2csg/lib/python3.7/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: <unknown function> + 0x84ecf5 (0x7f6c0928bcf5 in /home/ruancz/package/miniconda3/envs/d2csg/lib/python3.7/site-packages/torch/lib/libtorch_python.so)
+frame #7: <unknown function> + 0x3e4272 (0x7f6c08e21272 in /home/ruancz/package/miniconda3/envs/d2csg/lib/python3.7/site-packages/torch/lib/libtorch_python.so)
+frame #8: <unknown function> + 0x3e51af (0x7f6c08e221af in /home/ruancz/package/miniconda3/envs/d2csg/lib/python3.7/site-packages/torch/lib/libtorch_python.so)
+frame #9: /home/ruancz/package/miniconda3/envs/d2csg/bin/python() [0x4b0858]
+frame #10: /home/ruancz/package/miniconda3/envs/d2csg/bin/python() [0x4c5b50]
+frame #11: /home/ruancz/package/miniconda3/envs/d2csg/bin/python() [0x4c5b66]
+frame #12: /home/ruancz/package/miniconda3/envs/d2csg/bin/python() [0x4c5b66]
+frame #13: /home/ruancz/package/miniconda3/envs/d2csg/bin/python() [0x4c5b66]
+frame #14: /home/ruancz/package/miniconda3/envs/d2csg/bin/python() [0x4c5b66]
+frame #15: /home/ruancz/package/miniconda3/envs/d2csg/bin/python() [0x4946f7]
+frame #16: PyDict_SetItemString + 0x61 (0x499261 in /home/ruancz/package/miniconda3/envs/d2csg/bin/python)
+frame #17: PyImport_Cleanup + 0x89 (0x56f719 in /home/ruancz/package/miniconda3/envs/d2csg/bin/python)
+frame #18: Py_FinalizeEx + 0x67 (0x56b1a7 in /home/ruancz/package/miniconda3/envs/d2csg/bin/python)
+frame #19: /home/ruancz/package/miniconda3/envs/d2csg/bin/python() [0x53fc79]
+frame #20: _Py_UnixMain + 0x3c (0x53fb3c in /home/ruancz/package/miniconda3/envs/d2csg/bin/python)
+frame #21: <unknown function> + 0x2a1ca (0x7f6c2ad281ca in /lib/x86_64-linux-gnu/libc.so.6)
+frame #22: __libc_start_main + 0x8b (0x7f6c2ad2828b in /lib/x86_64-linux-gnu/libc.so.6)
+frame #23: /home/ruancz/package/miniconda3/envs/d2csg/bin/python() [0x53f9ee]
+

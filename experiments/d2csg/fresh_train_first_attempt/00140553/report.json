@@ -1,0 +1,47 @@
+{
+  "id": "00140553",
+  "name": "file_00140553",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140553_e2c0841b6c86e3bfdcc8c477_trimesh_000.obj",
+  "notebook_group": "success",
+  "source_sha256": "66f35785e8449eca96c8e7117cef6740fb89b6d80adcd2fe60011d1624350f34",
+  "center": [
+    0.0,
+    15.24,
+    110.9294295
+  ],
+  "scale": 317.0290286431381,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+  "cached_row": 6,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00140553/best_stage3_64.pth",
+  "index": 13,
+  "mode": "train",
+  "execution": "fresh_train",
+  "gpu": 1,
+  "status": "failed",
+  "storage": "/home/ruancz/project/csg/D2CSG/notebook_20261213/fresh_train_31/00140553",
+  "training_seconds": 13.182225340045989,
+  "training_parameters": {
+    "learning_rate": 0.0001,
+    "epochs": [
+      500,
+      500,
+      500,
+      1000
+    ],
+    "iterations_per_epoch": 40,
+    "batch_count": 2,
+    "primitives": 1024,
+    "components": 64,
+    "dropout": 3,
+    "seed": 0
+  },
+  "export_parameters": {
+    "phase": 3,
+    "sampling_resolution": 128,
+    "filter_threshold": 20,
+    "concave_level_set": 0.1
+  },
+  "stage": "training",
+  "error": "CalledProcessError: Command '['/home/ruancz/package/miniconda3/envs/d2csg/bin/python', '-Bu', '/home/ruancz/project/csg/D2CSG/notebook_20261213/prepared/code/fine-tuning_dropout.py', '-e', '/home/ruancz/project/csg/D2CSG/notebook_20261213/fresh_train_31/00140553', '-g', '1', '--test', '--start', '13', '--end', '14']' died with <Signals.SIGABRT: 6>.",
+  "total_seconds": 13.19097854802385
+}

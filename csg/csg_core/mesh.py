@@ -1,11 +1,13 @@
 """Export a checked triangle mesh from the CSG boundary."""
 
 import io
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import trimesh
 
-from .step import _brep_candidates, _ocp
+from .step import _brep_candidates, _ocp, csg_to_step
 
 
 def _triangulate(shape, relative_deflection, angular_deflection=0.05):
@@ -56,27 +58,53 @@ def _triangulate(shape, relative_deflection, angular_deflection=0.05):
     return surface
 
 
-def csg_to_obj(node, path, *, spline_mode="polygon", tolerance=1e-7,
-               max_tolerance=None, relative_deflection=0.001, angular_deflection=0.05):
-    """Tessellate a valid boundary using the same spline profiles as SCAD by default.
+def _checked_obj(shape, relative_deflection, angular_deflection):
+    surface = _triangulate(shape, relative_deflection, angular_deflection)
+    if surface is None:
+        return None
+    payload = trimesh.exchange.obj.export_obj(surface, digits=17).encode("utf-8")
+    exported = trimesh.load_mesh(io.BytesIO(payload), file_type="obj")
+    return payload if exported.is_volume else None
 
-    The relative linear and angular (radian) deflections govern curved faces.
-    An OBJ is written only after its triangulation passes the volume check.
+
+def csg_to_obj(node, path, *, spline_mode="polygon", tolerance=1e-7,
+               max_tolerance=None, relative_deflection=0.001, angular_deflection=0.05,
+               diagnostics=None):
+    """Tessellate the B-rep using the requested linear and angular deflections.
+
+    If direct tessellation fails, retry from a validated STEP exchange shape.
+    Only an OBJ that passes the serialized volume check is written.
     """
     if not np.isfinite(relative_deflection) or relative_deflection <= 0:
         raise ValueError("relative_deflection must be positive and finite")
     if not np.isfinite(angular_deflection) or not 0 < angular_deflection <= np.pi:
         raise ValueError("angular_deflection must be in (0, pi]")
-    for shape, _ in _brep_candidates(node, spline_mode=spline_mode, tolerance=tolerance,
-                                     max_tolerance=max_tolerance):
-        surface = _triangulate(shape, relative_deflection, angular_deflection)
-        if surface is None:
-            continue
-        payload = trimesh.exchange.obj.export_obj(surface, digits=17).encode("utf-8")
-        exported = trimesh.load_mesh(io.BytesIO(payload), file_type="obj")
-        if not exported.is_volume:
-            continue
+    path = Path(path)
+    options = dict(spline_mode=spline_mode, tolerance=tolerance, max_tolerance=max_tolerance)
+    backend = "validated_brep_tessellation"
+    for shape, _ in _brep_candidates(node, **options):
+        payload = _checked_obj(shape, relative_deflection, angular_deflection)
+        if payload is not None:
+            break
+    else:
+        backend = "validated_step_roundtrip_tessellation"
+        api = _ocp()
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(payload)
-        return path
-    raise ValueError("CSG evaluation produced no watertight OBJ")
+        with TemporaryDirectory(prefix=".obj-roundtrip-", dir=path.parent) as directory:
+            try:
+                exchange = csg_to_step(node, Path(directory) / "boundary.step", **options)
+            except ValueError as error:
+                raise ValueError("CSG evaluation produced no watertight OBJ") from error
+            reader = api.STEPControl_Reader()
+            payload = None
+            if reader.ReadFile(str(exchange)) == api.IFSelect_RetDone:
+                reader.SetSystemLengthUnit(1.0)
+                if reader.TransferRoots() > 0:
+                    payload = _checked_obj(reader.OneShape(), relative_deflection, angular_deflection)
+        if payload is None:
+            raise ValueError("CSG evaluation produced no watertight OBJ")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(payload)
+    if diagnostics is not None:
+        diagnostics["mesh_backend"] = backend
+    return path

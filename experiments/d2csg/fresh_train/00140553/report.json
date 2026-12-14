@@ -1,0 +1,87 @@
+{
+  "id": "00140553",
+  "name": "file_00140553",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140553_e2c0841b6c86e3bfdcc8c477_trimesh_000.obj",
+  "notebook_group": "success",
+  "source_sha256": "66f35785e8449eca96c8e7117cef6740fb89b6d80adcd2fe60011d1624350f34",
+  "center": [
+    0.0,
+    15.24,
+    110.9294295
+  ],
+  "scale": 317.0290286431381,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+  "cached_row": 6,
+  "checkpoint": "/pub/data/ruancz/D2CSG/notebook_20261213/fresh_train_resume/00140553/ModelParameters/file_00140553/best_stage3_64.pth",
+  "index": 13,
+  "mode": "train",
+  "execution": "fresh_train",
+  "gpu": 1,
+  "status": "ok",
+  "storage": "/pub/data/ruancz/D2CSG/notebook_20261213/fresh_train_resume/00140553",
+  "training_seconds": 585.8704824238084,
+  "training_parameters": {
+    "learning_rate": 0.0001,
+    "epochs": [
+      500,
+      500,
+      500,
+      1000
+    ],
+    "iterations_per_epoch": 40,
+    "batch_count": 2,
+    "primitives": 1024,
+    "components": 64,
+    "dropout": 3,
+    "seed": 0
+  },
+  "export_parameters": {
+    "phase": 3,
+    "sampling_resolution": 128,
+    "filter_threshold": 20,
+    "concave_level_set": 0.1
+  },
+  "checkpoint_sha256": "5d222817cb7f802bf9daefde6eea737ad1ae5cdc316d20e456372625f03a5bc0",
+  "testing_seconds": 6.045837165787816,
+  "export_seconds": 13.99462746316567,
+  "primitives": 14,
+  "positive_components": 2,
+  "negative_components": 1,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 6094,
+  "faces": 12184,
+  "surface_metrics": {
+    "surface_distance_mean": 2.2795085868706764,
+    "surface_distance_p95": 3.9016825203200547,
+    "normal_consistency": 0.9452617583483133,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 2.2795085868706764,
+  "surface_distance_mean_pct_bbox_diagonal": 0.7190220392835358,
+  "shape_normal_consistency": 0.9452617583483133,
+  "metrics_48": {
+    "voxel_iou": 0.8390708088441086,
+    "missing_volume_ratio": 0.03709651517584712,
+    "extra_volume_ratio": 0.1475831058294524,
+    "volume_consistency": 0.9005061460592914,
+    "voxel_pitch": 4.676832473829719
+  },
+  "voxel_iou_48": 0.8390708088441086,
+  "metrics_96": {
+    "voxel_iou": 0.8414734067186777,
+    "missing_volume_ratio": 0.017572316842389836,
+    "extra_volume_ratio": 0.16750889013662737,
+    "volume_consistency": 0.8696131797385029,
+    "voxel_pitch": 2.3384162369148593
+  },
+  "voxel_iou_96": 0.8414734067186777,
+  "scoring_seconds": 0.6241433061659336,
+  "field_status": "ok",
+  "field_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/fresh_train_field/00140553/report.json",
+  "field_voxel_iou_96": 0.8541087276141215,
+  "field_export_seconds": 2.7685787258669734,
+  "field_scoring_seconds": 0.8390620690770447,
+  "total_seconds": 611.0106499157846
+}

@@ -1,0 +1,55 @@
+{
+  "id": "00140919",
+  "name": "file_00140919",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140919_3023c3cfd7d6b1a80700e17e_trimesh_000.obj",
+  "notebook_group": "success",
+  "source_sha256": "b80e78d66fad712a206dd5e3814c506e21ffac2af1fcf791f02637bf18701600",
+  "center": [
+    0.0,
+    -3.900000000101045e-05,
+    0.5
+  ],
+  "scale": 113.49443827785608,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+  "cached_row": 15,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00140919/best_stage3_64.pth",
+  "index": 16,
+  "mode": "field_recheck",
+  "status": "ok",
+  "resolution": 192,
+  "native_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/test/00140919/report.json",
+  "export_seconds": 2.1994045679457486,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 34802,
+  "faces": 69600,
+  "surface_metrics": {
+    "surface_distance_mean": 0.6321376498117679,
+    "surface_distance_p95": 1.1934284851743404,
+    "normal_consistency": 0.970880959610694,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.6321376498117679,
+  "surface_distance_mean_pct_bbox_diagonal": 0.5569767641513623,
+  "shape_normal_consistency": 0.970880959610694,
+  "metrics_48": {
+    "voxel_iou": 0.8183282620368713,
+    "missing_volume_ratio": 0.17263843648208468,
+    "extra_volume_ratio": 0.011038726022439377,
+    "volume_consistency": 0.8384002895403547,
+    "voxel_pitch": 1.677456219991048
+  },
+  "voxel_iou_48": 0.8183282620368713,
+  "metrics_96": {
+    "voxel_iou": 0.9825521179126278,
+    "missing_volume_ratio": 0.001780703647744442,
+    "extra_volume_ratio": 0.015945391754802505,
+    "volume_consistency": 0.9860331479954242,
+    "voxel_pitch": 0.838728109995524
+  },
+  "voxel_iou_96": 0.9825521179126278,
+  "scoring_seconds": 5.283274361398071,
+  "checkpoint_sha256": "2d0c1c4f4ee2d92d13de95aff72e66f12d6a4fe4cb5fec693426a56bcb0ad400",
+  "native_run_mode": "cache"
+}

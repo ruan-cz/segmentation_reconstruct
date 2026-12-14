@@ -1,0 +1,55 @@
+{
+  "id": "00140750",
+  "name": "file_00140750",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140750_0da4d13f288d4cd70deecf20_trimesh_001.obj",
+  "notebook_group": "success",
+  "source_sha256": "1f77d8ad2166f091dc7b3d68e8be7ba53b99f040d8f05552e6e5021a41ad3a44",
+  "center": [
+    20.107878499999998,
+    19.1580115,
+    12.5
+  ],
+  "scale": 85.80939832822708,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+  "cached_row": 12,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00140750/best_stage3_64.pth",
+  "index": 15,
+  "mode": "field_recheck",
+  "status": "ok",
+  "resolution": 192,
+  "native_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/test/00140750/report.json",
+  "export_seconds": 2.1174342329613864,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 47776,
+  "faces": 95548,
+  "surface_metrics": {
+    "surface_distance_mean": 0.6213157100851439,
+    "surface_distance_p95": 1.1380402459068177,
+    "normal_consistency": 0.9622728157118122,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.6213157100851439,
+  "surface_distance_mean_pct_bbox_diagonal": 0.7240648719019878,
+  "shape_normal_consistency": 0.9622728157118122,
+  "metrics_48": {
+    "voxel_iou": 0.8890631125049,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.1247795414462081,
+    "volume_consistency": 0.8890631125049,
+    "voxel_pitch": 1.535669485727946
+  },
+  "voxel_iou_48": 0.8890631125049,
+  "metrics_96": {
+    "voxel_iou": 0.975911740617623,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.024682825689884978,
+    "volume_consistency": 0.975911740617623,
+    "voxel_pitch": 0.767834742863973
+  },
+  "voxel_iou_96": 0.975911740617623,
+  "scoring_seconds": 4.710750936064869,
+  "checkpoint_sha256": "f477416d5e1f8c0072679d5d0e6cafe309166e9edf5e0f5ddec2ace9495408e7",
+  "native_run_mode": "cache"
+}

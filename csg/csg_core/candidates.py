@@ -3315,6 +3315,21 @@ def primitive_bounds(candidate):
         center = np.asarray(parameters["center"])
         radius = float(parameters["major_radius"] + parameters["minor_radius"])
         return clipped(np.stack([center - radius, center + radius]))
+    if primitive_type == "REVOLVED_PROFILE":
+        axis = np.asarray(parameters["axis"])
+        profile = np.asarray(parameters["profile"])
+        stations = np.asarray(parameters["axis_point"]) + profile[:, 1, None] * axis
+        radial = profile[:, 0, None] * np.sqrt(np.maximum(0, 1 - axis**2))
+        return np.stack(((stations - radial).min(axis=0), (stations + radial).max(axis=0)))
+    if primitive_type == "RIM_FILLET_EXTRUSION":
+        axis = np.asarray(parameters["axis"])
+        centers = np.asarray(parameters["axis_point"]) + (
+            np.asarray(parameters["profile_centers"]) @ np.asarray(parameters["basis"]).T
+        )
+        radial = np.asarray(parameters["profile_radii"])[:, None] * np.sqrt(np.maximum(0, 1 - axis**2))
+        shifts = np.asarray(parameters["extent"])[:, None] * axis
+        return np.stack(((centers - radial).min(axis=0) + shifts.min(axis=0),
+                         (centers + radial).max(axis=0) + shifts.max(axis=0)))
     if primitive_type == "DRAFTED_EXTRUSION":
         vertices = np.vstack(_drafted_extrusion_rings(parameters))
         return np.stack([vertices.min(axis=0), vertices.max(axis=0)])
@@ -3426,6 +3441,16 @@ def _primitive_normals(candidate, points, point_patch_ids=None):
 
 def primitive_contains(operation, parameters, points, tolerance=EPSILON):
     points = np.asarray(points, dtype=float)
+    if operation == "REVOLVED_PROFILE":
+        axis = np.asarray(parameters["axis"])
+        relative = points - parameters["axis_point"]
+        axial = relative @ axis
+        radial = np.linalg.norm(relative - axial[:, None] * axis, axis=1)
+        return _point_in_polygon(np.column_stack((radial, axial)), parameters["profile"])
+    if operation == "RIM_FILLET_EXTRUSION":
+        from .edge_features import rim_contains
+
+        return rim_contains(parameters, points, tolerance)
     if operation == "DRAFTED_EXTRUSION":
         distances, _ = _drafted_plane_distances(parameters, points)
         return np.all(distances <= tolerance, axis=1)

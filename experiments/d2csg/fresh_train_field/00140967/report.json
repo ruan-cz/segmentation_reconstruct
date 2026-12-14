@@ -1,0 +1,55 @@
+{
+  "id": "00140967",
+  "name": "file_00140967",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140967_631426bb5199fa39fc8eeb1c_trimesh_008.obj",
+  "notebook_group": "difficult_for_csg",
+  "source_sha256": "fd51c84186eaf19051483824eabe9b669b3fbddd0ec1c0bf64fe0c054bc297f9",
+  "center": [
+    -43.700539000000006,
+    -14.610306000000001,
+    9.95
+  ],
+  "scale": 125.02803685573888,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+  "cached_row": 18,
+  "checkpoint": "/pub/data/ruancz/D2CSG/notebook_20261213/fresh_train_resume/00140967/ModelParameters/file_00140967/best_stage3_64.pth",
+  "index": 31,
+  "mode": "field_recheck",
+  "status": "ok",
+  "resolution": 192,
+  "native_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/fresh_train/00140967/report.json",
+  "checkpoint_sha256": "a551681c821369a68c61672255fa8451e495ddbbf389f170938372bf9570e6d2",
+  "native_run_mode": "train",
+  "export_seconds": 2.3788547310978174,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 28591,
+  "faces": 57182,
+  "surface_metrics": {
+    "surface_distance_mean": 0.7540481623433032,
+    "surface_distance_p95": 1.413702368279528,
+    "normal_consistency": 0.9134438953046318,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.7540481623433032,
+  "surface_distance_mean_pct_bbox_diagonal": 0.6031032569225626,
+  "shape_normal_consistency": 0.9134438953046318,
+  "metrics_48": {
+    "voxel_iou": 0.8368942157373632,
+    "missing_volume_ratio": 0.0031036623215394167,
+    "extra_volume_ratio": 0.19118559900682805,
+    "volume_consistency": 0.841692789968652,
+    "voxel_pitch": 2.2967425187428794
+  },
+  "voxel_iou_48": 0.8368942157373632,
+  "metrics_96": {
+    "voxel_iou": 0.8041514041514042,
+    "missing_volume_ratio": 0.0037815761609438815,
+    "extra_volume_ratio": 0.23884435032521556,
+    "volume_consistency": 0.8096754439681567,
+    "voxel_pitch": 1.1483712593714397
+  },
+  "voxel_iou_96": 0.8041514041514042,
+  "scoring_seconds": 0.6337489630095661
+}

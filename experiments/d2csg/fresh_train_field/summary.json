@@ -1,0 +1,52 @@
+{
+  "cases": 31,
+  "status_counts": {
+    "ok": 30,
+    "volume_unavailable": 1
+  },
+  "meshes": 31,
+  "watertight": 30,
+  "scored": 30,
+  "mean_voxel_iou_96": 0.8858836518875454,
+  "median_voxel_iou_96": 0.8944001996786701,
+  "newly_timed_cases": 31,
+  "timing_totals": {
+    "training_seconds": {
+      "seconds": 0,
+      "cases": 0
+    },
+    "testing_seconds": {
+      "seconds": 0,
+      "cases": 0
+    },
+    "export_seconds": {
+      "seconds": 63.7778065293096,
+      "cases": 31
+    },
+    "scoring_seconds": {
+      "seconds": 30.14365080045536,
+      "cases": 31
+    },
+    "field_export_seconds": {
+      "seconds": 0,
+      "cases": 0
+    },
+    "field_scoring_seconds": {
+      "seconds": 0,
+      "cases": 0
+    },
+    "total_seconds": {
+      "seconds": 0,
+      "cases": 0
+    }
+  },
+  "mean_case_seconds": null,
+  "timing_means": {
+    "training_seconds": null,
+    "testing_seconds": null,
+    "export_seconds": 2.0573485977196646,
+    "scoring_seconds": 0.9723758322727536,
+    "field_export_seconds": null,
+    "field_scoring_seconds": null
+  }
+}

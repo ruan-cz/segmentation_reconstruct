@@ -1,0 +1,562 @@
+{
+  "commit": "43e78ead2629056029b270227c3c2362bbde7b4f",
+  "samples": [
+    {
+      "id": "00023435",
+      "name": "file_00023435",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023435_385b221a0d58490b84f3edee_trimesh_000.obj",
+      "notebook_group": "success",
+      "source_sha256": "a77b6c58f189458674b4b6cfe4d91162b114714ef589c1e491b879d9ed0de17c",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.00000001215267,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 0,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00023435/best_stage3_64.pth",
+      "index": 0
+    },
+    {
+      "id": "00023471",
+      "name": "file_00023471",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023471_7f45ff9e8c754def8bb4b1cb_trimesh_000.obj",
+      "notebook_group": "success",
+      "source_sha256": "2b14a4c17886907ac7963895a6c9ccdc0e5c5260ede42a4ac97d09f2ef128ef2",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9999999820517685,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 1,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00023471/best_stage3_64.pth",
+      "index": 1
+    },
+    {
+      "id": "00023582",
+      "name": "file_00023582",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023582_9c917172a61b472fb0e6ae3c_trimesh_002.obj",
+      "notebook_group": "success",
+      "source_sha256": "e0930ac4bbc5c4b1f49640ecb75c1dd8afb8fb16a7ed32ba7458d920778b47da",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.0000000032940575,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 3,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00023582/best_stage3_64.pth",
+      "index": 2
+    },
+    {
+      "id": "00023792",
+      "name": "file_00023792",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023792_30c31f050d2c40139e9b36ca_trimesh_001.obj",
+      "notebook_group": "success",
+      "source_sha256": "0f4664de30ea28ce96c5e3d21067069becd9bf950636696013c09835b676ffe0",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.0000000112803438,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 4,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00023792/best_stage3_64.pth",
+      "index": 3
+    },
+    {
+      "id": "00024036",
+      "name": "file_00024036",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024036_de448e53313b4faa9dff2245_trimesh_003.obj",
+      "notebook_group": "success",
+      "source_sha256": "bd91f347d33235e6a81205fbb2fccf77e1169cfcc8866d1fbd4547dfc40718bd",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.0000000282337793,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 5,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00024036/best_stage3_64.pth",
+      "index": 4
+    },
+    {
+      "id": "00024448",
+      "name": "file_00024448",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024448_274a7c9d6def4a699961a747_trimesh_002.obj",
+      "notebook_group": "success",
+      "source_sha256": "62aab0c1ffd3ec396f38dc21a57ccdd5c5604409405f590d22b8a8dfe58148be",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9999999901184209,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 9,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00024448/best_stage3_64.pth",
+      "index": 5
+    },
+    {
+      "id": "00024792",
+      "name": "file_00024792",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024792_34a17822747a4b20a8c2954b_trimesh_009.obj",
+      "notebook_group": "success",
+      "source_sha256": "fe98912dc4a898ecbc5f80ad000fccce7c5e612ab3c84db3fd9c6192bade156d",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.0000000047794733,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 10,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00024792/best_stage3_64.pth",
+      "index": 6
+    },
+    {
+      "id": "00025063",
+      "name": "file_00025063",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025063_9347be1a9dad4e70852dcce2_trimesh_000.obj",
+      "notebook_group": "success",
+      "source_sha256": "c87a936872856fae30e7f109a379565aa8f49bfceb9bda9262e29d399069d3f5",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9999999936893045,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 12,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00025063/best_stage3_64.pth",
+      "index": 7
+    },
+    {
+      "id": "00025183",
+      "name": "file_00025183",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025183_021c990acfc648618a49bd47_trimesh_000.obj",
+      "notebook_group": "success",
+      "source_sha256": "368edaf57838e3c01645d562a0398dfa1fe62d549a8320051f08c27d7962e462",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.99999998958149,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 13,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00025183/best_stage3_64.pth",
+      "index": 8
+    },
+    {
+      "id": "00025611",
+      "name": "file_00025611",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025611_37f3a717a9b842cfbe5f6005_trimesh_002.obj",
+      "notebook_group": "success",
+      "source_sha256": "f41a1eeeffc451886a100dd3eaf52fc63c51ccff71a7cab476fb8ecab6854c5c",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9999999986136334,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 14,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00025611/best_stage3_64.pth",
+      "index": 9
+    },
+    {
+      "id": "00025710",
+      "name": "file_00025710",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025710_6fe81cf35e2740b3bbde9aa6_trimesh_020.obj",
+      "notebook_group": "success",
+      "source_sha256": "56229a128274d1dd400738c8537af649b37310016f267650b608aa78f8260469",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.0000000052250635,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 16,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00025710/best_stage3_64.pth",
+      "index": 10
+    },
+    {
+      "id": "00025728",
+      "name": "file_00025728",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025728_6fe81cf35e2740b3bbde9aa6_trimesh_038.obj",
+      "notebook_group": "success",
+      "source_sha256": "ad3b860190ef6d6e4f4dd6c464c0304718e71ed6a2bad1c6113f210a6c3a5358",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9999999697917121,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 17,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00025728/best_stage3_64.pth",
+      "index": 11
+    },
+    {
+      "id": "00140400",
+      "name": "file_00140400",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140400_e4a5e7862a9beda824b2e00c_trimesh_003.obj",
+      "notebook_group": "success",
+      "source_sha256": "395e3cc2ddc3fc78b9080112eb0a434d38ce2ddf0d3b02bdb4e517804e34cb9c",
+      "center": [
+        0.0,
+        0.0,
+        -13.100000000000001
+      ],
+      "scale": 154.89009006389014,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+      "cached_row": 5,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00140400/best_stage3_64.pth",
+      "index": 12
+    },
+    {
+      "id": "00140553",
+      "name": "file_00140553",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140553_e2c0841b6c86e3bfdcc8c477_trimesh_000.obj",
+      "notebook_group": "success",
+      "source_sha256": "66f35785e8449eca96c8e7117cef6740fb89b6d80adcd2fe60011d1624350f34",
+      "center": [
+        0.0,
+        15.24,
+        110.9294295
+      ],
+      "scale": 317.0290286431381,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+      "cached_row": 6,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00140553/best_stage3_64.pth",
+      "index": 13
+    },
+    {
+      "id": "00140710",
+      "name": "file_00140710",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140710_33073a6cb55fadd20ec0e3fb_trimesh_001.obj",
+      "notebook_group": "success",
+      "source_sha256": "67c90519c98eb1546a6e6996ca9b925824d214dfcc38e1ea52b615148c2eca1e",
+      "center": [
+        0.0,
+        0.0,
+        2.3495
+      ],
+      "scale": 5.828566729479898,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+      "cached_row": 9,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00140710/best_stage3_64.pth",
+      "index": 14
+    },
+    {
+      "id": "00140750",
+      "name": "file_00140750",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140750_0da4d13f288d4cd70deecf20_trimesh_001.obj",
+      "notebook_group": "success",
+      "source_sha256": "1f77d8ad2166f091dc7b3d68e8be7ba53b99f040d8f05552e6e5021a41ad3a44",
+      "center": [
+        20.107878499999998,
+        19.1580115,
+        12.5
+      ],
+      "scale": 85.80939832822708,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+      "cached_row": 12,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00140750/best_stage3_64.pth",
+      "index": 15
+    },
+    {
+      "id": "00140919",
+      "name": "file_00140919",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140919_3023c3cfd7d6b1a80700e17e_trimesh_000.obj",
+      "notebook_group": "success",
+      "source_sha256": "b80e78d66fad712a206dd5e3814c506e21ffac2af1fcf791f02637bf18701600",
+      "center": [
+        0.0,
+        -3.900000000101045e-05,
+        0.5
+      ],
+      "scale": 113.49443827785608,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+      "cached_row": 15,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00140919/best_stage3_64.pth",
+      "index": 16
+    },
+    {
+      "id": "00140936",
+      "name": "file_00140936",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140936_9a2b76f7e489ea90f5e41ef8_trimesh_007.obj",
+      "notebook_group": "success",
+      "source_sha256": "b4644ec0c5b585e8351efc04d6b186e27a492f757f11db15f8d321bc698c0c8e",
+      "center": [
+        -4.769280999999999,
+        -3.347538,
+        0.0
+      ],
+      "scale": 75.29872110318541,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+      "cached_row": 17,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00140936/best_stage3_64.pth",
+      "index": 17
+    },
+    {
+      "id": "00140982",
+      "name": "file_00140982",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140982_f2e481e34cff3a450799acac_trimesh_000.obj",
+      "notebook_group": "success",
+      "source_sha256": "e3d91d7e1d0ebb48fe85de11ea5d91e0f7311ce59115f843b0a084f362c65984",
+      "center": [
+        0.0,
+        10.0,
+        4.499993
+      ],
+      "scale": 50.059961526155774,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+      "cached_row": 19,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00140982/best_stage3_64.pth",
+      "index": 18
+    },
+    {
+      "id": "00141097",
+      "name": "file_00141097",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00141097_57222034e4b08229a097b208_trimesh_010.obj",
+      "notebook_group": "success",
+      "source_sha256": "3952bb0c082ea65ed3289b16f24c0b14523051311a996b170c2ddb784dd04654",
+      "center": [
+        43.6245,
+        0.0,
+        0.0
+      ],
+      "scale": 87.11718645594564,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+      "cached_row": 22,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00141097/best_stage3_64.pth",
+      "index": 19
+    },
+    {
+      "id": "00023576",
+      "name": "file_00023576",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023576_35c7024f831f44048104c331_trimesh_000.obj",
+      "notebook_group": "extrusion_or_csg",
+      "source_sha256": "c63bed1261f6d091642c415ddd3670517698cc4e057b236850ab0d99c9512fb8",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.0000000019794397,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 2,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00023576/best_stage3_64.pth",
+      "index": 20
+    },
+    {
+      "id": "00024040",
+      "name": "file_00024040",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024040_de448e53313b4faa9dff2245_trimesh_007.obj",
+      "notebook_group": "extrusion_or_csg",
+      "source_sha256": "be2248f0cb32e6524b7987c2d273d220e6016521f55486415e56feec43601a33",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9999999983806629,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 6,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00024040/best_stage3_64.pth",
+      "index": 21
+    },
+    {
+      "id": "00024082",
+      "name": "file_00024082",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024082_de448e53313b4faa9dff2245_trimesh_049.obj",
+      "notebook_group": "extrusion_or_csg",
+      "source_sha256": "a20eafbfbac2349cfe90c2d9bcd597ae607b55fc14b1227ff6f4cc71043f3c0a",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.0000000238058393,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 7,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00024082/best_stage3_64.pth",
+      "index": 22
+    },
+    {
+      "id": "00024132",
+      "name": "file_00024132",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024132_a087bf84d26046349bbbd6f6_trimesh_000.obj",
+      "notebook_group": "extrusion_or_csg",
+      "source_sha256": "1fe45b3b91940ddbb950cee564486fc2d31882539744b06bca8b7286edcd2ce7",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9999999856029252,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 8,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00024132/best_stage3_64.pth",
+      "index": 23
+    },
+    {
+      "id": "00024961",
+      "name": "file_00024961",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024961_e26f4b039c6c48c9878b21fe_trimesh_000.obj",
+      "notebook_group": "extrusion_or_csg",
+      "source_sha256": "e3da58beb0028afa3bc848534dcff4f9604e29fa61caabbcd8241ec048c01f06",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.000000010214951,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 11,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00024961/best_stage3_64.pth",
+      "index": 24
+    },
+    {
+      "id": "00025633",
+      "name": "file_00025633",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025633_2aaf78a0f41a47b1bae8c447_trimesh_003.obj",
+      "notebook_group": "extrusion_or_csg",
+      "source_sha256": "c3d65aaa3fc3d7c116cfffb37775cc6e1436e20829cc15bcbf4a0fc73ae41f80",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 1.0000000324107976,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 15,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00025633/best_stage3_64.pth",
+      "index": 25
+    },
+    {
+      "id": "00025749",
+      "name": "file_00025749",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025749_c01a880ceccb4e05908f8255_trimesh_000.obj",
+      "notebook_group": "extrusion_or_csg",
+      "source_sha256": "5035d9049e6f4d404ddd758128ada8ecf1b0a825af33bf19960667831f10f647",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9999999864770256,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 18,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00025749/best_stage3_64.pth",
+      "index": 26
+    },
+    {
+      "id": "00140756",
+      "name": "file_00140756",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140756_eaf6606df2a105f356a99677_trimesh_000.obj",
+      "notebook_group": "fail",
+      "source_sha256": "411727f5aa31ac7cd7af1372364b92ee1fad96b95033020969000c42c43215c3",
+      "center": [
+        69.850005,
+        7.499999998827889e-06,
+        12.7
+      ],
+      "scale": 239.95939808226484,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+      "cached_row": 13,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00140756/best_stage3_64.pth",
+      "index": 27
+    },
+    {
+      "id": "00026133",
+      "name": "file_00026133",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00026133_8010d7708c06499e9e99ce1c_trimesh_008.obj",
+      "notebook_group": "difficult_for_csg",
+      "source_sha256": "05226edf314ad755dc0db3a80f0a4ef6b9b920f1bb2d95c69bd8d7038254bb3e",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9999999936141154,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 20,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00026133/best_stage3_64.pth",
+      "index": 28
+    },
+    {
+      "id": "00026055",
+      "name": "file_00026055",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00026055_11394f3abb83419b88f6eed9_trimesh_000.obj",
+      "notebook_group": "difficult_for_csg",
+      "source_sha256": "b38a7c8cc9aab5ec3eeba4198d0d0002989156b04f6dbd4eba2463536dc99076",
+      "center": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": 0.9999999973400087,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+      "cached_row": 19,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00026055/best_stage3_64.pth",
+      "index": 29
+    },
+    {
+      "id": "00140923",
+      "name": "file_00140923",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140923_0e818d7ff8780682567c824e_trimesh_000.obj",
+      "notebook_group": "difficult_for_csg",
+      "source_sha256": "de08835fca272523460bbe17c9d8d0d689d2cb092617525dddc74abe534a5623",
+      "center": [
+        -26.6494985,
+        -25.0,
+        11.380435000000002
+      ],
+      "scale": 169.6878153888171,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+      "cached_row": 16,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00140923/best_stage3_64.pth",
+      "index": 30
+    },
+    {
+      "id": "00140967",
+      "name": "file_00140967",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140967_631426bb5199fa39fc8eeb1c_trimesh_008.obj",
+      "notebook_group": "difficult_for_csg",
+      "source_sha256": "fd51c84186eaf19051483824eabe9b669b3fbddd0ec1c0bf64fe0c054bc297f9",
+      "center": [
+        -43.700539000000006,
+        -14.610306000000001,
+        9.95
+      ],
+      "scale": 125.02803685573888,
+      "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+      "cached_row": 18,
+      "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00140967/best_stage3_64.pth",
+      "index": 31
+    }
+  ],
+  "code_sha256": {
+    "fine-tuning_dropout.py": "67d99062d61e82503542f316da0609db4d2b0b0e1ff702da967c84d917874782",
+    "networks/dual_csg.py": "973a9816ea090e487e2acc729426a31b931c8422c728c1b323da65f06f50a52b",
+    "networks/losses.py": "5c87f7c49c746d538edfda9a522234794d02887b9ffad6b04aab3f9fb153b021",
+    "networks/sdfs.py": "31f58627567b2cd75d404f3b7e8d47f26473f4fbea2869f867c1eecc9aa08325",
+    "quadric_to_basic.py": "94f5bed7861162eb120a329983f800c41a82cd6a8bbf30476566136bb85286d2",
+    "test.py": "96ae85e069dc1de87af7dedf12bfb4f67de0b3cc535efe6dbe7debbe223ac667",
+    "utils/__init__.py": "9ed0571d32b31f63ff9fe6a798298a6e17a4dcd901c144d74d0699756d5b6413",
+    "utils/dataloader.py": "29c6453f048e97005fc61622bbf7369389f2d0006e4df3e347960dae6cbe1453",
+    "utils/mesh_global.py": "7d2f1f2a4caca92486c72d3d5693bf6265e0943be3207d9fd125f4e0e0921a63",
+    "utils/utils.py": "667ce196f959111fa27922378cf34f192a3e648c32c982d6d772dd4b223082ff",
+    "utils/workspace.py": "df6a12110202ac8e1671fc0fc3ac3bbf4e3f985a3bffc48df9795cb8142e6c85"
+  }
+}

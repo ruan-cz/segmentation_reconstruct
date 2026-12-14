@@ -14,19 +14,19 @@
 
 部署状态与实验结果必须分开记录。历史文件、旧日志或已有输出不能写成本轮重新通过。
 
-## 2. 本机项目清单
+## 2. 项目与历史归档
 
-核对日期为 2026-12-10。本节逐方法保留各自已归档的运行结果。
+本节保留各方法的实跑和历史部署记录。2026-12-13 在 `tiger10` 核对的实际路径见第 8 节。
 
 | 项目 | 本机路径 | 源码／Git | 数据或结果 | 验证记录 | 当前状态 |
 |---|---|---|---|---|---|
-| D²CSG | `../csg/D2CSG` | 独立 Git 仓库，有本地改动 | 处理数据、quick-test 与 CSG 原始产物 | 既有结果中没有与 Notebook 32 件匹配的样本 | 尚无 Notebook 结果 |
+| D²CSG | `../csg/D2CSG` | `43e78ea`，保留本地改动并隔离运行 | [现用原生导出](d2csg/fresh_train/results.csv) · [占据场复核](d2csg/fresh_train_field/results.csv) | 31 件从头训练及导出，含先导的 32 个原生 OBJ 中 8 件水密，31 件复核中 30 件水密 | [导出与计时审计](d2csg/fresh_train/audit.json) |
 | CAPRI-Net | `../csg/CAPRI-Net` | 未发现 | 未发现 | 未运行 | 未开始 |
 | SECAD-Net | `/pub/data/ruancz/secad-net` | `29a9d4e`，官方预训练权重 | [测试结果](secad-net/test) | Notebook 32/32 输出 OBJ，0 件水密 | 预训练直推已验证，开放网格不进入实体评分 |
 | Point2Cyl | `../csg/point2cyl` | `6a6b67e`，有 PyTorch 特征分解兼容修改 | [测试结果](point2cyl/test)，[ABC 固定域评测](abc0000_reconstruction/fixed.json) | Notebook 32/32 输出 OBJ，32 件水密，体积 IoU 中位数 0.496 | 本地 Point2Cyl + IGR 并集适配与诊断已归档 |
 | CAD-Recode | `/pub/data/ruancz/cad-recode` | `03e3262`，官方 v1.5 权重 | [逐案例结果](cad-recode/results.csv) | Notebook 31/32 导出 OBJ 与 STEP，26 件 OBJ 水密 | 点云推理已验证，`00023576` 的圆弧构造失败 |
 | cadrille | `/pub/data/ruancz/cadrille` | `d72acc6`，官方 RL 权重 | [逐案例结果](cadrille/results.csv) | Notebook 32/32 导出 OBJ 与 STEP，32 件 OBJ 水密 | 点云推理已验证 |
-| CADFit | `/pub/data/ruancz/CADFit`，`../csg/CADFit` 为兼容链接 | `e225bbca0a27edab55794996eaaad777feb0a739`，Python 3.10.12 的 `.venv` 随项目迁移 | [批量原件](cadfit/full_20261207)，[先导原件](cadfit/test)，[逐案例结果](cadfit/notebook_results.csv) | 非学习配置运行 Notebook，28/32 完成，26 件网格水密，4 件超时 | 迁移后的依赖和实验入口已验证，ABC 试跑已中止 |
+| CADFit | 历史目标 `/pub/data/ruancz/CADFit`，`../csg/CADFit` 为兼容链接 | `e225bbca0a27edab55794996eaaad777feb0a739`，Python 3.10.12 的 `.venv` 随项目迁移 | [Notebook 逐件表](cadfit/notebook_results.csv) · [历史汇总](cadfit/notebook_summary.json) | 无学习配置的 Notebook 28/32 完成，26 件网格水密，4 件超时。ABC 千件试跑历史登记 416 件超时 | 当前主机缺少链接目标和环境，ABC 100 件对照已停止于路径核对 |
 | Point2CAD | `../csg/point2cad` | 未发现 | 未发现 | 未运行 | 未开始 |
 | Split-and-Fit / NVDNet | `../csg/NVDNet` | 未发现 | 未发现 | 未运行 | 未开始 |
 | NeurCADRecon | `/pub/data/ruancz/NeurCADRecon` | `794a102`，逐件拟合 | [旧批跑](neurcadrecon/test)，[几何复核](neurcadrecon/geometry_recheck.json) | 600 步试跑导出 32 件，31 件水密。复核有 10 件 IoU 低于 0.75 | 短预算结果仅供排查 |
@@ -35,9 +35,9 @@
 
 FR-CSG 与 CAD-SIGNet 当前不列入部署表：本次检索未确认官方可运行代码。DeepCAD 作为数据集和序列表示基础，不作为统一点云／网格输入的独立重建部署项目。
 
-Notebook 的统一输入清单见 [manifest.json](point2cyl/test/manifest.json)，部署版本、检查点和运行参数见 [结果索引](notebook_baseline_results.json)。CAD-Recode 和 cadrille 共用 PyTorch 2.5.1+cu121 环境，在 V100 上使用 FP16 与 SDPA。Point2Cyl 使用项目内 `.venv`，复用本机 `d2csg` 的 Python 3.7 和 PyTorch 1.13.1+cu117，Chamfer CUDA 扩展安装在该 `.venv` 中。表中其他方法沿用已归档的运行记录。
+Notebook 的历史统一输入清单登记在 `point2cyl/test/manifest.json`，仓库内可读的同批 32 件源 OBJ 清单见 [D²CSG 输入索引](d2csg/manifest.json)。部署版本、检查点和运行参数见 [结果索引](notebook_baseline_results.json)。CAD-Recode 和 cadrille 共用 PyTorch 2.5.1+cu121 环境，在 V100 上使用 FP16 与 SDPA。Point2Cyl 曾使用项目内 `.venv`，复用 `d2csg` 的 Python 3.7 和 PyTorch 1.13.1+cu117，Chamfer CUDA 扩展安装在该 `.venv` 中。
 
-CADFit 在 2026-12-10 从旧同级目录完整迁移。迁移阶段对比了原件和副本的文件内容及链接，核验了 HEAD、Git 状态、Python 3.10.12、`cadquery`、`OCP`、`trimesh` 与本地 CADFit 模块导入。`cadfit/full_20261207` 实际指向 `/pub/data/ruancz/CADFit/bench_20261207`，`cadfit/test` 指向 `/pub/data/ruancz/CADFit/test_00025183`。先导配置中保留原命令路径以记录运行历史。[先导配置](cadfit/deployment.json) · [批量汇总](cadfit/notebook_summary.json) · [协议与计时口径](baseline.md#211-cadfit-几何基线)
+CADFit 在 2026-12-10 完成从旧同级目录的迁移。迁移阶段核验了原件与副本、版本及 Python 3.10.12 依赖。`cadfit/full_20261207` 与 `cadfit/test` 的登记目标分别为 `/pub/data/ruancz/CADFit/bench_20261207` 和 `/pub/data/ruancz/CADFit/test_00025183`。先导配置保留了旧运行命令。[先导配置](cadfit/deployment.json) · [批量汇总](cadfit/notebook_summary.json) · [协议与计时口径](baseline.md#211-cadfit-几何基线)
 
 ## 3. NeurCADRecon 几何复核
 
@@ -75,11 +75,9 @@ Notebook 归档采用 Fusion Gallery 主干、独立预训练 IGR、8,192 个表
 
 以上为 2026-11-30 的 32 件历史批次，实际归档位于 `/pub/data/ruancz/Ours/notebook_20261130/test`，逐件 `manifest.json` 在其父目录。由 [Notebook 基线索引](notebook_baseline_results.json) 的 `methods.ours` 定位数据盘；仓库内已无 `experiments/ours/`，历史 32 件不是当前 GT 测试目录。
 
-当前 [our_auto/test](our_auto/test) 的正式自动产物覆盖冻结 32 件和 `00003194`。每件有 `seg.{ply,seg,npz}`、`normalization.json`、`csg.json`、`csg.scad`、`reconstruction.obj` 和 `report.json`，32 件另有 `reconstruction.step`。请按报告的 `mesh_backend` 查看 OBJ 来源。30 件采用 B-rep 三角化，3 件采用 224 格占据场。保留的 `notebook_20261130.*` 和定向修正产物按各自的文件名及报告溯源。[精简汇总](our_auto/ours_notebook_quality_report.csv) · [正式实验协议](baseline.md#210-跨组件-patch-的全新配对回归)
+[our_auto_quality/test](our_auto_quality/test) 的模型根目录保留分割和标准化文件，并存放现用 IR、几何和逐件报告。2026-12-14 将 5 件已验收的圆角或沉孔重建直接覆盖至各自模型根目录。主 CSV 的 `report_path` 定位现用逐件报告，`score_protocol` 标记评分口径。[质量优先汇总](our_auto_quality/ours_notebook_quality_report.csv) · [简洁优先汇总](our_auto_compact/ours_notebook_quality_report.csv) · [配对协议](baseline.md#212-解析圆角与沉孔的-notebook-配对回归)
 
-历史 40 组自动／人工和 20 对自动／GT 的分母、标签来源及 SCAD 导出方式保存在各自冻结表中。当前 `our_auto/test` 已发布后续纯自动结果。[自动／人工](our_manual_vs_auto/summary.json) · [自动／GT](our_auto_vs_gt/summary.json)
-
-2026-12-10 文档核对读取了上述配置、归档、逐件报告与链接目标。未重新部署或执行推理、渲染、导出、评分及测试。CADFit 环境的冒烟检查属于迁移阶段。
+历史 40 组自动／人工和 20 对自动／GT 的分母、标签来源及 SCAD 导出方式保存在各自冻结表中。当前 `our_auto_quality/test` 已发布后续纯自动结果。[自动／人工](our_manual_vs_auto/summary.json) · [自动／GT](our_auto_vs_gt/summary.json)
 
 ## 6. 单次运行登记字段
 
@@ -103,4 +101,12 @@ Notebook 归档采用 Fusion Gallery 主干、独立预训练 IGR、8,192 个表
 
 ## 7. 其余部署计划
 
-后续仍需对齐 D²CSG 的样本与结果索引，并按实验优先级推进 CAPRI-Net、Point2CAD、NVDNet、CSG-Stump 和 ExtrudeNet。
+后续外部基线按实验优先级推进 CAPRI-Net、Point2CAD、NVDNet、CSG-Stump 和 ExtrudeNet。
+
+## 8. 2026-12-13 交接核对
+
+在 `tiger10.ios.ac.cn` 检查了 Git 工作区、Notebook 保存开关、已登记环境目录、质量和计时报告以及归档链接。Ours 的 33 条现用报告及 5 条新发布指标均可追溯。D²CSG 的 32 条现用原生记录、31 条现用占据场记录及两组 32 条历史重导出记录都能打开逐件报告和模型链接。准备快照的源码摘要与清单一致，31 个新训练检查点路径均指向数据盘。D²CSG 用于运行的隔离准备目录在同级项目，几何同时分布在同级项目和数据盘。[D²CSG 归档](d2csg/README.md)
+
+当前主机缺少 `/pub/data/ruancz/CADFit` 和其 `.venv`。ABC 清单登记的 1000 个源 OBJ 路径本机均不可读，用户提供的小写目录 `/pub/data/ruancz/abc/obj` 也缺失。`example_data/selected/` 有 3 个与清单散列相符的源文件。仓库内保留 CADFit Notebook 表、ABC Ours／Point2Cyl 冻结评分和 6 个 Ours 复评候选。100 件 Ours／CADFit 对照已按用户要求停止于路径核对。部署表中 SECAD-Net、Point2Cyl、NeurCADRecon 的历史 `test/` 原件链接及其定向诊断目录在本机不可读，统计沿用已存汇总。[未启动的对照](baseline.md#215-abc-100-件-ourscadfit-对照状态)
+
+本轮为静态交接。表里的部署冒烟、模型训练、评分、渲染、几何回读和单元测试均引用原阶段记录。

@@ -1,0 +1,12 @@
+{
+  "cases": 32,
+  "status_counts": {
+    "ok": 2,
+    "volume_unavailable": 30
+  },
+  "meshes": 32,
+  "watertight": 2,
+  "scored": 2,
+  "mean_voxel_iou_96": 0.932798129743329,
+  "median_voxel_iou_96": 0.932798129743329
+}

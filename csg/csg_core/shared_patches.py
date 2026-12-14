@@ -1,11 +1,13 @@
 """Recover component-local support from merged segmentation patches."""
 
+from itertools import combinations
+
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 import trimesh
 
-from .prismatic import component_footprint_envelopes, component_section_hypotheses
+from .prismatic import component_footprint_envelopes, component_section_hypotheses, component_support_axes
 from .refinement import _mesh_probes, _score
 from .validation import _mesh_contains_grid, _node_bounds, _voxel_axes, csg_contains
 
@@ -114,6 +116,99 @@ def _section_probes(mesh, bounds, resolution, samples, seed):
     return grid, occupied, np.vstack((surface - offset, surface + offset))
 
 
+def _replace_box_stock(node, silhouette, tolerance):
+    """Turn a footprint-clipped box and its original cutters into a true prism."""
+    if node["op"] != "DIFFERENCE" or node["children"][0]["op"] != "CUBE":
+        return None
+    stock, *cutters = node["children"]
+    profile, *holes = silhouette["children"] if silhouette["op"] == "DIFFERENCE" else [silhouette]
+    if profile["op"] != "EXTRUSION" or any(hole["op"] != "EXTRUSION" for hole in holes):
+        return None
+    box = stock["parameters"]
+    if box.get("clip_bounds") is not None or box.get("clip_planes") or "rotation" not in box:
+        return None
+    p = profile["parameters"]
+    axis = np.asarray(p["axis"])
+    rotation = np.asarray(box["rotation"])
+    parallel = int(np.argmax(np.abs(axis @ rotation)))
+    if abs(axis @ rotation[:, parallel]) < 1 - 1e-10:
+        return None
+    sizes = np.asarray(box["size"])
+    center = np.asarray(box["center"])
+    origin = np.asarray(p["axis_point"])
+    outline = np.asarray(p["polygon"]) @ np.asarray(p["basis"]).T + origin
+    transverse = np.arange(3) != parallel
+    if np.any(np.abs((outline - center) @ rotation[:, transverse]) > sizes[transverse] / 2 + tolerance):
+        return None
+    station = float((center - origin) @ axis)
+    lower, upper = np.asarray([station - sizes[parallel] / 2, station + sizes[parallel] / 2])
+    lo, hi = max(float(lower), p["extent"][0]), min(float(upper), p["extent"][1])
+    if hi <= lo:
+        return None
+
+    if len(cutters) == 1 and cutters[0]["op"] == "UNION":
+        cutters = list(cutters[0]["children"])
+    for hole in holes:
+        # Keep the silhouette's hole unless an existing cylindrical cutter
+        # already crosses the entire replacement stock and covers the loop.
+        hp = hole["parameters"]
+        if not np.allclose(hp["axis"], axis, rtol=0.0, atol=1e-8):
+            return None
+        ring = np.asarray(hp["polygon"]) @ np.asarray(hp["basis"]).T + hp["axis_point"]
+        ring_at_caps = ring[None, :, :] + np.asarray([lo, hi])[:, None, None] * axis
+        for cutter in cutters:
+            if cutter["op"] != "CYLINDER" or cutter["parameters"].get("clip_bounds") is not None:
+                continue
+            cp = cutter["parameters"]
+            if abs(axis @ cp["axis"]) < 1 - 1e-10:
+                continue
+            local = ring_at_caps - cp["axis_point"]
+            heights = local @ cp["axis"]
+            radial = local - heights[..., None] * np.asarray(cp["axis"])
+            if (heights.min() >= cp["extent"][0] - tolerance
+                    and heights.max() <= cp["extent"][1] + tolerance
+                    and np.linalg.norm(radial, axis=-1).max() <= cp["radius"] + tolerance):
+                break
+        else:
+            cutters.append(hole)
+    stock = {**profile, "parameters": {**p, "extent": [lo, hi]}}
+    return {"op": "DIFFERENCE", "children": [stock, *cutters]}
+
+
+def _profile_feature_candidates(node, mesh, method):
+    from .edge_features import countersunk_hypotheses, fit_profile_arcs, rounded_rim_hypotheses
+
+    axes = tuple(component_support_axes(mesh))
+    for feature in rounded_rim_hypotheses(mesh, axes):
+        yield "rim_fillet_extrusion", feature
+    try:
+        scale = float(np.linalg.norm(mesh.extents))
+        if method == "component_footprint_clip":
+            base, footprint = node["children"]
+            node = fit_profile_arcs(node, scale)
+            yield "analytic_footprint_clip", node
+            profile = node["children"][1]
+            prism = _replace_box_stock(base, profile, 2e-6 * scale)
+            if prism is not None:
+                yield "analytic_stock_extrusion", prism
+        profiles = [fit_profile_arcs(profile, scale) for profile in component_footprint_envelopes(mesh)]
+    except ImportError:
+        return
+    if len(profiles) < 2:
+        return
+    if method == "component_footprint_clip":
+        yield "projected_profile_intersection", {"op": "INTERSECTION", "children": [node, *profiles]}
+        return
+    bores = list(countersunk_hypotheses(mesh, axes))
+    # Prefer two independent silhouettes when the third adds no evidence.
+    for count in range(2, len(profiles) + 1):
+        for subset in combinations(profiles, count):
+            envelope = {"op": "INTERSECTION", "children": list(subset)}
+            if bores:
+                yield "projected_profiles_with_countersinks", {"op": "DIFFERENCE", "children": [envelope, *bores]}
+            yield "projected_profile_intersection", envelope
+
+
 def refine_component_csg(original, segmented_mesh, target_mesh=None, *, min_patch_faces=1, include_torus=True):
     """Consider component-local hypotheses only when they improve the current run."""
     target = (segmented_mesh if target_mesh is None else target_mesh).copy()
@@ -205,4 +300,23 @@ def refine_component_csg(original, segmented_mesh, target_mesh=None, *, min_patc
             return original, {"status": "retained_by_fine_grid", "patch_splits": count}
         report.update(voxel_iou_96_before=float(before), voxel_iou_96_after=float(after),
                       validation_backend="section_crossings" if section_backend else "ray")
+        method = report["status"]
+        if method in {"component_section_sweep", "component_footprint_clip"}:
+            previous_score = _score(best, confirmation)
+            best_fine = after
+            # Keep the previously accepted candidate unless curve recovery is
+            # supported by the same occupancy and boundary checks.
+            for kind, feature in _profile_feature_candidates(best, target, method):
+                score = _score(feature, confirmation)
+                if score[0] < previous_score[0] - 0.002 or score[1] < previous_score[1] - 0.005:
+                    continue
+                fine = iou(feature)
+                equivalent = kind == "analytic_footprint_clip" and fine >= best_fine - 0.0002
+                if kind == "analytic_stock_extrusion":
+                    equivalent = fine >= best_fine and np.all(score >= _score(best, confirmation))
+                if fine > best_fine + 0.0005 or equivalent:
+                    best, best_fine = feature, fine
+                    report.update(status=kind, prior_component_method=method,
+                                  prior_component_iou_96=float(after),
+                                  voxel_iou_96_after=float(fine), confirmation_after=score.tolist())
     return best, report

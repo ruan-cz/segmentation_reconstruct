@@ -1,0 +1,58 @@
+{
+  "cases": 32,
+  "status_counts": {
+    "failed": 8,
+    "ok": 3,
+    "pending": 16,
+    "volume_unavailable": 5
+  },
+  "meshes": 8,
+  "watertight": 3,
+  "scored": 3,
+  "mean_voxel_iou_96": 0.8599775363672283,
+  "median_voxel_iou_96": 0.8831562422339542,
+  "newly_timed_cases": 15,
+  "timing_totals": {
+    "training_seconds": {
+      "seconds": 5013.015597420279,
+      "cases": 15
+    },
+    "testing_seconds": {
+      "seconds": 76.20266462862492,
+      "cases": 7
+    },
+    "export_seconds": {
+      "seconds": 105.00571653665975,
+      "cases": 7
+    },
+    "scoring_seconds": {
+      "seconds": 1.7660471946001053,
+      "cases": 7
+    },
+    "field_export_seconds": {
+      "seconds": 12.765495117288083,
+      "cases": 7
+    },
+    "field_scoring_seconds": {
+      "seconds": 6.925486431922764,
+      "cases": 7
+    },
+    "total_seconds": {
+      "seconds": 5227.878179412801,
+      "cases": 15
+    }
+  },
+  "batch": {
+    "status": "interrupted",
+    "pid": 1879073,
+    "scheduled_cases": 31,
+    "retained_cases": 1,
+    "gpus": [
+      1
+    ],
+    "workers_per_gpu": 2,
+    "started_utc": "2026-12-13T08:35:04.566712+00:00",
+    "finished_utc": "2026-12-13T09:24:55.628111+00:00",
+    "wall_seconds": 2991.0730690211058
+  }
+}

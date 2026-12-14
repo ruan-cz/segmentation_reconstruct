@@ -1,6 +1,6 @@
 # Mesh segmentation 技术文档
 
-2026-12-06 交接核对代码 `feb7725`。当前自动切割和源面邻接见第 2、4 节，超时修复见第 5、8、9 节，实跑和本轮文档核对见第 13 节。CSG 见 [技术文档](CSG_TECHNICAL_DOCUMENTATION.md)。
+2026-12-13 静态交接核对基于 HEAD `2d3b85e` 与当前工作区。自动切割和源面邻接见第 2、4 节，超时修复见第 5、8、9 节，实跑和交接记录见第 13 节。CSG 见 [技术文档](CSG_TECHNICAL_DOCUMENTATION.md)。
 
 ## 1. 目标与范围
 
@@ -37,9 +37,9 @@ mesh_segmentation.ipynb → pre_split(use_vsa=False) → mesh_segment
 
 未传初始分区时调用非 VSA pre_split；Notebook 已有分区可以复用。子 part 不沿用旧 VSA 标签。所有切割结果按共享完整边分解，只有顶点接触的面不算连通，一刀可返回三个以上 Object，不只保留两侧大块。
 
-配置按 `INPUT_SOURCE` 选择 `example_data/selected/<EXAMPLE_SAMPLE_NAME>.obj` 或 `/pub/data/ruancz/ABC/obj/<ABC_SAMPLE_NAME>.obj`，样本名省略 `.obj`。保存值为 `INPUT_SOURCE="abc"`，各 ABC 名称均被注释，`ABC_SAMPLE_NAME=()`，须先给一个有效样本名。`COPY_INPUT_TO_EXAMPLE_ABC=True` 在有效输入下把原文件复制到 `example_data/selected/<INPUT_MESH.name>`，遇到已有文件或符号链接即跳过。需求中的 `example_data/abc/` 目的地仍待处理。
+配置按 `INPUT_SOURCE` 选择 `example_data/selected/<EXAMPLE_SAMPLE_NAME>.obj` 或 `/pub/data/ruancz/ABC/obj/<ABC_SAMPLE_NAME>.obj`，样本名省略 `.obj`。保存值为 `INPUT_SOURCE="abc"`、`ABC_SAMPLE_NAME=()`，须先选定可读源文件。当前 `tiger10` 上 Notebook 的大写 ABC 目录和用户提供的小写目录均不可读。`COPY_INPUT_TO_EXAMPLE_ABC=True` 在有效输入下把原文件复制到 `example_data/selected/<INPUT_MESH.name>`，遇到已有文件或符号链接即跳过。需求中的 `example_data/abc/` 目的地仍待处理。`WRITE_FINAL_RESULT=True` 和 `OVERWRITE_FINAL_RESULT=True` 控制分割产物的写出与覆盖。
 
-`OUTPUT_MODE="auto"` 对应 `auto`，`"manual"` 对应交互 `tracing`。当前保存 VSA 上限 50/50，切割和候选显示开关均开启。输入用 trimesh 保序读取。32 件批跑另有固定 [清单](experiments/point2cyl/test/manifest.json)。
+`OUTPUT_MODE="auto"` 对应 `auto`，`"manual"` 对应交互 `tracing`。当前保存 VSA 上限 50/50，切割和候选显示开关均开启。输入用 trimesh 保序读取。冻结的 32 件源 OBJ 可从 [D²CSG 输入索引](experiments/d2csg/manifest.json) 定位。
 
 | 参数 | 库默认值 | 当前 Notebook |
 |---|---|---|
@@ -277,7 +277,7 @@ Notebook 最终展示与导出单元取完整样本名首个 `_` 前的数字前
 
 ```python
 seg_v, seg_f, seg_ids = merge_segmented_objects(objects)
-output_dir = SEG_OUTPUT_DIR  # 例：experiments/our_auto/test/00003194
+output_dir = SEG_OUTPUT_DIR  # 例：experiments/our_auto_quality/test/00003194
 write_seg_ply(seg_v, seg_f, seg_ids, output_dir / "seg.ply")
 write_seg_file(seg_ids, output_dir / "seg.seg")
 part_ids = np.repeat(np.arange(len(objects)), [len(obj["f"]) for obj in objects])
@@ -338,7 +338,7 @@ Notebook分开控制VISUALIZE_VSA/PARTS/CUTS/SELECTION、VERBOSE及写出开关�
 
 ## 12. 环境与验证边界
 
-当前仓库路径为 `/home/ruancz/project/segmentation_reconstruct`，核对基线为 `feb7725`。Seg 与 CSG Notebook 保存的内核元数据均为 py39 / Python 3.9.23。本轮只做文档核对。
+当前仓库路径为 `/home/ruancz/project/segmentation_reconstruct`。Seg 与 CSG Notebook 保存的内核元数据均为 py39 / Python 3.9.23。
 
 验证优先使用同模型分割阶段快照，比较面积、绕向、共享边连通性、patch完整覆盖、source-face 归属与拓扑。边界顶点或隐式场残差都不是整条离散折线对解析曲面的 Hausdorff 上界。参数后端还需单独验证最终 CSG 占据、表面和法向。
 
@@ -349,9 +349,10 @@ Notebook分开控制VISUALIZE_VSA/PARTS/CUTS/SELECTION、VERBOSE及写出开关�
 - 2026-12-06 的实跑产物包括同一清单的 1,000 件基准、随后复用产物生成的合成对照，以及独立超时和低分复查。跟进阶段的切割相关分组为 32 项通过。`00009187` 修复退化三角化后端到端完成（111.586 s，IoU 约 0.329），`00008552` 推进到 CSG 环面拟合仍超时。`00000407` 在独立复跑中完成（107.827 s，IoU 约 0.961）。最终代码的全量指标仍待实跑。[协议、快照与逐件记录](experiments/baseline.md#29-2026-12-06-abc-千件重跑与后续定向验证)
 - 2026-11-29 实跑的 27 个 Success 自动结果均进入 CSG，13 个带标注样本另有人工回放。切割的源面归属对照与 CSG 几何指标层次不同。`00140750` 在未被任一方案切穿的源三角面上，面积加权归属一致率 94.87%，该范围覆盖 98.57% 原始表面积。两种结果的 CSG 配对指标一致。[协议与产物](experiments/baseline.md#26-success-自动与人工切割配对实验)
 - 20 件自动／GT 的归档中，`00025611`、`00140553`、`00140982` 的明显差距定位到分割跨支撑混合，依据 GT 对照局部重新归属；`00025183` 同时涉及自动分区与 CSG 样条接触表达。定向方案和已保留的 GT 辅助结果不等于默认分割器解决了这些情况。[逐件来源](experiments/our_auto_vs_gt/summary.json)
-- 路径配置实现阶段曾检查四种输入／输出组合及三个临时导出文件。2026-12-06 文档核对检查了保存配置、相关代码、产物路径和已有结果。本轮未执行 pytest、模型、导出、重评分或 Notebook 内核，可视化仍缺浏览器验收。
+- 路径配置实现阶段曾检查四种输入／输出组合及三个临时导出文件。2026-12-13 交接静态核对了保存配置、相关代码、产物路径和已有结果。Notebook 可视化仍缺浏览器验收。
 - 参数路线已有 7 样例的离散分区对照，另有 2 件 Notebook 案例用参数路线恢复 CSG 和 SCAD 导出。仍待在同一批输入上按统一设置与精确路线比较实体、多分辨率占据、表面与法向。
-- 跨组件实验已从源 OBJ 新跑冻结 32 件及当前示例。前后共用新分割，局部拆分和截面假设发生在 CSG 端。2026-12-10 文档核对复核了这些记录，本轮未执行任何分割测试、模型或几何评分。[最新配对协议](experiments/baseline.md#210-跨组件-patch-的全新配对回归)
+- 2026-12-08 跨组件和 2026-12-13 解析圆角回归均从冻结的 32 件源 OBJ 加 `00003194` 重分割。每个批次用同一新分割比较 CSG 变更前后，局部拆分、截面和必要的圆角恢复发生在 CSG 端。2026-12-13 交接读取归档记录和 Notebook 配置，未执行分割、单元测试或几何评分。[跨组件配对](experiments/baseline.md#210-跨组件-patch-的全新配对回归) · [圆角配对](experiments/baseline.md#212-解析圆角与沉孔的-notebook-配对回归)
+- `00024082` 的源凸棱在预分割中已正确识别。终末残片合并在首选凹侧邻接面被分到另一部件后，曾回退至凸侧邻居并吞并 992 个面。后备目标现在排除源凸边界。台阶处 72 条可匹配的凸边中，跨边共用标签的数量由 58 降至 0，输出 patch 数由 14 增至 15。[逐件报告](experiments/our_auto_quality/test/00024082/report.json)
 - 仍待专项验收：多-guide/trimmed 参数域、cap/封口/体积、全局来源导出、完整 Seg→CSG 数据契约、多圆柱分组、G1 网络归并、孔启发式及连通共面区域的精确归属。
 
 快照、渲染产物与清理范围统一记录在 `PROJECT_CONTEXT.md`。

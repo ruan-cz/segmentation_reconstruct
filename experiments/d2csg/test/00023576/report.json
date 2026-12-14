@@ -1,0 +1,64 @@
+{
+  "id": "00023576",
+  "name": "file_00023576",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023576_35c7024f831f44048104c331_trimesh_000.obj",
+  "notebook_group": "extrusion_or_csg",
+  "source_sha256": "c63bed1261f6d091642c415ddd3670517698cc4e057b236850ab0d99c9512fb8",
+  "center": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": 1.0000000019794397,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+  "cached_row": 2,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00023576/best_stage3_64.pth",
+  "index": 20,
+  "mode": "cache",
+  "status": "ok",
+  "storage": "/home/ruancz/project/csg/D2CSG/notebook_20261213/cache/00023576",
+  "training_seconds": null,
+  "training_parameters": null,
+  "export_parameters": {
+    "phase": 3,
+    "sampling_resolution": 128,
+    "filter_threshold": 20,
+    "concave_level_set": 0.1
+  },
+  "checkpoint_sha256": "c0abe6b1c138caafef4920b96ed1f10d9a7a28e97a6f6c0a4240b042cf97fd86",
+  "export_seconds": 19.604089190252125,
+  "primitives": 13,
+  "positive_components": 1,
+  "negative_components": 1,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 9702,
+  "faces": 19404,
+  "surface_metrics": {
+    "surface_distance_mean": 0.0077993109805005855,
+    "surface_distance_p95": 0.015344551602942867,
+    "normal_consistency": 0.96576833559357,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.0077993109805005855,
+  "surface_distance_mean_pct_bbox_diagonal": 0.7799310965062319,
+  "shape_normal_consistency": 0.96576833559357,
+  "metrics_48": {
+    "voxel_iou": 0.9623112961998959,
+    "missing_volume_ratio": 0.0009727626459143969,
+    "extra_volume_ratio": 0.03815391266753135,
+    "volume_consistency": 0.9641517298874531,
+    "voxel_pitch": 0.016548862634736847
+  },
+  "voxel_iou_48": 0.9623112961998959,
+  "metrics_96": {
+    "voxel_iou": 0.95405317769131,
+    "missing_volume_ratio": 0.00018349621454105558,
+    "extra_volume_ratio": 0.04796726971225075,
+    "volume_consistency": 0.9543953870003178,
+    "voxel_pitch": 0.008274431317368424
+  },
+  "voxel_iou_96": 0.95405317769131,
+  "scoring_seconds": 0.8869150020182133
+}

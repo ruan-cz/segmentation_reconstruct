@@ -1,0 +1,55 @@
+{
+  "id": "00024082",
+  "name": "file_00024082",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024082_de448e53313b4faa9dff2245_trimesh_049.obj",
+  "notebook_group": "extrusion_or_csg",
+  "source_sha256": "a20eafbfbac2349cfe90c2d9bcd597ae607b55fc14b1227ff6f4cc71043f3c0a",
+  "center": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "scale": 1.0000000238058393,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected_1",
+  "cached_row": 7,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00024082/best_stage3_64.pth",
+  "index": 22,
+  "mode": "field_recheck",
+  "status": "ok",
+  "resolution": 192,
+  "native_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/test/00024082/report.json",
+  "export_seconds": 2.4582727211527526,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 58416,
+  "faces": 116836,
+  "surface_metrics": {
+    "surface_distance_mean": 0.008278424117858058,
+    "surface_distance_p95": 0.015698543577822133,
+    "normal_consistency": 0.9541238608712412,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.008278424117858058,
+  "surface_distance_mean_pct_bbox_diagonal": 0.8278423920783228,
+  "shape_normal_consistency": 0.9541238608712412,
+  "metrics_48": {
+    "voxel_iou": 0.8910463861920173,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.12227602905569007,
+    "volume_consistency": 0.8910463861920173,
+    "voxel_pitch": 0.018729461977879207
+  },
+  "voxel_iou_48": 0.8910463861920173,
+  "metrics_96": {
+    "voxel_iou": 0.9181603160931326,
+    "missing_volume_ratio": 0.0,
+    "extra_volume_ratio": 0.08913441636761618,
+    "volume_consistency": 0.9181603160931326,
+    "voxel_pitch": 0.009364730988939604
+  },
+  "voxel_iou_96": 0.9181603160931326,
+  "scoring_seconds": 2.2600089460611343,
+  "checkpoint_sha256": "bae95b840f07c979e3492367f7188aaebaf42ad15063cd8f44790595f9c992c6",
+  "native_run_mode": "cache"
+}

@@ -1,0 +1,55 @@
+{
+  "id": "00141097",
+  "name": "file_00141097",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00141097_57222034e4b08229a097b208_trimesh_010.obj",
+  "notebook_group": "success",
+  "source_sha256": "3952bb0c082ea65ed3289b16f24c0b14523051311a996b170c2ddb784dd04654",
+  "center": [
+    43.6245,
+    0.0,
+    0.0
+  ],
+  "scale": 87.11718645594564,
+  "cached_dataset": "/home/ruancz/project/csg/D2CSG/data_processing/abc_selected",
+  "cached_row": 22,
+  "checkpoint": "/home/ruancz/project/csg/D2CSG/quick_test/ModelParameters/file_00141097/best_stage3_64.pth",
+  "index": 19,
+  "mode": "field_recheck",
+  "status": "ok",
+  "resolution": 192,
+  "native_report_path": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/test/00141097/report.json",
+  "export_seconds": 2.6768719679675996,
+  "watertight": true,
+  "is_volume": true,
+  "vertices": 51344,
+  "faces": 102700,
+  "surface_metrics": {
+    "surface_distance_mean": 0.7587009319522785,
+    "surface_distance_p95": 1.4386726307502338,
+    "normal_consistency": 0.9409201839822036,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "surface_distance_mean": 0.7587009319522785,
+  "surface_distance_mean_pct_bbox_diagonal": 0.8708969639830444,
+  "shape_normal_consistency": 0.9409201839822036,
+  "metrics_48": {
+    "voxel_iou": 0.8656841145635493,
+    "missing_volume_ratio": 0.0010081970806119318,
+    "extra_volume_ratio": 0.1539911453995529,
+    "volume_consistency": 0.8673155153404555,
+    "voxel_pitch": 1.0842866500218709
+  },
+  "voxel_iou_48": 0.8656841145635493,
+  "metrics_96": {
+    "voxel_iou": 0.8896228102767343,
+    "missing_volume_ratio": 0.0008345955302772711,
+    "extra_volume_ratio": 0.12313375166146333,
+    "volume_consistency": 0.8910280245128417,
+    "voxel_pitch": 0.5421433250109354
+  },
+  "voxel_iou_96": 0.8896228102767343,
+  "scoring_seconds": 5.316756504122168,
+  "checkpoint_sha256": "b89c8613799bc01ff6aeada33df1a5b90aed70d2a5222bba0a9b06f05ed0ac10",
+  "native_run_mode": "cache"
+}
