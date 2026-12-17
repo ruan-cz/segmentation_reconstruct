@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "backend": "csg_occupancy_mesh",
+  "grid_shape": [
+    161,
+    165,
+    130
+  ],
+  "pitch_in_csg_units": 0.005605611887516818,
+  "faces": 248136,
+  "watertight": true
+}

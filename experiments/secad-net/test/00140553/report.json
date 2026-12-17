@@ -1,0 +1,17 @@
+{
+  "id": "00140553",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140553_e2c0841b6c86e3bfdcc8c477_trimesh_000.obj",
+  "notebook_group": "success",
+  "active_input": false,
+  "seconds": 3.822116177994758,
+  "status": "ok",
+  "vertices": 124667,
+  "faces": 247950,
+  "watertight": false,
+  "input_resolution": 64,
+  "grid_resolution": 128,
+  "threshold": 0.5,
+  "primitives": 4,
+  "per_shape_finetuning_steps": 0,
+  "checkpoint": "/pub/data/ruancz/secad-net/exp_log/notebook_pretrained/ModelParameters/best.pth"
+}

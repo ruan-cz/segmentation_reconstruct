@@ -1,0 +1,17 @@
+{
+  "id": "00025611",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025611_37f3a717a9b842cfbe5f6005_trimesh_002.obj",
+  "notebook_group": "success",
+  "active_input": false,
+  "seconds": 4.719064563978463,
+  "status": "ok",
+  "vertices": 1101,
+  "faces": 2198,
+  "watertight": true,
+  "samples": 256,
+  "generated_tokens": 116,
+  "solids": 1,
+  "precision": "float16",
+  "attention": "sdpa",
+  "checkpoint": "/pub/data/ruancz/cad-recode/checkpoints/v1.5"
+}

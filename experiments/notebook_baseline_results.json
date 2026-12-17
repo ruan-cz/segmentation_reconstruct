@@ -301,7 +301,7 @@
       "field_results": "experiments/d2csg/fresh_train_field/results.csv",
       "field_summary": "experiments/d2csg/fresh_train_field/summary.json",
       "retained_pilot_field": "experiments/d2csg/fresh_pilot_field/00023435/report.json",
-      "first_attempt": "experiments/d2csg/fresh_train_first_attempt/summary.json",
+      "first_attempt": "experiments/d2csg/fresh_train/first_attempt_summary.json",
       "storage": "/pub/data/ruancz/D2CSG/notebook_20261213",
       "resume_storage": "/pub/data/ruancz/D2CSG/notebook_20261213/fresh_train_resume",
       "audit": "experiments/d2csg/fresh_train/audit.json",

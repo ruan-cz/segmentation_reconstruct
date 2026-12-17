@@ -1,0 +1,6 @@
+00024036 failed ValueError: no valid operations
+00025611 ok 
+00140710 ok 
+00141097 timeout TimeoutError: Per-case time limit reached
+00024961 ok 
+00026055 ok 

@@ -95,6 +95,22 @@ def sample_profile(segments, count=64):
     return np.concatenate(points)
 
 
+def closed_profile_segments(segments):
+    """Drop a collapsed straight out-and-back at the sketch seam.
+
+    A fitting tolerance can leave two almost identical endpoints on either
+    side of the seam. Keep the start of the first surviving edge and close
+    the preceding line onto it, so OCCT and OpenSCAD use the same wire.
+    """
+    if len(segments) < 5 or any(len(segments[i]) != 2 for i in (-2, -1, 0)):
+        return segments
+    left, tip = np.asarray(segments[-1], dtype=float)
+    start, right = np.asarray(segments[0], dtype=float)
+    if not np.array_equal(tip, start) or np.linalg.norm(left - right) >= 1e-5 * np.linalg.norm(tip - left):
+        return segments
+    return [*segments[1:-2], [segments[-2][0], segments[1][0]]]
+
+
 def profile_arc_parameters(segment):
     """Return center, radius, start angle and signed sweep of a three-point arc."""
     segment = np.asarray(segment, dtype=float)

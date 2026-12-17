@@ -52,7 +52,7 @@
     "started_utc": "2026-12-13T10:16:32.088511+00:00",
     "first_started_utc": "2026-12-13T08:35:04.566712+00:00",
     "previous_active_wall_seconds": 2991.0730690211058,
-    "prior_summary": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/fresh_train_first_attempt/summary.json",
+    "prior_summary": "/home/ruancz/project/segmentation_reconstruct/experiments/d2csg/fresh_train/first_attempt_summary.json",
     "finished_utc": "2026-12-13T12:33:29.313717+00:00",
     "attempt_wall_seconds": 8217.270023112185,
     "active_wall_seconds": 11208.343092133291,

@@ -1,0 +1,16 @@
+{
+  "id": "00024040",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024040_de448e53313b4faa9dff2245_trimesh_007.obj",
+  "notebook_group": "extrusion_or_csg",
+  "active_input": false,
+  "seconds": 34.00365206110291,
+  "status": "ok",
+  "vertices": 53680,
+  "faces": 107360,
+  "watertight": true,
+  "iterations": 600,
+  "batch_points": 2048,
+  "surface_samples": 20000,
+  "grid_resolution": 128,
+  "seed": 3627473
+}

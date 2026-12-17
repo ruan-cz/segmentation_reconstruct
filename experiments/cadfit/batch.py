@@ -74,6 +74,9 @@ def collect(raw, name, items, reuse_id, final, abc_scored_ids):
                    boundary_accuracy=fixed.get("boundary_accuracy"),
                    error=report.get("error", report.get("score_error")))
         row.update({key: recorded.get(key) for key in TIMES})
+        if recorded.get("recovered_native"):
+            # The wrapper only measured export and scoring after recovery.
+            row["seconds"] = None
         rows.append(row)
     status_counts = dict(Counter(row["status"] for row in rows))
     summary = dict(expected=len(items), reported=len(rows), status_counts=status_counts,

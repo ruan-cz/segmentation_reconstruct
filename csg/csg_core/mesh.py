@@ -53,7 +53,16 @@ def _triangulate(shape, relative_deflection, angular_deflection=0.05):
                               process=False)
     surface.merge_vertices(digits_vertex=10)
     if not surface.is_volume:
-        return None
+        # A collapsed pole or seam can leave triangles with two identical
+        # indices after welding. They have no boundary area but contribute
+        # spurious edge incidences. Keep every triangle with three vertices.
+        a, b, c = surface.faces.T
+        keep = (a != b) & (b != c) & (c != a)
+        if not keep.all():
+            surface.update_faces(keep)
+            surface.remove_unreferenced_vertices()
+        if not surface.is_volume:
+            return None
     surface.vertices = surface.vertices * scale + lower
     return surface
 

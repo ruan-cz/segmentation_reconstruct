@@ -1,0 +1,17 @@
+{
+  "id": "00025710",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025710_6fe81cf35e2740b3bbde9aa6_trimesh_020.obj",
+  "notebook_group": "success",
+  "active_input": false,
+  "seconds": 7.987382368883118,
+  "status": "ok",
+  "vertices": 294,
+  "faces": 592,
+  "watertight": true,
+  "samples": 256,
+  "generated_tokens": 197,
+  "solids": 1,
+  "precision": "float16",
+  "attention": "sdpa",
+  "checkpoint": "/pub/data/ruancz/cadrille/checkpoints/rl"
+}

@@ -24,7 +24,6 @@ from csg.csg_reconstruction import (
     reconstruct_csg_tree,
     validate_csg,
 )
-from csg.graph_construct import prepare_patch_graph
 from csg.csg_core.validation import _mesh_contains_grid, _node_bounds
 
 
@@ -199,10 +198,16 @@ def success_paths(notebook):
     nb = json.loads(notebook.read_text(encoding="utf8"))
     source = "".join(next(cell["source"] for cell in nb["cells"] if cell.get("id") == "configuration"))
     section = source.split("# success", 1)[1].split("# not consistent", 1)[0]
+    # Current notebooks list sample names, older ones list full PLY paths.
+    names = re.findall(r"""['"](\d{8}_\w+_trimesh_\d+)['"]""", section)
+    if names:
+        return [Path("example_data/final/ply") / name / "gt.ply" for name in names]
     return [Path(path) for path in re.findall(r"['\"]([^'\"]+/gt\.ply)['\"]", section)]
 
 
 def validate_model(path, output_dir, resolutions):
+    from csg.graph_construct import prepare_patch_graph
+
     started = time.perf_counter()
     name = path.parent.name
     print(f"{name}: reconstructing", flush=True)
@@ -217,7 +222,7 @@ def validate_model(path, output_dir, resolutions):
     validated_at = time.perf_counter()
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / f"{name}.json").write_text(json.dumps(ir, indent=2), encoding="utf8")
-    scad_path = export_csg(ir, output_dir / f"{name}.scad")
+    scad_path = export_csg(ir, output_dir / f"{name}.scad", seam_overlap=2e-5)
     scad_at = time.perf_counter()
     print(f"{name}: STEP export ({len(selected)} primitives)", flush=True)
     step_path = output_dir / f"{name}.step"

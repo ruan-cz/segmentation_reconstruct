@@ -1,5 +1,11 @@
 # 项目交接摘要
 
+## 2026-12-17 交接
+阶段实跑：CADFit 32 件几何／学习成功 28／26，[协议与配对](experiments/baseline.md)。D²CSG 24 件缺 72 链接。
+本轮只核对 Git、归档、配对统计和两套主表。00024792 邻曲线合并未实现，见 [CSG](CSG_TECHNICAL_DOCUMENTATION.md)。
+
+## 12 月 14 日历史快照
+
 2026-12-14 在 `tiger10.ios.ac.cn` 核对。仓库为 `/home/ruancz/project/segmentation_reconstruct`，文档编辑前 HEAD 为 `ea041e1`（`fix bugs & sketch geometry`），Git 工作区干净。跨设备续接时，另核对同级项目、数据盘和本机实验缓存的实际位置。
 
 ## 当前入口与本机配置
@@ -23,6 +29,6 @@
 - **ABC 与 CADFit**。Ours 2026-12-06 首轮全量端到端完成 873 件，复用和定向补跑后的合并结果完成 884 件。最终源码的千件端到端验证仍待完成。Ours／CADFit 无学习版 100 件质量和耗时对照已按用户要求停止于路径核对，6 件候选只有 Ours 指标。当前主机的 CADFit 兼容链接目标及 ABC 登记路径不可读，恢复依赖本机原件和用户授权。[冻结结果与停止记录](experiments/baseline.md#215-abc-100-件-ourscadfit-对照状态)
 - **历史 Ours 和 Success 对照**。2026-11-30 的 32 件历史渲染与 2026-12-08 跨组件配对分别按各自协议引用。本机缺少历史 Ours 数据盘原件，仓库内的主表和论文冻结材料可查。Success 自动／人工与自动／GT 继续引用各自冻结表。部分冻结自动／GT 结果带人工或 GT 辅助归属。[基线索引](experiments/notebook_baseline_results.json) · [自动／人工](experiments/our_manual_vs_auto/summary.json) · [自动／GT](experiments/our_auto_vs_gt/summary.json)
 
-## 本轮文档核对
+## 12 月 14 日文档核对
 
 仅核对 Git、Notebook 保存配置、导出和发布入口、66 条 Ours 主表记录及模型文件，并比对 `00023582` 报告记录的 IR、SCAD 和 OBJ 摘要。核对 D²CSG 现用和历史入口、源码摘要与计时字段，核对 ABC 清单、可读源路径和 CADFit 链接。上节几何回读、评分、训练和测试均引用此前实验，本轮未重复运行。[本机路径与静态核对](experiments/deployment_status.md#9-2026-12-14-交接核对)

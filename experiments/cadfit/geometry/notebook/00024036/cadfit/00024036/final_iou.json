@@ -1,0 +1,8 @@
+{
+  "final_iou": 0.9994022107629855,
+  "stl_id": "00024036",
+  "ground_truth": "/home/ruancz/project/csg/CADFit/bench_20261207/notebook/00024036/input/00024036.stl",
+  "reconstruction": "/home/ruancz/project/csg/CADFit/bench_20261207/notebook/00024036/cadfit/00024036/best_greedy_parallel_iterative.stl",
+  "num_iterations": 1,
+  "duration": 761.9717288017273
+}

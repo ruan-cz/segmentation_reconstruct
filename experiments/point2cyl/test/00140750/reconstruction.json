@@ -1,0 +1,64 @@
+{
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140750_0da4d13f288d4cd70deecf20_trimesh_001.obj",
+  "point_count": 8192,
+  "seed": 0,
+  "normalization_center": [
+    15.105873058112468,
+    17.148651098272072,
+    8.25134819308864
+  ],
+  "normalization_radius": 46.67001261738711,
+  "composition": "union",
+  "grid_resolution": 128,
+  "profile_resolution": 192,
+  "extrusions": [
+    {
+      "group": 2,
+      "barrel_points": 6466,
+      "center": [
+        0.004839353263378143,
+        0.0031803431920707226,
+        -2.228420453320723e-05
+      ],
+      "axis": [
+        0.01686691679060459,
+        -0.9998574256896973,
+        0.0008267777157016098
+      ],
+      "frame": [
+        [
+          0.9997157454490662,
+          0.016850579530000687,
+          0.01686691679060459
+        ],
+        [
+          0.016850579530000687,
+          0.0011110355844721198,
+          -0.9998574256896973
+        ],
+        [
+          -0.01686691679060459,
+          0.9998574256896973,
+          0.0008267777157016098
+        ]
+      ],
+      "extent": [
+        -0.45592689514160156,
+        0.38502222299575806
+      ],
+      "scale": 0.9028152227401733,
+      "profile_touches_grid_edge": false
+    }
+  ],
+  "skipped_groups": [
+    {
+      "group": 0,
+      "barrel_points": 4
+    },
+    {
+      "group": 5,
+      "barrel_points": 35
+    }
+  ],
+  "runtime_seconds": 2.631951210089028
+}

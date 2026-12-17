@@ -71,7 +71,7 @@
   "status_counts": {
     "ok": 1
   },
-  "result_link": "experiments/cadfit/test",
-  "storage": "../csg/CADFit/test_00025183",
+  "result_link": "experiments/cadfit/geometry/notebook",
+  "storage": "experiments/cadfit/geometry/notebook",
   "results_csv": "experiments/cadfit/results.csv"
 }

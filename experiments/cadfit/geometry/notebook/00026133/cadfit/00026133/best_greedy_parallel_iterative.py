@@ -1,0 +1,31 @@
+import cadquery as cq
+import math
+
+plane_1 = cq.Plane(origin=(0.0, 0.0, -0.2193), normal=(0.0, 0.0, 1.0), xDir=(0.0, 1.0, 0.0))
+sketch_1 = cq.Workplane(plane_1)
+loop_1 = sketch_1.moveTo(-1.0, 0.45681)
+loop_1 = loop_1.lineTo(-1.0, 0.02657)
+loop_1 = loop_1.lineTo(-0.7277, 0.02657)
+loop_1 = loop_1.threePointArc((0.03577, 0.02236), (-0.72769, -0.02616))
+loop_1 = loop_1.lineTo(-1.0, -0.02657)
+loop_1 = loop_1.lineTo(-1.0, -0.45661)
+loop_1 = loop_1.lineTo(-0.76981, -0.45813)
+loop_1 = loop_1.threePointArc((-0.71695, -0.47173), (-0.67099, -0.49921))
+loop_1 = loop_1.threePointArc((-0.51046, -0.57183), (-0.34606, -0.59572))
+loop_1 = loop_1.lineTo(0.63092, -0.6686)
+loop_1 = loop_1.lineTo(1.0, -0.6686)
+loop_1 = loop_1.lineTo(0.99723, 0.6686)
+loop_1 = loop_1.lineTo(0.58031, 0.667)
+loop_1 = loop_1.lineTo(-0.44157, 0.58739)
+loop_1 = loop_1.threePointArc((-0.58134, 0.54652), (-0.70009, 0.47883))
+loop_1 = loop_1.threePointArc((-0.75377, 0.4604), (-0.80915, 0.45742))
+loop_1 = loop_1.lineTo(-0.99723, 0.45681)
+loop_1 = loop_1.close()
+loop_2 = sketch_1.moveTo(0.80084, -0.39851)
+loop_2 = loop_2.circle(0.09266)
+loop_3 = sketch_1.moveTo(0.80076, 0.39856)
+loop_3 = loop_3.circle(0.09261)
+sketch_1=sketch_1.add(loop_1).add(loop_2).add(loop_3)
+solid_1 = sketch_1.extrude(0.44)
+
+result = solid_1

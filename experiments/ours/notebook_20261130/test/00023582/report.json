@@ -1,0 +1,79 @@
+{
+  "model": "00023582_9c917172a61b472fb0e6ae3c_trimesh_002",
+  "mode": "auto",
+  "input": "example_data/selected/00023582_9c917172a61b472fb0e6ae3c_trimesh_002.obj",
+  "stage": "complete",
+  "parts": 2,
+  "patches": 27,
+  "faces": 22210,
+  "source_area": 0.8488629080178864,
+  "seg_area": 0.8488629080178864,
+  "cut_seconds": 68.82940489798784,
+  "candidate_count": 26,
+  "primitive_count": 12,
+  "root_operation": "DIFFERENCE",
+  "csg_seconds": 15.6817605139222,
+  "reconstruction": {
+    "surface_coverage": 0.9072585400136913,
+    "missing_patch_ids": [
+      10,
+      20,
+      22
+    ],
+    "mean_fitting_error": 0.0005394275551012677,
+    "voxel_iou": null,
+    "missing_volume_ratio": null,
+    "extra_volume_ratio": null,
+    "volume_consistency": null
+  },
+  "voxel": {
+    "48": {
+      "voxel_iou": 0.8741075678248453,
+      "missing_volume_ratio": 0.004607046070460705,
+      "extra_volume_ratio": 0.12234169653524492,
+      "volume_consistency": 0.8817204301075269,
+      "voxel_pitch": 0.02099412615727844,
+      "grid_points": 13872,
+      "target_method": "ray",
+      "pitch": 0.02099412615727844
+    },
+    "96": {
+      "voxel_iou": 0.8753467561521253,
+      "missing_volume_ratio": 0.0053214927295529265,
+      "extra_volume_ratio": 0.12053464397027092,
+      "volume_consistency": 0.8841704627187725,
+      "voxel_pitch": 0.01049706307863922,
+      "grid_points": 104544,
+      "target_method": "ray",
+      "pitch": 0.01049706307863922
+    }
+  },
+  "boundary": {
+    "correct": 0.72705078125,
+    "inside": 0.91064453125,
+    "outside_empty": 0.81640625
+  },
+  "voxel_fallback": {
+    "48": {
+      "voxel_iou": 0.7064358298833271,
+      "missing_volume_ratio": 0.23121032152365348,
+      "extra_volume_ratio": 0.1029868578255675,
+      "volume_consistency": 0.8570550890845792,
+      "voxel_pitch": 0.02099412615727844,
+      "grid_points": 13872,
+      "target_method": "filled_mesh_voxels",
+      "pitch": 0.02099412615727844
+    },
+    "96": {
+      "voxel_iou": 0.7919429268551424,
+      "missing_volume_ratio": 0.12684581420509372,
+      "extra_volume_ratio": 0.10510069527691202,
+      "volume_consistency": 0.9757010438901722,
+      "voxel_pitch": 0.01049706307863922,
+      "grid_points": 104544,
+      "target_method": "filled_mesh_voxels",
+      "pitch": 0.01049706307863922
+    }
+  },
+  "ray_validation": "complete"
+}

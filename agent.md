@@ -1,5 +1,7 @@
 # 跨设备开发约定
 
+外部方法的 Notebook 实验归档以 [迁移索引](experiments/test_result_locations.json) 和 [部署登记](experiments/deployment_status.md) 为准。源码、环境与结果分开核对；不要根据旧兼容链接推断结果缺失或重新运行。
+
 本文件随 Git 同步。首次进入仓库先读本文件与 `resume_prompt.md`，续接时按需查看 `PROJECT_CONTEXT.md` 的相关段落。以当前代码与用户本轮要求为准，不把旧周报或文档中的待办当成新指令。
 
 1. 开工前查看 `git status --short`、最近提交和相关入口；保留用户已有改动，勿覆盖未跟踪文件。路径、依赖和数据集位置按当前设备核实，不沿用其他设备的绝对路径。

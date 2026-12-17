@@ -1,0 +1,44 @@
+{
+  "id": "00023792",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023792_30c31f050d2c40139e9b36ca_trimesh_001.obj",
+  "notebook_group": "success",
+  "active_input": false,
+  "seconds": 1.2655301839113235,
+  "status": "ok",
+  "vertices": 2538,
+  "faces": 5076,
+  "watertight": true,
+  "cadfit_iou": 0.9934815701997112,
+  "iterations": 1,
+  "solids": 1,
+  "reference_watertight": true,
+  "score_status": "ok",
+  "surface_metrics": {
+    "surface_distance_mean": 0.006683352687981033,
+    "surface_distance_p95": 0.012980484428774463,
+    "normal_consistency": 0.9482316186044737,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "voxel_metrics": {
+    "48": {
+      "voxel_iou": 1.0,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.0,
+      "volume_consistency": 1.0,
+      "voxel_pitch": 0.014393340213470163
+    },
+    "96": {
+      "voxel_iou": 0.9985956707468419,
+      "missing_volume_ratio": 0.0008365411637071844,
+      "extra_volume_ratio": 0.000568586572207227,
+      "volume_consistency": 0.9997320454085,
+      "voxel_pitch": 0.007196670106735081
+    }
+  },
+  "voxel_errors": {},
+  "recovered_native": true,
+  "cadfit_seconds": 54.58173632621765,
+  "recovery_seconds": 0.49040106125175953,
+  "scoring_seconds": 0.6526935719884932
+}

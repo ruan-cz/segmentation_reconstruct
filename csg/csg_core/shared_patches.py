@@ -209,6 +209,57 @@ def _profile_feature_candidates(node, mesh, method):
             yield "projected_profile_intersection", envelope
 
 
+def _recessed_boss(node, mesh):
+    """Recognize an annular shoulder misfit as a clipped spherical cutter."""
+    if node["op"] != "DIFFERENCE" or len(node["children"]) != 2:
+        return
+    stock, tools = node["children"]
+    if stock["op"] != "UNION" or tools["op"] != "UNION":
+        return
+    if sorted(c["op"] for c in stock["children"]) != ["CYLINDER", "SPHERE"]:
+        return
+    boss, ball = sorted(stock["children"], key=lambda c: c["op"])
+    p = boss["parameters"]
+    if p.get("clip_bounds") is not None:
+        return
+    axis = np.asarray(p["axis"], float)
+    origin = np.asarray(p["axis_point"], float)
+    lo, hi = p["extent"]
+    center = np.asarray(ball["parameters"]["center"])
+    if (origin - center) @ axis < 0:
+        axis, lo, hi = -axis, -hi, -lo
+    scale = np.linalg.norm(mesh.extents)
+    offset = mesh.vertices - origin
+    height = offset @ axis
+    radius = np.linalg.norm(offset - height[:, None] * axis, axis=1)
+    # Require evidence for the post top and two distinct concentric rims
+    # at the foot. Do not infer a boss just from a pair of bounding boxes.
+    tol = scale * 2e-5
+    post = abs(radius - p["radius"]) < tol
+    if min(np.sum(post & (abs(height - h) < tol)) for h in (lo, hi)) < 8:
+        return
+    outer = (abs(height - lo) < tol) & (radius > p["radius"] + tol)
+    if outer.sum() < 8:
+        return
+    r = float(np.max(radius[outer]))
+    wall = abs(radius - r) < tol
+    if (wall & outer).sum() < 8 or (wall & (height > lo + tol)).sum() < 8:
+        return
+    for tool in tools["children"]:
+        if tool["op"] != "SPHERE" or tool["parameters"].get("clip_bounds") is None:
+            continue
+        q = tool["parameters"]
+        if abs(q["radius"] - r) > 0.03*r or np.linalg.norm(np.cross(axis, np.asarray(q["center"])-origin)) > tol:
+            continue
+        bore = {"op": "CYLINDER", "patch_ids": tool.get("patch_ids", []),
+                "parameters": dict(axis=axis.tolist(), axis_point=origin.tolist(),
+                                   extent=[lo, float(height.max() + scale*0.01)], radius=r)}
+        cutters = [bore if c is tool else c for c in tools["children"]]
+        body = {"op": "DIFFERENCE", "children": [ball, {"op": "UNION", "children": cutters}]}
+        post = dict(boss, parameters=dict(p, axis=axis.tolist(), extent=[lo - tol, hi]))
+        return {"op": "UNION", "children": [body, post]}
+
+
 def refine_component_csg(original, segmented_mesh, target_mesh=None, *, min_patch_faces=1, include_torus=True):
     """Consider component-local hypotheses only when they improve the current run."""
     target = (segmented_mesh if target_mesh is None else target_mesh).copy()
@@ -227,6 +278,23 @@ def refine_component_csg(original, segmented_mesh, target_mesh=None, *, min_patc
     if probes is None:
         return original, {"status": "insufficient_boundary_probes"}
     baseline = _score(original, probes)
+    boss = _recessed_boss(original, target)
+    if boss is not None:
+        score = _score(boss, probes)
+        if score[0] > baseline[0] and np.all(score >= baseline):
+            return boss, {"status": "annular_recess_with_boss"}
+    # Oblique fitted axes can leave hairline cracks between stacked,
+    # box-trimmed cylinders. Extend both caps and their trimming boxes.
+    stock = original["children"][0] if original["op"] == "DIFFERENCE" else original
+    if stock["op"] == "UNION" and sum(
+        child["op"] == "CYLINDER" and child["parameters"].get("clip_bounds") is not None
+        for child in stock["children"]
+    ) >= 2:
+        from .seams import overlap_planar_contacts
+
+        joined = overlap_planar_contacts(original, 2e-5)
+        if joined is not original and np.all(_score(joined, probes) >= baseline):
+            return joined, {"status": "overlapping_trimmed_caps"}
     if baseline[0] >= 0.985:
         return original, {"status": "baseline_high_agreement"}
 

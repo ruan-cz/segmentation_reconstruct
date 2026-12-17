@@ -219,10 +219,10 @@ def _extrusion(api, operation, parameters, spline_mode):
         raise ValueError("extrusion requires a 3 x 2 basis and increasing extent")
     if operation == "RIM_FILLET_EXTRUSION" or "profile_segments" in parameters:
         from OCP.GC import GC_MakeArcOfCircle
-        from .edge_features import rim_profile
+        from .edge_features import closed_profile_segments, rim_profile
 
         profile = (rim_profile(parameters) if operation == "RIM_FILLET_EXTRUSION"
-                   else parameters["profile_segments"])
+                   else closed_profile_segments(parameters["profile_segments"]))
         builder = api.BRepBuilderAPI_MakeWire()
         for segment in profile:
             geom = origin + np.asarray(segment) @ basis.T + extent[0] * axis

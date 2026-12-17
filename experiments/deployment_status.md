@@ -1,5 +1,11 @@
 # Baseline 部署与结果登记
 
+## 2026-12-17 现用归档
+
+阶段迁移：[索引](test_result_locations.json) 保留 8 个仓库内目录，包括五种外部方法 test、CADFit 几何 Notebook 和 Ours 两组历史归档。原路径为兼容入口，旧主机记录按日期解读。已清理 CADFit 三个先导目录、NeurCADRecon 两个复核目录、Point2Cyl diagnosis 和 D²CSG 中断首轮目录，保留诊断与首轮汇总。CADFit 学习版另存 [learned](cadfit/learned)，运行依赖 ../csg/CADFit、数据盘 learned_runtime 和本地生成的流水线，跨机须另核对。结果与源码不一定随 Git 同步。
+
+本轮文档核对：HEAD d09b2ee，工作树有修改，含 csg_process.ipynb 和 CADFit 适配器；learned.py、配对 CSV 和迁移索引未跟踪。读取学习汇总及 32 行配对表，复算共同有效 20／23／19 件的三项均值，见 [实验协议](baseline.md)。核对两套 Ours 主表各 33 行与 00024792 文件名、草图选择分支和 D²CSG 失效链接。未重跑训练、推理、渲染、几何回读、评分或测试，未发布 Ours 新产物。
+
 本文件登记外部 baseline 的本机状态和统一案例产物。第三方源码、环境、checkpoint 与逐样本原件存放在 `../csg/` 或 `/pub/data/ruancz/`。仓库内各方法的 `test/` 提供原件入口。
 
 ## 1. 状态口径
@@ -37,7 +43,7 @@ FR-CSG 与 CAD-SIGNet 当前不列入部署表：本次检索未确认官方可�
 
 Notebook 的历史统一输入清单登记在 `point2cyl/test/manifest.json`，仓库内可读的同批 32 件源 OBJ 清单见 [D²CSG 输入索引](d2csg/manifest.json)。部署版本、检查点和运行参数见 [结果索引](notebook_baseline_results.json)。CAD-Recode 和 cadrille 共用 PyTorch 2.5.1+cu121 环境，在 V100 上使用 FP16 与 SDPA。Point2Cyl 曾使用项目内 `.venv`，复用 `d2csg` 的 Python 3.7 和 PyTorch 1.13.1+cu117，Chamfer CUDA 扩展安装在该 `.venv` 中。
 
-CADFit 在 2026-12-10 完成从旧同级目录的迁移。迁移阶段核验了原件与副本、版本及 Python 3.10.12 依赖。`cadfit/full_20261207` 与 `cadfit/test` 的登记目标分别为 `/pub/data/ruancz/CADFit/bench_20261207` 和 `/pub/data/ruancz/CADFit/test_00025183`。先导配置保留了旧运行命令。[先导配置](cadfit/deployment.json) · [批量汇总](cadfit/notebook_summary.json) · [协议与计时口径](baseline.md#211-cadfit-几何基线)
+CADFit 的 [几何版](cadfit/geometry/notebook) 和 [学习版](cadfit/learned/notebook) 分开存放。先导样本 [00025183](cadfit/geometry/notebook/00025183) 已并入几何版。[先导配置](cadfit/deployment.json) · [几何版汇总](cadfit/notebook_summary.json) · [学习版汇总](cadfit/learned/summary.json)
 
 ## 3. NeurCADRecon 几何复核
 
@@ -50,7 +56,7 @@ CADFit 在 2026-12-10 完成从旧同级目录的迁移。迁移阶段核验了�
 | 600 步与 3,600 步对照 | `00024082` | IoU 由 0.957 升至 0.990。 |
 | 600 步与 3,600 步对照 | `00025611` | IoU 由 0.222 升至 0.286，缺失体素仍占参考体素约 71.1%，连通分量由 1 个增加至 10 个。 |
 
-采样域扩展修复了已复现的截断问题。延长拟合的收益因样本而异，短预算结果登记为诊断数据，正式对比需要按确定的拟合协议复核全量。复跑文件分别位于 [采样域对照](neurcadrecon/test_clip_recheck) 和 [拟合预算对照](neurcadrecon/test_budget_recheck)。
+采样域扩展修复了已复现的截断问题。延长拟合的收益因样本而异，短预算结果登记为诊断数据，正式对比需要按确定的拟合协议复核全量。两组复跑数据见[几何复核汇总](neurcadrecon/geometry_recheck.json)。
 
 ## 4. Point2Cyl 几何诊断
 
@@ -62,7 +68,7 @@ Notebook 归档采用 Fusion Gallery 主干、独立预训练 IGR、8,192 个表
 | `00023435` 固定草图及拉伸参数，三维网格 128 → 256 | 网格 IoU 为 0.172374 → 0.172468。 |
 | 相同 Fusion 主干，8 件 Fusion Gallery 与 4 件 ABC | 逐件平均无向法向角误差的中位数分别为 7.39° 和 10.16°。两组沿用各自点采样方式。 |
 
-本地适配器只支持并集。参考模型的减法孔洞可能被填平，`00025063` 的轴向射线复核观察到这一现象。域差异和输出规则均影响结果，现有小样本对照无法确定边界模糊的单一原因。论文报告应注明使用本地并集适配版本。逐件分数与对照网格见 [geometry_diagnosis.json](point2cyl/geometry_diagnosis.json) 和 [诊断产物](point2cyl/diagnosis)。官方权重与可视化流程见 [项目源码](https://github.com/mikacuy/point2cyl/blob/main/visualizer.py)。
+本地适配器只支持并集。参考模型的减法孔洞可能被填平，`00025063` 的轴向射线复核观察到这一现象。域差异和输出规则均影响结果，现有小样本对照无法确定边界模糊的单一原因。论文报告应注明使用本地并集适配版本。逐件分数见[诊断汇总](point2cyl/geometry_diagnosis.json)。官方权重与可视化流程见 [项目源码](https://github.com/mikacuy/point2cyl/blob/main/visualizer.py)。
 
 ## 5. Ours 的 Notebook 结果
 

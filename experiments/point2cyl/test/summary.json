@@ -1,0 +1,28 @@
+{
+  "method": "Point2Cyl + IGR, union-only",
+  "input_source": "/home/ruancz/project/segmentation_reconstruct/mesh_segmentation.ipynb",
+  "notebook_commit": "64cc88c191a96c9acd8e3c425f1049cd94a73691",
+  "working_notebook_bytes": 0,
+  "inputs": 32,
+  "reconstruction_status": {
+    "ok": 32
+  },
+  "watertight": 32,
+  "positive_volume": 32,
+  "notebook_groups": {
+    "success": 20,
+    "extrusion_or_csg": 7,
+    "fail": 1,
+    "difficult_for_csg": 4
+  },
+  "requested_destination": "/home/ruancz/project/segmentation_reconstruct/experiments/point2cyl/test",
+  "non_watertight_cases": [],
+  "files_per_case": [
+    "reconstruction.obj",
+    "reconstruction.json",
+    "profiles.npz",
+    "report.json"
+  ],
+  "requested_destination_error": "[Errno 122] Disk quota exceeded: '/home/ruancz/project/segmentation_reconstruct/experiments/point2cyl'",
+  "published_destination": "/pub/data/ruancz/Point2Cyl/experiments/point2cyl/test"
+}

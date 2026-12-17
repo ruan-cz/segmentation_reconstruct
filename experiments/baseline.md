@@ -1,5 +1,21 @@
 # Baseline 与实验清单
 
+## 2026-12-17 CADFit Notebook：几何版与学习版（阶段实跑）
+
+冻结 [32 件源 OBJ 清单](point2cyl/test/manifest.json)，按 ID 配对。沿用第 2.11 节几何结果（含先导 00025183），学习版仅跑 Notebook，未跑 ABC。上游版本见 [部署记录](cadfit/deployment.json)，本地工作树 [启动器](cadfit/learned.py) 生成隔离流水线，[适配器](notebook_baselines/cadfit.py) 固定种子 0、单轮迭代、每件限时 3600 秒，5 路并发，每路 12 个内部 worker。学习版启用 --filter-sketches，使用本地 DINOv2 与 MLP，batch 16；filter.log 的 FILTER_COMPLETED 确认打分，不允许静默退回几何版。表面采样 8192、seed 0，体素评分 48／96；原生 IoU 与外部体素 IoU 分列。
+
+| 口径 | 几何 | 学习 |
+|---|---:|---:|
+| 成功／超时／失败（各 32） | 28／4／0 | 26／5／1 |
+| 有效 IoU@96 均值 | 0.98121（26） | 0.94883（25） |
+| 共同可评分 20 件 IoU@96 均值 | 0.97779 | 0.97238 |
+| 共同成功 23 件原生秒数均值／中位数 | 1146.49／1069.85 | 1030.04／640.27 |
+| 完整计时 19 件端到端秒数均值／中位数 | 1191.72／1077.48 | 1223.05／645.64 |
+
+[配对 CSV](cadfit/learned_vs_geometry.csv) 的 delta 为学习减几何。20 件中学习提升 1、持平 14、下降 5；原生耗时 17/23 更短，但端到端均值未降低。两批负载未控制，成功配对排除了超时。cadfit_seconds 来自原生 duration；seconds 含导出与评分。中断后恢复 5 件原生输出，4 件成功，仅恢复阶段计时不能充当全程耗时；00024036 无有效操作。00140400、00140553 输入阶段异常后补跑成功；00140756 学习版网格不封闭，缺体素分数。
+
+[几何逐件](cadfit/geometry/notebook) · [几何表](cadfit/notebook_results.csv) · [学习逐件](cadfit/learned/notebook) · [学习表](cadfit/learned/notebook.csv) · [学习汇总](cadfit/learned/summary.json)。逐件查 report.json、timing.json 和 reconstruction.{obj,step,py}。本轮文档静态核对见 [部署登记](deployment_status.md)。
+
 本文统一管理分割、CSG／程序重建及消融实验。所有方法必须采用相同的输入、尺度归一化、表面采样、占据网格和计时口径；不适用的指标记为 `N/A`，不得记为 0。
 
 > 进度约定：`0%` 表示尚未开始部署；已有本地工作区但本轮未运行的项目记为“已有／未核实”，不能按历史文件推断完成比例。部署完成不等于实验完成。
@@ -223,7 +239,7 @@ Notebook 32 件均有结局，28 件导出程序、OBJ 与可验证 STEP，4 件
 
 历史 Ours（2026-11-30 的 SCAD 导出 OBJ）与 CADFit 相同 28 件的对照中，Ours 分割加 CSG 平均 39.1 秒，CADFit 上游平均 1167.1 秒。24 件双方均水密，共同网格平均 IoU@96 为 0.7730／0.9798。在双方都有 STEP 的 26 件上，STEP 回读实体总数为 34／110。这两张表对应历史 Ours 的几何和计时口径。[质量与耗时](compare/notebook_ours_comparison.csv) · [实体计数](compare/notebook_ours_step_solids.csv)
 
-CADFit 的历史迁移目标为 `/pub/data/ruancz/CADFit`，兼容入口为 `../csg/CADFit`。历史原件分别在该目录的 `bench_20261207/` 和 `test_00025183/`。本次交接的主机缺少迁移目标，仓库内仍可读 Notebook 逐件表和历史汇总。适配器用 `TemporaryDirectory` 隔离每件模型的固定临时文件名，获授权重跑时将 `TMPDIR` 指向家目录或数据盘允许范围内的可写目录。[适配器](notebook_baselines/cadfit.py) · [先导配置](cadfit/deployment.json) · [批量报告](cadfit/notebook_summary.json) · [逐件 CSV](cadfit/notebook_results.csv)
+CADFit 的 Notebook 结果按方法分开存放：[几何版](cadfit/geometry/notebook) · [学习版](cadfit/learned/notebook) · [学习版汇总](cadfit/learned/summary.json)。先导样本 `00025183` 已并入几何版。学习版的 `filter.log` 中以 `FILTER_COMPLETED` 确认分类器运行完成。恢复原生结果的样本没有完整的端到端计时，逐件 CSV 的 `seconds` 留空。[适配器](notebook_baselines/cadfit.py) · [先导配置](cadfit/deployment.json) · [几何版汇总](cadfit/notebook_summary.json) · [几何版逐件 CSV](cadfit/notebook_results.csv)
 
 ### 2.12 解析圆角与沉孔的 Notebook 配对回归
 
@@ -281,7 +297,7 @@ Notebook 32 件由 cadrille 的源 OBJ 清单恢复，ID 与 CADFit 清单、Our
 
 沿用第 2.13 节的 32 件清单、预处理缓存、上游运行快照和四阶段训练预算。保留已经从头训练的 `00023435`，其余 31 件各自从随机初始化开始。原生 CSG 和占据场评估按模型完成后写入报告。历史检查点批次的报告作为前一次实验归档保留。 [现用逐件结果](d2csg/fresh_train/results.csv) · [批次状态和时间汇总](d2csg/fresh_train/summary.json) · [本轮占据场逐件结果](d2csg/fresh_train_field/results.csv)
 
-首轮运行受家目录配额限制而中断。已完成的 7 件保留，检查点迁到 `/pub/data/ruancz/D2CSG/notebook_20261213/fresh_train_31/`。剩余 24 件使用数据盘目录 `fresh_train_resume/` 重新运行，[首轮报告](d2csg/fresh_train_first_attempt/summary.json) 保留中断记录。
+首轮运行受家目录配额限制而中断。已完成的 7 件保留，检查点迁到 `/pub/data/ruancz/D2CSG/notebook_20261213/fresh_train_31/`。剩余 24 件使用数据盘目录 `fresh_train_resume/` 重新运行，[首轮报告](d2csg/fresh_train/first_attempt_summary.json) 保留中断记录。
 
 每件分别记录训练、测试、导出、评分和总墙钟时间。测试计时从启动 phase-3 测试进程开始，直到上游开始 CSG 网格重建，涵盖数据和检查点读取、模型求值及基元筛选。原生导出从该节点计至测试进程退出。体素和表面评分、占据场复核另计。单件总时间包含准备、读回和占据场复核，整批墙钟把多个样例并行的时间只计一次，覆盖初次启动至最终结束。另列各次实际运行时间之和，供核对迁移和恢复造成的停顿。`00023435` 的历史先导保留原记录，其中测试与导出是合并计时。
 

@@ -1,0 +1,111 @@
+{
+  "migrated": [
+    {
+      "project": "experiments/cadrille/test",
+      "original": "/pub/data/ruancz/cadrille/test"
+    },
+    {
+      "project": "experiments/cad-recode/test",
+      "original": "/pub/data/ruancz/cad-recode/test"
+    },
+    {
+      "project": "experiments/secad-net/test",
+      "original": "/pub/data/ruancz/secad-net/test"
+    },
+    {
+      "project": "experiments/neurcadrecon/test",
+      "original": "/pub/data/ruancz/NeurCADRecon/test"
+    },
+    {
+      "project": "experiments/point2cyl/test",
+      "original": "/pub/data/ruancz/Point2Cyl/experiments/point2cyl/test"
+    },
+    {
+      "project": "experiments/cadfit/geometry/notebook",
+      "original": "/pub/data/ruancz/CADFit/bench_20261207/notebook"
+    },
+    {
+      "project": "experiments/ours/notebook_20261130",
+      "original": "/pub/data/ruancz/Ours/notebook_20261130"
+    },
+    {
+      "project": "experiments/ours/shared_patch_20261208_reports",
+      "original": "/pub/data/ruancz/Ours/shared_patch_20261208_reports"
+    }
+  ],
+  "d2csg_materialized": 117,
+  "d2csg_missing": [
+    "experiments/d2csg/fresh_train/00023576/csg.npz",
+    "experiments/d2csg/fresh_train/00023576/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00024040/csg.npz",
+    "experiments/d2csg/fresh_train/00024040/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00024082/csg.npz",
+    "experiments/d2csg/fresh_train/00024082/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00024132/csg.npz",
+    "experiments/d2csg/fresh_train/00024132/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00024961/csg.npz",
+    "experiments/d2csg/fresh_train/00024961/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00025183/csg.npz",
+    "experiments/d2csg/fresh_train/00025183/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00025611/csg.npz",
+    "experiments/d2csg/fresh_train/00025611/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00025633/csg.npz",
+    "experiments/d2csg/fresh_train/00025633/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00025710/csg.npz",
+    "experiments/d2csg/fresh_train/00025710/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00025728/csg.npz",
+    "experiments/d2csg/fresh_train/00025728/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00025749/csg.npz",
+    "experiments/d2csg/fresh_train/00025749/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00026055/csg.npz",
+    "experiments/d2csg/fresh_train/00026055/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00026133/csg.npz",
+    "experiments/d2csg/fresh_train/00026133/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00140400/csg.npz",
+    "experiments/d2csg/fresh_train/00140400/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00140553/csg.npz",
+    "experiments/d2csg/fresh_train/00140553/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00140710/csg.npz",
+    "experiments/d2csg/fresh_train/00140710/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00140750/csg.npz",
+    "experiments/d2csg/fresh_train/00140750/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00140756/csg.npz",
+    "experiments/d2csg/fresh_train/00140756/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00140919/csg.npz",
+    "experiments/d2csg/fresh_train/00140919/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00140923/csg.npz",
+    "experiments/d2csg/fresh_train/00140923/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00140936/csg.npz",
+    "experiments/d2csg/fresh_train/00140936/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00140967/csg.npz",
+    "experiments/d2csg/fresh_train/00140967/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00140982/csg.npz",
+    "experiments/d2csg/fresh_train/00140982/reconstruction.obj",
+    "experiments/d2csg/fresh_train/00141097/csg.npz",
+    "experiments/d2csg/fresh_train/00141097/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00023576/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00024040/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00024082/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00024132/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00024961/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00025183/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00025611/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00025633/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00025710/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00025728/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00025749/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00026055/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00026133/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00140400/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00140553/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00140710/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00140750/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00140756/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00140919/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00140923/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00140936/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00140967/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00140982/reconstruction.obj",
+    "experiments/d2csg/fresh_train_field/00141097/reconstruction.obj"
+  ]
+}

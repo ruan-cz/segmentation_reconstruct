@@ -1,0 +1,7 @@
+00023792 ok 
+00025183 timeout TimeoutError: Per-case time limit reached
+00140553 failed ValueError: string is not a file: `/home/ruancz/project/segmentation_reconstruct/experiments/cadfit/learned/notebook/00140553/input/00140553.stl`
+00140982 ok 
+00024132 ok 
+00026133 ok 
+00140553 ok 

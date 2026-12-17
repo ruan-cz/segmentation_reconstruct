@@ -1,0 +1,32 @@
+{
+  "id": "00024448",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024448_274a7c9d6def4a699961a747_trimesh_002.obj",
+  "notebook_group": "success",
+  "active_input": false,
+  "seconds": 968.8367598513141,
+  "status": "ok",
+  "vertices": 129,
+  "faces": 259,
+  "watertight": false,
+  "cadfit_iou": 0.96296196355367,
+  "iterations": 1,
+  "solids": 8,
+  "reference_watertight": true,
+  "score_status": "partial",
+  "surface_metrics": {
+    "surface_distance_mean": 0.006190117649693459,
+    "surface_distance_p95": 0.011940073994715165,
+    "normal_consistency": 0.9547552005127241,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "voxel_metrics": {},
+  "voxel_errors": {
+    "48": "prediction must be a nonempty watertight mesh",
+    "96": "prediction must be a nonempty watertight mesh"
+  },
+  "cadfit_wall_seconds": 968.178732550703,
+  "cadfit_seconds": 962.7273020744324,
+  "reconstruction_seconds": 968.7780724093318,
+  "scoring_seconds": 0.03810575697571039
+}

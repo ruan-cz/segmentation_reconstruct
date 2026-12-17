@@ -1,0 +1,8 @@
+{
+  "status": "failed",
+  "error": "ValueError: CSG evaluation produced no valid, geometry-consistent B-rep after retries: B-rep/IR occupancy IoU=0.966265 < 0.995",
+  "id": "00024961",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024961_e26f4b039c6c48c9878b21fe_trimesh_000.obj",
+  "csg": "/home/ruancz/project/segmentation_reconstruct/experiments/ours/test/00024961/csg.json",
+  "seconds": 57.55978100490756
+}

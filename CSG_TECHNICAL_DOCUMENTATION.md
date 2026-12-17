@@ -1,5 +1,11 @@
 # MeshSegment CSG 重建技术文档
 
+## 2026-12-17 草图表达：现状与待办
+
+现行 [select_sketch_expression](csg/csg_core/sketch_expression.py) 的 quality 分支直接返回原 IR。compact 用参考网格包围盒对角线作为简化尺度，调用 _compact_sketch；参考体未闭合、没有候选或评分不足时保留原 IR。源网格、原 IR、候选 IR 共用联合包围盒。在 48 和 96 两个分辨率上，源 IoU 降幅及 1 − IoU(候选, 原 IR) 均不得超过 max_iou_loss（数值余量 1e-12）。这是整体验收预算，不是邻接曲线相似度阈值。
+
+待实现：从两套 test/00024792/csg.json 核对 extrusion sketch 分段，参考 surface 合并方法，反复重拟合相邻段，直到没有可接受的合并。quality 要求质量不下降；compact 允许小幅下降，局部阈值尚未标定。后续需检查闭环首尾、保留尖角、累计误差和合并前后段数及质量。尚未实现或验证，现有 33 件 × 2 主表不能作为新算法结果。
+
 > 本文档描述从分割后的三角网格（segmented PLY）到 CSG IR、SCAD、STEP 与 OBJ 的技术流程。
 > 依据当前代码核实整理（`csg/graph_construct.py`、`primitive_fitting/fitting.py`、`primitive_fitting/geometry_primitive.py`、`csg/csg_core/`、`csg/csg_reconstruction.py`、`csg_process.ipynb`）。
 > 2026-12-13 静态核对 HEAD `2d3b85e` 与当前工作区。跨组件支撑复核见第 10.10 节，新版圆角、沉孔和正式几何导出回归见第 10.11 节，逐件来源见 [实验归档](experiments/baseline.md)。

@@ -1,0 +1,10 @@
+{
+  "id": "00024036",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024036_de448e53313b4faa9dff2245_trimesh_003.obj",
+  "notebook_group": "success",
+  "active_input": false,
+  "seconds": 0.27668023109436035,
+  "status": "failed",
+  "error": "ValueError: no valid operations",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ruancz/project/segmentation_reconstruct/experiments/notebook_baselines/common.py\", line 60, in run_cases\n    details = predict(Path(case[\"source\"]), output)\n  File \"/home/ruancz/project/segmentation_reconstruct/experiments/notebook_baselines/cadfit.py\", line 219, in predict\n    mesh, reference, details = reconstruct(source, output, timing)\n  File \"/home/ruancz/project/segmentation_reconstruct/experiments/notebook_baselines/cadfit.py\", line 178, in reconstruct\n    raise ValueError(native.get(\"note\", \"Incomplete CADFit output\"))\nValueError: no valid operations\n"
+}

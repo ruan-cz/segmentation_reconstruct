@@ -1,0 +1,1954 @@
+🔍 Found 1 STL files in /home/ruancz/project/segmentation_reconstruct/experiments/cadfit/learned/notebook/00025063/input/
+📁 Output → /tmp/cadfit-00025063-puzpovfa/output/
+
+================================================================================
+[1/1] Processing: 00025063.stl
+================================================================================
+
+################################################################################
+PROCESSING: 00025063.stl
+STL ID: 00025063
+Full path: /home/ruancz/project/segmentation_reconstruct/experiments/cadfit/learned/notebook/00025063/input/00025063.stl
+################################################################################
+📉 Decimated input 35,112 → 30,000 faces (fast_simplification) → /tmp/cadfit-00025063-puzpovfa/output/00025063/decimated_input.stl
+
+🚀 INITIAL RECONSTRUCTION
+================================================================================
+
+🔧 Checking mesh integrity...
+✓ Mesh is watertight
+
+📐 Step 1/7: Extracting planar contours...
+
+============================================================
+Running: Extract planar contours
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_planar_contours.py /tmp/cadfit-00025063-puzpovfa/output/00025063/decimated_input.stl --out /tmp/cadfit-00025063-puzpovfa/output/00025063/planar_contours.json --delta 0.01 --normalize
+============================================================
+Loaded mesh: 15000 vertices, 30000 faces
+Remeshed mesh: 60000 vertices, 120000 faces
+Normalized mesh: center=[0.0, -1.1175870895385742e-07, -4.023313522338867e-07], max_dim=0.728401, scale=2.74574
+Sampling 10000 points on surface...
+Sampled 10000 surface points
+Detecting planar regions...
+Analyzing 10000 surface points...
+Found 24 normal clusters
+  Found plane: 302 faces, 320 points, residual: 0.0000
+  Found plane: 28 faces, 30 points, residual: 0.0012
+  Found plane: 1245 faces, 1290 points, residual: 0.0000
+  Found plane: 610 faces, 629 points, residual: 0.0000
+  Found plane: 39 faces, 41 points, residual: 0.0012
+  Found plane: 382 faces, 410 points, residual: 0.0000
+  Found plane: 266 faces, 274 points, residual: 0.0000
+  Found plane: 291 faces, 301 points, residual: 0.0000
+  Found plane: 1211 faces, 1303 points, residual: 0.0000
+  Found plane: 98 faces, 101 points, residual: 0.0024
+  Found plane: 34 faces, 37 points, residual: 0.0009
+  Found plane: 145 faces, 151 points, residual: 0.0000
+  Found plane: 585 faces, 604 points, residual: 0.0000
+  Found plane: 43 faces, 48 points, residual: 0.0013
+  Found plane: 356 faces, 367 points, residual: 0.0000
+  Found plane: 165 faces, 176 points, residual: 0.0000
+  Found plane: 304 faces, 317 points, residual: 0.0000
+  Found plane: 45 faces, 48 points, residual: 0.0000
+  Found plane: 50 faces, 55 points, residual: 0.0005
+  Found plane: 29 faces, 30 points, residual: 0.0003
+  Found plane: 33 faces, 36 points, residual: 0.0000
+  Found plane: 62 faces, 66 points, residual: 0.0016
+  Found plane: 44 faces, 44 points, residual: 0.0005
+  Found plane: 40 faces, 41 points, residual: 0.0003
+  Found plane: 29 faces, 31 points, residual: 0.0004
+Found 25 planar regions
+Removing duplicate planes...
+  Removing duplicate plane 7: normal similarity = 1.000000, distances = 0.000000, 0.000000
+    Replaced with plane 7 (more faces: 291 vs 266)
+  Removing duplicate plane 14: normal similarity = 1.000000, distances = 0.000000, 0.000000
+    Replaced with plane 14 (more faces: 356 vs 145)
+  Removing duplicate plane 15: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 16: normal similarity = 1.000000, distances = 0.000000, 0.000000
+    Replaced with plane 16 (more faces: 304 vs 302)
+  Removing duplicate plane 17: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 18: normal similarity = 0.984209, distances = 0.008563, 0.008806
+    Replaced with plane 18 (more faces: 50 vs 39)
+  Removing duplicate plane 19: normal similarity = 0.990454, distances = 0.005348, 0.005476
+  Removing duplicate plane 20: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 22: normal similarity = 0.982422, distances = 0.009913, 0.009576
+    Replaced with plane 22 (more faces: 44 vs 34)
+  Removing duplicate plane 23: normal similarity = 0.983660, distances = 0.008473, 0.009677
+After deduplication: 15 unique planar regions
+Processing 15 planes using 30 workers...
+Worker processing plane 4
+  Worker 4: Extracted 1 contour loops
+Worker processing plane 1
+  Worker 1: Extracted 1 contour loops
+Worker processing plane 7
+  Worker 7: Extracted 1 contour loops
+Worker processing plane 11
+  Worker 11: Extracted 1 contour loops
+Worker processing plane 12
+  Worker 12: Extracted 1 contour loops
+Worker processing plane 6
+  Worker 6: Extracted 1 contour loops
+Worker processing plane 5
+  Worker 5: Extracted 1 contour loops
+Worker processing plane 13
+  Worker 13: Extracted 1 contour loops
+Worker processing plane 2
+  Worker 2: Extracted 1 contour loops
+Worker processing plane 15
+  Worker 15: Extracted 1 contour loops
+Worker processing plane 9
+  Worker 9: Extracted 1 contour loops
+Worker processing plane 14
+  Worker 14: Extracted 1 contour loops
+Worker processing plane 10
+  Worker 10: Extracted 1 contour loops
+Parallel processing completed in 1.65 seconds
+
+Collected 19 total entries before parallel duplicate removal
+  - 17 individual loop entries
+  - 2 grouped loop entries
+
+Saved 19 entries to /tmp/cadfit-00025063-puzpovfa/output/00025063/planar_contours.json
+  - 17 individual loop entries
+  - 2 grouped loop entries
+  - 0 failed planes
+
+Summary by plane:
+  Plane 1: 1 individual + 0 grouped entries
+  Plane 2: 1 individual + 0 grouped entries
+  Plane 3: 2 individual + 1 grouped entries
+  Plane 4: 1 individual + 0 grouped entries
+  Plane 5: 1 individual + 0 grouped entries
+  Plane 6: 1 individual + 0 grouped entries
+  Plane 7: 1 individual + 0 grouped entries
+  Plane 8: 2 individual + 1 grouped entries
+  Plane 9: 1 individual + 0 grouped entries
+  Plane 10: 1 individual + 0 grouped entries
+  Plane 11: 1 individual + 0 grouped entries
+  Plane 12: 1 individual + 0 grouped entries
+  Plane 13: 1 individual + 0 grouped entries
+  Plane 14: 1 individual + 0 grouped entries
+  Plane 15: 1 individual + 0 grouped entries
+
+Performance summary:
+  Total processing time: 1.65 seconds
+  Average time per plane: 0.11 seconds
+  Workers used: 30
+✓ SUCCESS (4.6s)
+
+🔄 Step 2/7: Splitting planar contours loops...
+
+============================================================
+Running: Split planar loops
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/split_loops.py /tmp/cadfit-00025063-puzpovfa/output/00025063/planar_contours.json --group-contained --out /tmp/cadfit-00025063-puzpovfa/output/00025063/planar_loops_split.json
+============================================================
+Read 19 sketch entries from /tmp/cadfit-00025063-puzpovfa/output/00025063/planar_contours.json
+Discovered 21 total loops
+Wrote 19 entries to /tmp/cadfit-00025063-puzpovfa/output/00025063/planar_loops_split.json (mode: group-contained)
+  - 17 entries with single loops
+  - 2 entries with grouped loops
+✓ SUCCESS (0.4s)
+
+📏 Step 3/7: Extracting axis-aligned sketches...
+
+============================================================
+Running: Extract axis-aligned sketches
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py /tmp/cadfit-00025063-puzpovfa/output/00025063/decimated_input.stl --out /tmp/cadfit-00025063-puzpovfa/output/00025063/axis_sketches.json --axis-slices 5 --normalize
+============================================================
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+Error processing slice at [-1.0, 0.0, 0.0]: Line.discrete() missing 1 required positional argument: 'vertices'
+  Filtered out rectangular loop 0 at [-5.00000000069889e-07, 0.0, 0.0]
+  Filtered out rectangular loop 1 at [-5.00000000069889e-07, 0.0, 0.0]
+Error processing slice at [0.999999, 0.0, 0.0]: Line.discrete() missing 1 required positional argument: 'vertices'
+  Filtered out rectangular loop 0 at [0.0, 0.0, -0.4330220627804806]
+  Filtered out rectangular loop 1 at [0.0, 0.0, -0.4330220627804806]
+  Filtered out rectangular loop 0 at [0.0, 0.0, 0.43302106278048047]
+  Filtered out rectangular loop 1 at [0.0, 0.0, 0.43302106278048047]
+wrote 8 sections to /tmp/cadfit-00025063-puzpovfa/output/00025063/axis_sketches.json
+✓ SUCCESS (1.6s)
+
+🔄 Step 4/7: Splitting axis-aligned sketches loops...
+
+============================================================
+Running: Split axis loops
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/split_loops.py /tmp/cadfit-00025063-puzpovfa/output/00025063/axis_sketches.json --group-contained --out /tmp/cadfit-00025063-puzpovfa/output/00025063/axis_loops_split.json
+============================================================
+Read 8 sketch entries from /tmp/cadfit-00025063-puzpovfa/output/00025063/axis_sketches.json
+Discovered 15 total loops
+Wrote 10 entries to /tmp/cadfit-00025063-puzpovfa/output/00025063/axis_loops_split.json (mode: group-contained)
+  - 6 entries with single loops
+  - 4 entries with grouped loops
+✓ SUCCESS (1.0s)
+
+🔗 Step 4b/7: Combining split loops from both sources...
+✓ Combined 19 planar + 10 axis → 26 (3 dropped as nested)
+
+🔗 Step 4c/7: Preparing axis sketches for revolve detection (unsplit)...
+✓ Saved 8 sketches for revolve analysis
+
+🤖 Filtering loops with DINOv2+MLP classifier...
+
+📊 Step 5/7: Running translation analysis...
+
+============================================================
+Running: Translation analysis
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/analyze_loop_translation.py /tmp/cadfit-00025063-puzpovfa/output/00025063/loops_split.json /tmp/cadfit-00025063-puzpovfa/output/00025063/decimated_input.stl --output-folder /tmp/cadfit-00025063-puzpovfa/output/00025063/translation_analysis --num-workers 12 --no-plots --normalize
+============================================================
+Loading STL file: /tmp/cadfit-00025063-puzpovfa/output/00025063/decimated_input.stl
+Normalizing mesh...
+Sampling 100000 points on surface...
+  Sampled 100000 surface points
+Loading loops from: /tmp/cadfit-00025063-puzpovfa/output/00025063/loops_split.json
+Found 4 sketches
+
+Processing sketches in parallel with 12 workers...
+
+Processing Sketch 0 (1 loops)...
+  Loop 0: 1098 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/translation_analysis/sketch_0_intervals.json
+
+Processing Sketch 2 (1 loops)...
+  Loop 0: 1350 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/translation_analysis/sketch_2_intervals.json
+
+Processing Sketch 1 (2 loops)...
+  Loop 0: 1098 points -   Loop 1: 684 points -   MEAN: Min CD=0.004996 at t=-0.01, 2nd min CD=0.005479 at t=-0.72
+  Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/translation_analysis/sketch_1_intervals.json
+
+Processing Sketch 3 (2 loops)...
+  Loop 0: 1350 points -   Loop 1: 761 points -   MEAN: Min CD=0.004999 at t=-0.01, 2nd min CD=0.005467 at t=-0.72
+  Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/translation_analysis/sketch_3_intervals.json
+Completed 1/4 sketches
+Completed 2/4 sketches
+Completed 3/4 sketches
+Completed 4/4 sketches
+
+Saved combined intervals to: /tmp/cadfit-00025063-puzpovfa/output/00025063/translation_analysis/all_intervals.json
+
+Saved summary results to: /tmp/cadfit-00025063-puzpovfa/output/00025063/translation_analysis/translation_analysis_summary.json
+
+================================================================================
+SUMMARY STATISTICS
+================================================================================
+Total loops analyzed: 6
+
+Minimum CD statistics:
+  Mean: 0.004830
+  Median: 0.004936
+  Min: 0.004535
+  Max: 0.005008
+
+Optimal translation factor statistics:
+  Mean: -0.128
+  Median: -0.010
+  Min: -0.430
+  Max: -0.010
+
+CD at zero translation:
+  Mean: 1.265937
+  Median: 1.265962
+
+Saved overall distribution plot: /tmp/cadfit-00025063-puzpovfa/output/00025063/translation_analysis/overall_distributions.png
+✓ SUCCESS (3.0s)
+
+🔄 Step 6/7: Running revolve analysis...
+
+============================================================
+Running: Revolve analysis
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/analyze_revolve_axis.py /tmp/cadfit-00025063-puzpovfa/output/00025063/loops_split_revolve.json /tmp/cadfit-00025063-puzpovfa/output/00025063/decimated_input.stl --output-folder /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis --num-workers 12 --angle-min 0 --angle-max 90 --step 90 --cd-threshold 0.01 --no-plots --normalize
+============================================================
+Loading STL file: /tmp/cadfit-00025063-puzpovfa/output/00025063/decimated_input.stl
+Normalizing mesh...
+Sampling 100000 points on surface...
+  Sampled 100000 surface points
+Loading loops from: /tmp/cadfit-00025063-puzpovfa/output/00025063/loops_split_revolve.json
+Found 8 sketches
+
+Processing sketches in parallel with 12 workers...
+
+Processing Sketch 7 (1 loops)...
+  Found 1 symmetry axes
+  Axis 0: angle=117.3°, ratio=0.959 - All CD < 0.01, saved simplified: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_7_axis_0_simplified.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal - All orthogonal CD < 0.01, saved simplified: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_7_axis_0_ortho_simplified.json
+
+Processing Sketch 3 (2 loops)...
+  Found 2 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_3_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_3_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_3_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_3_axis_1_ortho_intervals.json
+
+Processing Sketch 4 (2 loops)...
+  Found 2 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_4_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_4_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_4_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_4_axis_1_ortho_intervals.json
+
+Processing Sketch 6 (2 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_6_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_6_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_6_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_6_axis_1_ortho_intervals.json
+  Axis 2: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_6_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_6_axis_2_ortho_intervals.json
+  Axis 3: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_6_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_6_axis_3_ortho_intervals.json
+
+Processing Sketch 1 (2 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_1_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_1_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_1_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_1_axis_1_ortho_intervals.json
+  Axis 2: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_1_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_1_axis_2_ortho_intervals.json
+  Axis 3: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_1_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_1_axis_3_ortho_intervals.json
+
+Processing Sketch 2 (2 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_2_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_2_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_2_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_2_axis_1_ortho_intervals.json
+  Axis 2: angle=123.1°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_2_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_2_axis_2_ortho_intervals.json
+  Axis 3: angle=33.1°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_2_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_2_axis_3_ortho_intervals.json
+
+Processing Sketch 5 (2 loops)...
+  Found 6 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_5_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_5_axis_0_ortho_intervals.json
+  Axis 1: angle=45.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_5_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_5_axis_1_ortho_intervals.json
+  Axis 2: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_5_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_5_axis_2_ortho_intervals.json
+  Axis 3: angle=135.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_5_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_5_axis_3_ortho_intervals.json
+  Axis 4: angle=145.8°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_5_axis_4_intervals.json
+
+  Axis 4 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_5_axis_4_ortho_intervals.json
+  Axis 5: angle=55.8°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_5_axis_5_intervals.json
+
+  Axis 5 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_5_axis_5_ortho_intervals.json
+
+Processing Sketch 0 (2 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_0_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_0_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_0_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_0_axis_1_ortho_intervals.json
+  Axis 2: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_0_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_0_axis_2_ortho_intervals.json
+  Axis 3: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_0_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/sketch_0_axis_3_ortho_intervals.json
+Completed 1/8 sketches
+Completed 2/8 sketches
+Completed 3/8 sketches
+Completed 4/8 sketches
+Completed 5/8 sketches
+Completed 6/8 sketches
+Completed 7/8 sketches
+Completed 8/8 sketches
+
+Saved combined intervals to: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/all_intervals.json
+
+Saved summary results to: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/revolve_analysis_summary.json
+
+================================================================================
+SUMMARY STATISTICS
+================================================================================
+Total axes analyzed: 54
+
+Minimum CD statistics:
+  Mean: 0.004890
+  Median: 0.004904
+  Min: 0.004782
+  Max: 0.005078
+
+Optimal rotation angle statistics:
+  Mean: 0.0°
+  Median: 0.0°
+  Min: 0.0°
+  Max: 0.0°
+
+CD at zero rotation:
+  Mean: 0.004890
+  Median: 0.004904
+
+Saved overall distribution plot: /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis/overall_distributions.png
+✓ SUCCESS (8.0s)
+
+🏗️  Step 7/7: Running greedy CAD reconstruction with precomputed operations...
+
+============================================================
+Running: Greedy CAD reconstruction
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/greedy_search.py /tmp/cadfit-00025063-puzpovfa/output/00025063/loops_split.json /tmp/cadfit-00025063-puzpovfa/output/00025063/loops_split_revolve.json /tmp/cadfit-00025063-puzpovfa/output/00025063/decimated_input.stl /tmp/cadfit-00025063-puzpovfa/output/00025063/translation_analysis /tmp/cadfit-00025063-puzpovfa/output/00025063/revolve_analysis --output-folder /tmp/cadfit-00025063-puzpovfa/output/00025063 --num-workers 12 --normalize
+============================================================
+================================================================================
+STEP 1: Loading pre-computed operations
+================================================================================
+Loading loops from /tmp/cadfit-00025063-puzpovfa/output/00025063/loops_split.json
+Loading revolve loops from /tmp/cadfit-00025063-puzpovfa/output/00025063/loops_split_revolve.json
+
+Processing extrusions from translation analysis (using 12 workers)...
+[-1.  0.  0.] [ 0.  0. -1.] [-0. -1. -0.]
+[-1.  0.  0.] [ 0.  0. -1.] [-0. -1. -0.]
+[-1.  0.  0.] [ 0.  0. -1.] [-0. -1. -0.]
+[1. 0. 0.] [ 0.  0. -1.] [-0.  1. -0.]
+[1. 0. 0.] [ 0.  0. -1.] [-0.  1. -0.]
+[1. 0. 0.] [ 0.  0. -1.] [-0.  1. -0.]
+  Sketch 0: 1 extrusion(s)
+  Sketch 1: 1 extrusion(s)
+  Sketch 2: 1 extrusion(s)
+  Sketch 3: 1 extrusion(s)
+Total extrusions: 4
+
+Processing revolves from revolve analysis (using 12 workers)...
+  Sketch 7: 2 revolve(s)
+Total revolves: 2
+Total operations: 6
+
+Saved precomputed operations to /tmp/cadfit-00025063-puzpovfa/output/00025063/precomputed_operations.json
+
+================================================================================
+STEP 2: Evaluating all operations
+================================================================================
+Loading ground truth: /tmp/cadfit-00025063-puzpovfa/output/00025063/decimated_input.stl
+
+Evaluating operations in parallel (using 12 workers)...
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_7_revolve_0_ortho.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_7_revolve_0_ortho.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_7_revolve_0_ortho.stl
+  sketch_7_revolve_0_ortho: IoU = 0.000000
+  Skipping operation with IoU < 0.0005 (IoU = 0.000000)
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_0_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_0_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_0_interval_0.stl
+  sketch_0_interval_0: IoU = 0.122804
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_2_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_2_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_2_interval_0.stl
+  sketch_2_interval_0: IoU = 0.132063
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_7_revolve_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_7_revolve_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_7_revolve_0.stl
+  sketch_7_revolve_0: IoU = 0.000000
+  Skipping operation with IoU < 0.0005 (IoU = 0.000000)
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_1_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_1_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_1_interval_0.stl
+  sketch_1_interval_0: IoU = 0.822897
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_3_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_3_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/sketch_3_interval_0.stl
+  sketch_3_interval_0: IoU = 0.822976
+
+Successfully evaluated 4/6 operations (filtered IoU >= 0.0005)
+Saved evaluated operations to /tmp/cadfit-00025063-puzpovfa/output/00025063/evaluated_operations.json
+
+================================================================================
+STEP 3: Running greedy IoU-based pruning
+================================================================================
+  Candidate pool: 4 operations (all intervals) vs 4 best-per-sketch
+  - 4 extrusion candidates
+  - 0 revolve candidates
+Found 4 extrusion candidates, calculating volumes...
+Executing CadQuery script: /tmp/tmpgwtpj_qq.py
+Expected output: /tmp/tmpgwtpj_qq.stl
+✓ Successfully generated STL: /tmp/tmpgwtpj_qq.stl
+  Candidate 0: Sketch 0 (pos): IoU=0.122804, h=0.120, vol=0.273636
+Executing CadQuery script: /tmp/tmpsqjcom1h.py
+Expected output: /tmp/tmpsqjcom1h.stl
+✓ Successfully generated STL: /tmp/tmpsqjcom1h.stl
+  Candidate 1: Sketch 1 (pos): IoU=0.822897, h=0.730, vol=0.955747
+Executing CadQuery script: /tmp/tmp0r2lqy3j.py
+Expected output: /tmp/tmp0r2lqy3j.stl
+✓ Successfully generated STL: /tmp/tmp0r2lqy3j.stl
+  Candidate 2: Sketch 2 (pos): IoU=0.132063, h=0.130, vol=0.296453
+Executing CadQuery script: /tmp/tmpuiku4l4a.py
+Expected output: /tmp/tmpuiku4l4a.stl
+✓ Successfully generated STL: /tmp/tmpuiku4l4a.stl
+  Candidate 3: Sketch 3 (pos): IoU=0.822976, h=0.730, vol=0.955800
+
+Sorted 4 extrusion candidates by IoU
+  - 4 extrusion candidates
+  - 0 revolve candidates
+
+Top 5 candidates:
+  1. Sketch 3 (pos): Volume=0.955800, IoU=0.822976, h=0.730
+  2. Sketch 1 (pos): Volume=0.955747, IoU=0.822897, h=0.730
+  3. Sketch 0 (pos): Volume=0.273636, IoU=0.122804, h=0.120
+  4. Sketch 2 (pos): Volume=0.296453, IoU=0.132063, h=0.130
+
+Starting greedy selection process (testing from largest IoU to smallest)...
+  Adding extrude sketch 0 with height 0.730
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_greedy_step_extrude.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_greedy_step_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_greedy_step_extrude.stl
+Step 1: Started with largest IoU extrusion (Volume=0.955800, IoU=0.822976)
+        Combined IoU: 0.822976
+
+Step 2: Testing addition of sketch 1 (pos) with volume 0.955747 (IoU 0.822897)
+  Adding extrude sketch 0 with height 0.730
+  Adding extrude sketch 1 with height 0.730
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.827354
+        ✓ Kept extrusion (improvement: 0.004378)
+
+Step 3: Testing addition of sketch 0 (pos) with volume 0.273636 (IoU 0.122804)
+  Adding extrude sketch 0 with height 0.730
+  Adding extrude sketch 1 with height 0.730
+  Adding extrude sketch 2 with height 0.120
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.820901
+        ✗ Rejected extrusion (no improvement)
+
+Step 4: Testing addition of sketch 2 (pos) with volume 0.296453 (IoU 0.132063)
+  Adding extrude sketch 0 with height 0.730
+  Adding extrude sketch 1 with height 0.730
+  Adding extrude sketch 2 with height 0.130
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.820851
+        ✗ Rejected extrusion (no improvement)
+
+Greedy selection completed:
+  Selected 2 out of 4 extrusions
+  Final IoU: 0.827354
+
+Starting post-processing: iteratively removing extrusions that increase IoU...
+
+  Iteration 1: Testing removal of each of 2 extrusions in parallel...
+  Adding extrude sketch 0 with height 0.730
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_removal_iter1_test1_extrude.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_removal_iter1_test1_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_removal_iter1_test1_extrude.stl
+  Adding extrude sketch 0 with height 0.730
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_removal_iter1_test0_extrude.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_removal_iter1_test0_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_removal_iter1_test0_extrude.stl
+    Testing removal of extrusion 0 (sketch 3, type pos): IoU 0.827354 -> 0.822897 (gain: -0.004458)
+    Testing removal of extrusion 1 (sketch 1, type pos): IoU 0.827354 -> 0.822976 (gain: -0.004378)
+  ✓ Removed extrusion 1 (sketch 1, type pos): IoU improved by -0.004378
+
+  Post-processing completed: removed 1 out of 2 extrusions
+  Final IoU after post-processing: 0.822976 (improvement: -0.004378)
+  Adding extrude sketch 0 with height 0.730
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_tmp_extrude.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_tmp_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_tmp_extrude.stl
+Saved final IoU (0.822976) to /tmp/cadfit-00025063-puzpovfa/output/00025063/greedy_final_iou.json
+Saved final CadQuery script to /tmp/cadfit-00025063-puzpovfa/output/00025063/best_greedy_parallel.py
+
+  Beam refine over 4 candidates (width=12, depth=8); greedy was 0.822976
+    depth 1: IoU 0.822976 (1 ops)
+    depth 2: IoU 0.827354 (2 ops)
+    depth 3: IoU 0.751881 (3 ops)
+    depth 4: IoU 0.684261 (4 ops)
+  ✓ Beam refine improved IoU: 0.822976 -> 0.827354
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/beam_refined.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/beam_refined.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/beam_refined.stl
+  ✓ Wrote beam-refined reconstruction (2 ops)
+✓ Re-exported best_greedy_parallel.stl as a single watertight solid (volume 0.961247)
+
+Rebuilt best_greedy_parallel.stl IoU vs GT: 0.827354  (vs greedy_tmp 0.827354)
+
+================================================================================
+DONE!
+Final IoU: 0.827354
+================================================================================
+✓ SUCCESS (53.7s)
+  [track] initial reconstruction IoU: 0.827341
+
+🔧 REFINEMENT PHASE: Removing over-reconstruction and adding under-reconstruction
+================================================================================
+
+============================================================
+ITERATION 1
+============================================================
+
+Computing over-reconstruction...
+✓ Mesh is watertight
+✓ Mesh is watertight
+Over-reconstruction volume: 0.000722
+
+Computing under-reconstruction...
+✓ Mesh is watertight
+✓ Mesh is watertight
+Under-reconstruction volume: 0.172038
+
+➕ Processing under-reconstruction (ratio = 0.172038 > 0.02)
+
+🔧 Checking mesh integrity...
+✓ Mesh is watertight
+
+📐 Step 1/7: Extracting planar contours...
+
+============================================================
+Running: Extract planar contours
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_planar_contours.py /tmp/cadfit-00025063-puzpovfa/output/00025063/under_reconstruction_1.stl --out /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/planar_contours.json --delta 0.01
+============================================================
+Loaded mesh: 8805 vertices, 17610 faces
+Remeshed mesh: 8805 vertices, 17610 faces
+Sampling 10000 points on surface...
+Sampled 10000 surface points
+Detecting planar regions...
+Analyzing 10000 surface points...
+Found 69 normal clusters
+  Found plane: 8 faces, 42 points, residual: 0.0000
+  Found plane: 362 faces, 469 points, residual: 0.0000
+  Found plane: 8 faces, 33 points, residual: 0.0000
+  Found plane: 8 faces, 33 points, residual: 0.0000
+  Found plane: 9 faces, 32 points, residual: 0.0000
+  Found plane: 287 faces, 341 points, residual: 0.0000
+  Found plane: 5 faces, 31 points, residual: 0.0000
+  Found plane: 290 faces, 341 points, residual: 0.0000
+  Found plane: 8 faces, 36 points, residual: 0.0000
+  Found plane: 8 faces, 47 points, residual: 0.0000
+  Found plane: 322 faces, 387 points, residual: 0.0000
+  Found plane: 618 faces, 734 points, residual: 0.0000
+  Found plane: 8 faces, 31 points, residual: 0.0000
+  Found plane: 601 faces, 719 points, residual: 0.0000
+  Found plane: 7 faces, 32 points, residual: 0.0000
+  Found plane: 7 faces, 36 points, residual: 0.0000
+  Found plane: 606 faces, 737 points, residual: 0.0000
+  Found plane: 9 faces, 42 points, residual: 0.0000
+  Found plane: 6 faces, 33 points, residual: 0.0000
+  Found plane: 8 faces, 52 points, residual: 0.0000
+  Found plane: 9 faces, 40 points, residual: 0.0000
+  Found plane: 6 faces, 34 points, residual: 0.0000
+  Found plane: 10 faces, 42 points, residual: 0.0000
+  Found plane: 9 faces, 36 points, residual: 0.0000
+  Found plane: 9 faces, 38 points, residual: 0.0000
+  Found plane: 293 faces, 360 points, residual: 0.0000
+  Found plane: 9 faces, 31 points, residual: 0.0000
+  Found plane: 9 faces, 37 points, residual: 0.0000
+  Found plane: 55 faces, 74 points, residual: 0.0000
+  Found plane: 8 faces, 34 points, residual: 0.0000
+  Found plane: 97 faces, 125 points, residual: 0.0000
+  Found plane: 6 faces, 31 points, residual: 0.0000
+  Found plane: 8 faces, 39 points, residual: 0.0000
+  Found plane: 8 faces, 37 points, residual: 0.0000
+  Found plane: 10 faces, 41 points, residual: 0.0000
+  Found plane: 11 faces, 34 points, residual: 0.0000
+  Found plane: 8 faces, 33 points, residual: 0.0000
+  Found plane: 10 faces, 43 points, residual: 0.0000
+  Found plane: 9 faces, 49 points, residual: 0.0000
+  Found plane: 7 faces, 35 points, residual: 0.0000
+  Found plane: 8 faces, 38 points, residual: 0.0000
+  Found plane: 8 faces, 37 points, residual: 0.0000
+  Found plane: 9 faces, 52 points, residual: 0.0000
+  Found plane: 7 faces, 45 points, residual: 0.0000
+  Found plane: 8 faces, 40 points, residual: 0.0000
+  Found plane: 8 faces, 39 points, residual: 0.0000
+  Cluster 42: only 4 faces, skipping
+  Found plane: 8 faces, 38 points, residual: 0.0000
+  Found plane: 8 faces, 32 points, residual: 0.0000
+  Found plane: 9 faces, 36 points, residual: 0.0000
+  Found plane: 8 faces, 31 points, residual: 0.0000
+  Found plane: 9 faces, 54 points, residual: 0.0000
+  Found plane: 5 faces, 36 points, residual: 0.0000
+  Found plane: 7 faces, 33 points, residual: 0.0000
+  Found plane: 10 faces, 35 points, residual: 0.0000
+  Found plane: 8 faces, 38 points, residual: 0.0000
+  Found plane: 9 faces, 37 points, residual: 0.0000
+  Found plane: 10 faces, 38 points, residual: 0.0000
+  Found plane: 8 faces, 43 points, residual: 0.0000
+  Found plane: 10 faces, 37 points, residual: 0.0000
+  Found plane: 9 faces, 36 points, residual: 0.0000
+  Found plane: 6 faces, 34 points, residual: 0.0000
+  Found plane: 8 faces, 31 points, residual: 0.0000
+  Found plane: 9 faces, 39 points, residual: 0.0000
+  Found plane: 10 faces, 36 points, residual: 0.0000
+  Found plane: 9 faces, 30 points, residual: 0.0000
+  Found plane: 9 faces, 35 points, residual: 0.0000
+  Found plane: 8 faces, 37 points, residual: 0.0000
+  Found plane: 9 faces, 34 points, residual: 0.0000
+  Found plane: 7 faces, 33 points, residual: 0.0000
+  Found plane: 10 faces, 36 points, residual: 0.0000
+  Found plane: 8 faces, 45 points, residual: 0.0000
+  Found plane: 7 faces, 32 points, residual: 0.0000
+Found 72 planar regions
+Removing duplicate planes...
+  Removing duplicate plane 3: normal similarity = 0.988831, distances = 0.009131, 0.009078
+  Removing duplicate plane 10: normal similarity = 1.000000, distances = 0.000000, 0.000000
+    Replaced with plane 10 (more faces: 322 vs 287)
+  Removing duplicate plane 12: normal similarity = 0.998757, distances = 0.000884, 0.000913
+  Removing duplicate plane 19: normal similarity = 0.998757, distances = 0.001098, 0.001122
+  Removing duplicate plane 21: normal similarity = 0.998757, distances = 0.001210, 0.001207
+  Removing duplicate plane 22: normal similarity = 0.995031, distances = 0.004117, 0.004177
+    Replaced with plane 22 (more faces: 10 vs 9)
+  Removing duplicate plane 23: normal similarity = 0.995031, distances = 0.004168, 0.003942
+    Replaced with plane 23 (more faces: 9 vs 8)
+  Removing duplicate plane 25: normal similarity = 1.000000, distances = 0.000000, 0.000000
+    Replaced with plane 25 (more faces: 293 vs 290)
+  Removing duplicate plane 28: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 29: normal similarity = 0.995031, distances = 0.004721, 0.004134
+  Removing duplicate plane 30: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 31: normal similarity = 0.988831, distances = 0.009537, 0.009451
+  Removing duplicate plane 32: normal similarity = 0.988831, distances = 0.009597, 0.009072
+  Removing duplicate plane 33: normal similarity = 0.998757, distances = 0.001015, 0.001001
+  Removing duplicate plane 34: normal similarity = 0.998757, distances = 0.001237, 0.000911
+    Replaced with plane 34 (more faces: 10 vs 8)
+  Removing duplicate plane 35: normal similarity = 0.995031, distances = 0.003769, 0.004190
+    Replaced with plane 35 (more faces: 11 vs 9)
+  Removing duplicate plane 36: normal similarity = 0.995031, distances = 0.004473, 0.004133
+  Removing duplicate plane 38: normal similarity = 0.998757, distances = 0.001026, 0.000826
+  Removing duplicate plane 39: normal similarity = 0.988831, distances = 0.009188, 0.009613
+  Removing duplicate plane 40: normal similarity = 0.995031, distances = 0.004124, 0.004334
+  Removing duplicate plane 42: normal similarity = 0.988831, distances = 0.009309, 0.009529
+    Replaced with plane 42 (more faces: 9 vs 8)
+  Removing duplicate plane 43: normal similarity = 0.998757, distances = 0.001135, 0.001109
+  Removing duplicate plane 45: normal similarity = 0.995031, distances = 0.004250, 0.003891
+  Removing duplicate plane 46: normal similarity = 0.998757, distances = 0.001052, 0.001009
+  Removing duplicate plane 47: normal similarity = 0.998757, distances = 0.001131, 0.001030
+  Removing duplicate plane 48: normal similarity = 0.998757, distances = 0.001137, 0.001120
+    Replaced with plane 48 (more faces: 9 vs 8)
+  Removing duplicate plane 49: normal similarity = 0.988831, distances = 0.009400, 0.009365
+  Removing duplicate plane 50: normal similarity = 0.998757, distances = 0.000986, 0.001028
+  Removing duplicate plane 51: normal similarity = 0.998757, distances = 0.001068, 0.001263
+  Removing duplicate plane 52: normal similarity = 0.998757, distances = 0.001163, 0.000981
+  Removing duplicate plane 53: normal similarity = 0.988831, distances = 0.009387, 0.009703
+    Replaced with plane 53 (more faces: 10 vs 8)
+  Removing duplicate plane 54: normal similarity = 0.998757, distances = 0.001091, 0.001088
+  Removing duplicate plane 55: normal similarity = 0.995031, distances = 0.004324, 0.004176
+  Removing duplicate plane 56: normal similarity = 0.998757, distances = 0.001115, 0.000888
+    Replaced with plane 56 (more faces: 10 vs 8)
+  Removing duplicate plane 57: normal similarity = 0.988831, distances = 0.009639, 0.009294
+    Replaced with plane 57 (more faces: 8 vs 7)
+  Removing duplicate plane 58: normal similarity = 0.995031, distances = 0.004246, 0.004095
+    Replaced with plane 58 (more faces: 10 vs 9)
+  Removing duplicate plane 59: normal similarity = 0.998757, distances = 0.001045, 0.001101
+    Replaced with plane 59 (more faces: 9 vs 8)
+  Removing duplicate plane 61: normal similarity = 0.995031, distances = 0.004588, 0.004291
+  Removing duplicate plane 62: normal similarity = 0.998757, distances = 0.001105, 0.001073
+  Removing duplicate plane 63: normal similarity = 0.988831, distances = 0.009536, 0.009429
+  Removing duplicate plane 64: normal similarity = 0.995031, distances = 0.003839, 0.004390
+  Removing duplicate plane 65: normal similarity = 0.998757, distances = 0.001085, 0.001109
+  Removing duplicate plane 66: normal similarity = 0.998757, distances = 0.001038, 0.001102
+  Removing duplicate plane 67: normal similarity = 0.988831, distances = 0.009720, 0.009611
+  Removing duplicate plane 69: normal similarity = 0.998757, distances = 0.001080, 0.001065
+  Removing duplicate plane 70: normal similarity = 0.988831, distances = 0.009553, 0.009665
+  Removing duplicate plane 71: normal similarity = 0.988831, distances = 0.009582, 0.009601
+After deduplication: 25 unique planar regions
+Processing 25 planes using 30 workers...
+Worker processing plane 4
+  Worker 4: Extracted 1 contour loops
+Worker processing plane 3
+  Worker 3: Extracted 1 contour loops
+Worker processing plane 19
+  Worker 19: Extracted 1 contour loops
+Worker processing plane 9
+  Worker 9: Extracted 1 contour loops
+Worker processing plane 8
+  Worker 8: Extracted 1 contour loops
+Worker processing plane 13
+  Worker 13: Extracted 1 contour loops
+Worker processing plane 12
+  Worker 12: Extracted 1 contour loops
+Worker processing plane 14
+  Worker 14: Extracted 1 contour loops
+Worker processing plane 2
+  Worker 2: Extracted 1 contour loops
+Worker processing plane 10
+  Worker 10: Extracted 1 contour loops
+Worker processing plane 18
+  Worker 18: Extracted 1 contour loops
+Worker processing plane 11
+  Worker 11: Extracted 1 contour loops
+Worker processing plane 15
+  Worker 15: Extracted 1 contour loops
+Worker processing plane 22
+  Worker 22: Extracted 1 contour loops
+Worker processing plane 1
+  Worker 1: Extracted 1 contour loops
+Worker processing plane 23
+  Worker 23: Extracted 1 contour loops
+Worker processing plane 17
+  Worker 17: Extracted 1 contour loops
+Worker processing plane 24
+  Worker 24: Extracted 1 contour loops
+Worker processing plane 16
+  Worker 16: Extracted 1 contour loops
+Worker processing plane 21
+  Worker 21: Extracted 1 contour loops
+Worker processing plane 5
+  Worker 5: Extracted 1 contour loops
+Worker processing plane 20
+  Worker 20: Extracted 1 contour loops
+Worker processing plane 7
+  Worker 7: Extracted 1 contour loops
+Worker processing plane 6
+  Worker 6: Extracted 1 contour loops
+Worker processing plane 25
+  Worker 25: Extracted 1 contour loops
+Parallel processing completed in 0.39 seconds
+
+Collected 25 total entries before parallel duplicate removal
+  - 25 individual loop entries
+  - 0 grouped loop entries
+
+Saved 25 entries to /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/planar_contours.json
+  - 25 individual loop entries
+  - 0 grouped loop entries
+  - 0 failed planes
+
+Summary by plane:
+  Plane 1: 1 individual + 0 grouped entries
+  Plane 2: 1 individual + 0 grouped entries
+  Plane 3: 1 individual + 0 grouped entries
+  Plane 4: 1 individual + 0 grouped entries
+  Plane 5: 1 individual + 0 grouped entries
+  Plane 6: 1 individual + 0 grouped entries
+  Plane 7: 1 individual + 0 grouped entries
+  Plane 8: 1 individual + 0 grouped entries
+  Plane 9: 1 individual + 0 grouped entries
+  Plane 10: 1 individual + 0 grouped entries
+  Plane 11: 1 individual + 0 grouped entries
+  Plane 12: 1 individual + 0 grouped entries
+  Plane 13: 1 individual + 0 grouped entries
+  Plane 14: 1 individual + 0 grouped entries
+  Plane 15: 1 individual + 0 grouped entries
+  Plane 16: 1 individual + 0 grouped entries
+  Plane 17: 1 individual + 0 grouped entries
+  Plane 18: 1 individual + 0 grouped entries
+  Plane 19: 1 individual + 0 grouped entries
+  Plane 20: 1 individual + 0 grouped entries
+  Plane 21: 1 individual + 0 grouped entries
+  Plane 22: 1 individual + 0 grouped entries
+  Plane 23: 1 individual + 0 grouped entries
+  Plane 24: 1 individual + 0 grouped entries
+  Plane 25: 1 individual + 0 grouped entries
+
+Performance summary:
+  Total processing time: 0.39 seconds
+  Average time per plane: 0.02 seconds
+  Workers used: 30
+✓ SUCCESS (4.4s)
+
+🔄 Step 2/7: Splitting planar contours loops...
+
+============================================================
+Running: Split planar loops
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/split_loops.py /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/planar_contours.json --group-contained --out /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/planar_loops_split.json
+============================================================
+Read 25 sketch entries from /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/planar_contours.json
+Discovered 25 total loops
+Wrote 25 entries to /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/planar_loops_split.json (mode: group-contained)
+  - 25 entries with single loops
+  - 0 entries with grouped loops
+✓ SUCCESS (0.3s)
+
+📏 Step 3/7: Extracting axis-aligned sketches...
+
+============================================================
+Running: Extract axis-aligned sketches
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py /tmp/cadfit-00025063-puzpovfa/output/00025063/under_reconstruction_1.stl --out /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/axis_sketches.json --axis-slices 5
+============================================================
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+Error processing slice at [-1.0, 0.0, 0.0]: Line.discrete() missing 1 required positional argument: 'vertices'
+Error processing slice at [0.999999, 0.0, 0.0]: Line.discrete() missing 1 required positional argument: 'vertices'
+Error processing slice at [0.0, 0.3574025167694092, 0.0]: Line.discrete() missing 1 required positional argument: 'vertices'
+wrote 10 sections to /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/axis_sketches.json
+✓ SUCCESS (1.7s)
+
+🔄 Step 4/7: Splitting axis-aligned sketches loops...
+
+============================================================
+Running: Split axis loops
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/split_loops.py /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/axis_sketches.json --group-contained --out /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/axis_loops_split.json
+============================================================
+Read 10 sketch entries from /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/axis_sketches.json
+Discovered 19 total loops
+Wrote 15 entries to /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/axis_loops_split.json (mode: group-contained)
+  - 12 entries with single loops
+  - 3 entries with grouped loops
+✓ SUCCESS (1.2s)
+
+🔗 Step 4b/7: Combining split loops from both sources...
+✓ Combined 25 planar + 15 axis → 40 (0 dropped as nested)
+
+🔗 Step 4c/7: Preparing axis sketches for revolve detection (unsplit)...
+✓ Saved 10 sketches for revolve analysis
+
+📊 Step 5/7: Running translation analysis...
+
+============================================================
+Running: Translation analysis
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/analyze_loop_translation.py /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/loops_split.json /tmp/cadfit-00025063-puzpovfa/output/00025063/under_reconstruction_1.stl --output-folder /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis --num-workers 12 --no-plots
+============================================================
+Loading STL file: /tmp/cadfit-00025063-puzpovfa/output/00025063/under_reconstruction_1.stl
+Sampling 100000 points on surface...
+  Sampled 100000 surface points
+Loading loops from: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/loops_split.json
+Found 40 sketches
+
+Processing sketches in parallel with 12 workers...
+
+Processing Sketch 5 (1 loops)...
+  Loop 0: 387 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_5_intervals.json
+
+Processing Sketch 22 (1 loops)...
+  Loop 0: 270 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_22_intervals.json
+
+Processing Sketch 34 (1 loops)...
+  Loop 0: 3006 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_34_intervals.json
+
+Processing Sketch 7 (1 loops)...
+  Loop 0: 295 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_7_intervals.json
+
+Processing Sketch 20 (1 loops)...
+  Loop 0: 285 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_20_intervals.json
+
+Processing Sketch 33 (2 loops)...
+  Loop 0: 3046 points -   Loop 1: 3115 points -   MEAN: Min CD=0.004406 at t=-0.18
+  Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_33_intervals.json
+
+Processing Sketch 39 (1 loops)...
+  Loop 0: 3004 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_39_intervals.json
+
+Processing Sketch 0 (1 loops)...
+  Loop 0: 284 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_0_intervals.json
+
+Processing Sketch 21 (1 loops)...
+  Loop 0: 275 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_21_intervals.json
+
+Processing Sketch 32 (2 loops)...
+  Loop 0: 3030 points -   Loop 1: 3056 points -   MEAN: Min CD=0.004423 at t=0.08
+  Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_32_intervals.json
+
+Processing Sketch 38 (1 loops)...
+  Loop 0: 3006 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_38_intervals.json
+
+Processing Sketch 9 (1 loops)...
+  Loop 0: 315 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_9_intervals.json
+
+Processing Sketch 18 (1 loops)...
+  Loop 0: 280 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_18_intervals.json
+
+Processing Sketch 31 (2 loops)...
+  Loop 0: 3029 points -   Loop 1: 3114 points -   MEAN: Min CD=0.004421 at t=0.24
+  Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_31_intervals.json
+
+Processing Sketch 36 (1 loops)...
+  Loop 0: 3018 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_36_intervals.json
+
+Processing Sketch 3 (1 loops)...
+  Loop 0: 276 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_3_intervals.json
+
+Processing Sketch 23 (1 loops)...
+  Loop 0: 277 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_23_intervals.json
+
+Processing Sketch 35 (1 loops)...
+  Loop 0: 3004 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_35_intervals.json
+
+Processing Sketch 10 (1 loops)...
+  Loop 0: 324 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_10_intervals.json
+
+Processing Sketch 13 (1 loops)...
+  Loop 0: 309 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_13_intervals.json
+
+Processing Sketch 24 (1 loops)...
+  Loop 0: 298 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_24_intervals.json
+
+Processing Sketch 37 (1 loops)...
+  Loop 0: 3017 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_37_intervals.json
+
+Processing Sketch 8 (1 loops)...
+  Loop 0: 289 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_8_intervals.json
+
+Processing Sketch 16 (1 loops)...
+  Loop 0: 293 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_16_intervals.json
+
+Processing Sketch 27 (1 loops)...
+  Loop 0: 3003 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_27_intervals.json
+
+Processing Sketch 11 (1 loops)...
+  Loop 0: 286 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_11_intervals.json
+
+Processing Sketch 14 (1 loops)...
+  Loop 0: 377 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_14_intervals.json
+
+Processing Sketch 28 (1 loops)...
+  Loop 0: 3004 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_28_intervals.json
+
+Processing Sketch 1 (1 loops)...
+  Loop 0: 321 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_1_intervals.json
+
+Processing Sketch 12 (1 loops)...
+  Loop 0: 292 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_12_intervals.json
+
+Processing Sketch 25 (1 loops)...
+  Loop 0: 2999 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_25_intervals.json
+
+Processing Sketch 6 (1 loops)...
+  Loop 0: 303 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_6_intervals.json
+
+Processing Sketch 15 (1 loops)...
+  Loop 0: 288 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_15_intervals.json
+
+Processing Sketch 26 (1 loops)...
+  Loop 0: 2999 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_26_intervals.json
+
+Processing Sketch 4 (1 loops)...
+  Loop 0: 305 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_4_intervals.json
+
+Processing Sketch 17 (1 loops)...
+  Loop 0: 295 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_17_intervals.json
+
+Processing Sketch 29 (1 loops)...
+  Loop 0: 2996 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_29_intervals.json
+
+Processing Sketch 2 (1 loops)...
+  Loop 0: 268 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_2_intervals.json
+
+Processing Sketch 19 (1 loops)...
+  Loop 0: 304 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_19_intervals.json
+
+Processing Sketch 30 (1 loops)...
+  Loop 0: 3000 points -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/sketch_30_intervals.json
+Completed 1/40 sketches
+Completed 2/40 sketches
+Completed 3/40 sketches
+Completed 4/40 sketches
+Completed 5/40 sketches
+Completed 6/40 sketches
+Completed 7/40 sketches
+Completed 8/40 sketches
+Completed 9/40 sketches
+Completed 10/40 sketches
+Completed 11/40 sketches
+Completed 12/40 sketches
+Completed 13/40 sketches
+Completed 14/40 sketches
+Completed 15/40 sketches
+Completed 16/40 sketches
+Completed 17/40 sketches
+Completed 18/40 sketches
+Completed 19/40 sketches
+Completed 20/40 sketches
+Completed 21/40 sketches
+Completed 22/40 sketches
+Completed 23/40 sketches
+Completed 24/40 sketches
+Completed 25/40 sketches
+Completed 26/40 sketches
+Completed 27/40 sketches
+Completed 28/40 sketches
+Completed 29/40 sketches
+Completed 30/40 sketches
+Completed 31/40 sketches
+Completed 32/40 sketches
+Completed 33/40 sketches
+Completed 34/40 sketches
+Completed 35/40 sketches
+Completed 36/40 sketches
+Completed 37/40 sketches
+Completed 38/40 sketches
+Completed 39/40 sketches
+Completed 40/40 sketches
+
+Saved combined intervals to: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/all_intervals.json
+
+Saved summary results to: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/translation_analysis_summary.json
+
+================================================================================
+SUMMARY STATISTICS
+================================================================================
+Total loops analyzed: 43
+
+Minimum CD statistics:
+  Mean: 0.004489
+  Median: 0.004491
+  Min: 0.004069
+  Max: 0.004996
+
+Optimal translation factor statistics:
+  Mean: -0.060
+  Median: -0.010
+  Min: -1.000
+  Max: 0.530
+
+CD at zero translation:
+  Mean: 1.454296
+  Median: 1.684972
+
+Saved overall distribution plot: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis/overall_distributions.png
+✓ SUCCESS (81.5s)
+
+🔄 Step 6/7: Running revolve analysis...
+
+============================================================
+Running: Revolve analysis
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/analyze_revolve_axis.py /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/loops_split_revolve.json /tmp/cadfit-00025063-puzpovfa/output/00025063/under_reconstruction_1.stl --output-folder /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis --num-workers 12 --angle-min 0 --angle-max 90 --step 90 --cd-threshold 0.01 --no-plots
+============================================================
+Loading STL file: /tmp/cadfit-00025063-puzpovfa/output/00025063/under_reconstruction_1.stl
+Sampling 100000 points on surface...
+  Sampled 100000 surface points
+Loading loops from: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/loops_split_revolve.json
+Found 10 sketches
+
+Processing sketches in parallel with 12 workers...
+
+Processing Sketch 9 (1 loops)...
+  Found 1 symmetry axes
+  Axis 0: angle=117.3°, ratio=0.959 - All CD < 0.01, saved simplified: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_9_axis_0_simplified.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal - All orthogonal CD < 0.01, saved simplified: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_9_axis_0_ortho_simplified.json
+
+Processing Sketch 1 (2 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 - All CD < 0.01, saved simplified: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_1_axis_0_simplified.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal - All orthogonal CD < 0.01, saved simplified: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_1_axis_0_ortho_simplified.json
+  Axis 1: angle=90.0°, ratio=1.000 - All CD < 0.01, saved simplified: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_1_axis_1_simplified.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal - All orthogonal CD < 0.01, saved simplified: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_1_axis_1_ortho_simplified.json
+  Axis 2: angle=90.0°, ratio=1.000 - All CD < 0.01, saved simplified: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_1_axis_2_simplified.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal - All orthogonal CD < 0.01, saved simplified: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_1_axis_2_ortho_simplified.json
+  Axis 3: angle=180.0°, ratio=1.000 - All CD < 0.01, saved simplified: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_1_axis_3_simplified.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal - All orthogonal CD < 0.01, saved simplified: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_1_axis_3_ortho_simplified.json
+
+Processing Sketch 3 (2 loops)...
+  Found 2 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_3_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_3_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_3_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_3_axis_1_ortho_intervals.json
+
+Processing Sketch 5 (2 loops)...
+  Found 2 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_5_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_5_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_5_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_5_axis_1_ortho_intervals.json
+
+Processing Sketch 4 (2 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_4_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_4_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_4_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_4_axis_1_ortho_intervals.json
+  Axis 2: angle=178.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_4_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_4_axis_2_ortho_intervals.json
+  Axis 3: angle=88.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_4_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_4_axis_3_ortho_intervals.json
+
+Processing Sketch 7 (2 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_7_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_7_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_7_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_7_axis_1_ortho_intervals.json
+  Axis 2: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_7_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_7_axis_2_ortho_intervals.json
+  Axis 3: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_7_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_7_axis_3_ortho_intervals.json
+
+Processing Sketch 6 (2 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_6_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_6_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_6_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_6_axis_1_ortho_intervals.json
+  Axis 2: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_6_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_6_axis_2_ortho_intervals.json
+  Axis 3: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_6_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_6_axis_3_ortho_intervals.json
+
+Processing Sketch 8 (2 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_8_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_8_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_8_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_8_axis_1_ortho_intervals.json
+  Axis 2: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_8_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_8_axis_2_ortho_intervals.json
+  Axis 3: angle=180.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_8_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_8_axis_3_ortho_intervals.json
+
+Processing Sketch 0 (2 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_0_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_0_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_0_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_0_axis_1_ortho_intervals.json
+  Axis 2: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_0_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_0_axis_2_ortho_intervals.json
+  Axis 3: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_0_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/sketch_0_axis_3_ortho_intervals.json
+Completed 1/10 sketches
+Completed 2/10 sketches
+Completed 3/10 sketches
+Completed 4/10 sketches
+Completed 5/10 sketches
+Completed 6/10 sketches
+Completed 7/10 sketches
+Completed 8/10 sketches
+Completed 9/10 sketches
+Completed 10/10 sketches
+
+Saved combined intervals to: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/all_intervals.json
+
+Saved summary results to: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/revolve_analysis_summary.json
+
+================================================================================
+SUMMARY STATISTICS
+================================================================================
+Total axes analyzed: 66
+
+Minimum CD statistics:
+  Mean: 0.004539
+  Median: 0.004527
+  Min: 0.004344
+  Max: 0.004875
+
+Optimal rotation angle statistics:
+  Mean: 0.0°
+  Median: 0.0°
+  Min: 0.0°
+  Max: 0.0°
+
+CD at zero rotation:
+  Mean: 0.004539
+  Median: 0.004527
+
+Saved overall distribution plot: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis/overall_distributions.png
+✓ SUCCESS (10.3s)
+
+🏗️  Step 7/7: Running greedy CAD reconstruction with precomputed operations...
+
+============================================================
+Running: Greedy CAD reconstruction
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/greedy_search.py /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/loops_split.json /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/loops_split_revolve.json /tmp/cadfit-00025063-puzpovfa/output/00025063/under_reconstruction_1.stl /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/translation_analysis /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/revolve_analysis --output-folder /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1 --num-workers 12
+============================================================
+================================================================================
+STEP 1: Loading pre-computed operations
+================================================================================
+Loading loops from /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/loops_split.json
+Loading revolve loops from /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/loops_split_revolve.json
+
+Processing extrusions from translation analysis (using 12 workers)...
+[ 0. -1.  0.] [-0.99503079 -0.         -0.0995677 ] [ 0.0995677  -0.         -0.99503079]
+[ 0.  1. -0.] [-0.76604402  0.         -0.64278812] [-0.64278812  0.          0.76604402]
+[ 0.  1. -0.] [-0.76604402  0.         -0.64278812] [-0.64278812  0.          0.76604402]
+[0. 1. 0.] [-0.1736478   0.         -0.98480782] [-0.98480782 -0.          0.1736478 ]
+[0. 1. 0.] [-0.1736478   0.         -0.98480782] [-0.98480782 -0.          0.1736478 ]
+[0. 1. 0.] [-1.  0.  0.] [0. 0. 1.]
+[-5.8817978e-32  1.0000000e+00 -1.0000000e-07] [-1.e+00 -1.e-14 -1.e-07] [-1.e-07  1.e-07  1.e+00]
+[-5.8817978e-32  1.0000000e+00 -1.0000000e-07] [-1.e+00 -1.e-14 -1.e-07] [-1.e-07  1.e-07  1.e+00]
+[ 0. -1.  0.] [ 0.66168582  0.         -0.74978122] [0.74978122 0.         0.66168582]
+[ 0. -1.  0.] [ 0.66168582  0.         -0.74978122] [0.74978122 0.         0.66168582]
+[ 0. -1.  0.] [ 0.  0. -1.] [1. 0. 0.]
+[ 0. -1.  0.] [ 0.  0. -1.] [1. 0. 0.]
+[-0. -1.  0.] [ 0.7660447 -0.        -0.6427873] [ 0.6427873 -0.         0.7660447]
+[-0. -1.  0.] [ 0.7660447 -0.        -0.6427873] [ 0.6427873 -0.         0.7660447]
+[ 0. -1.  0.] [-0.76604452 -0.         -0.64278752] [ 0.64278752  0.         -0.76604452]
+[ 0. -1.  0.] [-0.76604452 -0.         -0.64278752] [ 0.64278752  0.         -0.76604452]
+[1. 0. 0.] [ 0.  0. -1.] [0. 1. 0.]
+[1. 0. 0.] [ 0.  0. -1.] [0. 1. 0.]
+[0. 1. 0.] [-1.  0.  0.] [0. 0. 1.]
+[ 0.  1. -0.] [-0.98017245  0.          0.19814631] [0.19814631 0.         0.98017245]
+[ 0.  1. -0.] [-0.98017245  0.          0.19814631] [0.19814631 0.         0.98017245]
+[ 0. -1.  0.] [ 0.0747295   0.         -0.99720384] [0.99720384 0.         0.0747295 ]
+[ 0. -1.  0.] [ 0.0747295   0.         -0.99720384] [0.99720384 0.         0.0747295 ]
+[ 0. -1.  0.] [ 0.  0. -1.] [1. 0. 0.]
+[ 0. -1.  0.] [ 0.  0. -1.] [1. 0. 0.]
+[ 0. -1.  0.] [-1. -0.  0.] [ 0. -0. -1.]
+[ 0. -1.  0.] [-1. -0.  0.] [ 0. -0. -1.]
+[ 0. -1.  0.] [-0.90096908 -0.         -0.43388329] [ 0.43388329 -0.         -0.90096908]
+[ 0. -1.  0.] [-0.90096908 -0.         -0.43388329] [ 0.43388329 -0.         -0.90096908]
+[ 0. -1.  0.] [ 0.  0. -1.] [1. 0. 0.]
+[ 0. -1.  0.] [-0.2225209  -0.         -0.97492792] [ 0.97492792  0.         -0.2225209 ]
+[ 0. -1.  0.] [-0.2225209  -0.         -0.97492792] [ 0.97492792  0.         -0.2225209 ]
+[-2.50000002e-08 -1.00000000e+00 -4.33012703e-08] [-5.00000002e-01  5.00000002e-08 -8.66025403e-01] [ 0.8660254 -0.        -0.5      ]
+[-2.50000002e-08 -1.00000000e+00 -4.33012703e-08] [-5.00000002e-01  5.00000002e-08 -8.66025403e-01] [ 0.8660254 -0.        -0.5      ]
+[ 0. -1.  0.] [ 0.  0. -1.] [1. 0. 0.]
+[ 0. -1.  0.] [ 0.  0. -1.] [1. 0. 0.]
+[0. 1. 0.] [ 0.50000012  0.         -0.86602533] [-0.86602533 -0.         -0.50000012]
+[0. 1. 0.] [ 0.50000012  0.         -0.86602533] [-0.86602533 -0.         -0.50000012]
+[ 0.  1. -0.] [-0.99503078  0.         -0.0995678 ] [-0.0995678   0.          0.99503078]
+[ 0. -1.  0.] [ 0.  0. -1.] [1. 0. 0.]
+[-0. -1.  0.] [ 0.4562103  -0.         -0.88987199] [ 0.88987199 -0.          0.4562103 ]
+[-0. -1.  0.] [ 0.4562103  -0.         -0.88987199] [ 0.88987199 -0.          0.4562103 ]
+[0. 1. 0.] [-0.90096918  0.         -0.43388309] [-0.43388309 -0.          0.90096918]
+[0. 1. 0.] [-0.90096918  0.         -0.43388309] [-0.43388309 -0.          0.90096918]
+[ 0. -1.  0.] [ 0.  0. -1.] [1. 0. 0.]
+[ 0. -1.  0.] [ 0.  0. -1.] [1. 0. 0.]
+  Sketch 0: 4 extrusion(s)
+  Sketch 1: 4 extrusion(s)
+  Sketch 2: 2 extrusion(s)
+  Sketch 3: 3 extrusion(s)
+  Sketch 4: 4 extrusion(s)
+  Sketch 5: 5 extrusion(s)
+  Sketch 6: 3 extrusion(s)
+  Sketch 7: 2 extrusion(s)
+  Sketch 8: 3 extrusion(s)
+  Sketch 9: 4 extrusion(s)
+  Sketch 10: 4 extrusion(s)
+  Sketch 11: 2 extrusion(s)
+  Sketch 12: 2 extrusion(s)
+  Sketch 13: 3 extrusion(s)
+  Sketch 14: 4 extrusion(s)
+  Sketch 15: 3 extrusion(s)
+  Sketch 16: 3 extrusion(s)
+  Sketch 17: 3 extrusion(s)
+  Sketch 18: 3 extrusion(s)
+  Sketch 19: 2 extrusion(s)
+  Sketch 20: 2 extrusion(s)
+  Sketch 21: 3 extrusion(s)
+  Sketch 22: 2 extrusion(s)
+  Sketch 23: 2 extrusion(s)
+  Sketch 24: 2 extrusion(s)
+  Sketch 25: 4 extrusion(s)
+  Sketch 26: 4 extrusion(s)
+  Sketch 27: 4 extrusion(s)
+  Sketch 28: 4 extrusion(s)
+  Sketch 29: 4 extrusion(s)
+  Sketch 30: 4 extrusion(s)
+  Sketch 31: 4 extrusion(s)
+  Sketch 32: 4 extrusion(s)
+  Sketch 33: 4 extrusion(s)
+  Sketch 34: 4 extrusion(s)
+  Sketch 35: 4 extrusion(s)
+  Sketch 36: 2 extrusion(s)
+  Sketch 37: 2 extrusion(s)
+  Sketch 38: 4 extrusion(s)
+  Sketch 39: 4 extrusion(s)
+Total extrusions: 130
+
+Processing revolves from revolve analysis (using 12 workers)...
+[0. 1. 0.] [-1.  0.  0.] [0. 0. 1.]
+[0. 1. 0.] [-1.  0.  0.] [0. 0. 1.]
+[0. 1. 0.] [-1.  0.  0.] [0. 0. 1.]
+[0. 1. 0.] [-1.  0.  0.] [0. 0. 1.]
+  Sketch 1: 8 revolve(s)
+  Sketch 9: 2 revolve(s)
+Total revolves: 10
+Total operations: 140
+
+Saved precomputed operations to /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/precomputed_operations.json
+
+================================================================================
+STEP 2: Evaluating all operations
+================================================================================
+Loading ground truth: /tmp/cadfit-00025063-puzpovfa/output/00025063/under_reconstruction_1.stl
+
+Evaluating operations in parallel (using 12 workers)...
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_8_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_8_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_8_interval_0.stl
+  sketch_8_interval_0: IoU = 0.031321
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_8_interval_0_snap0.005871.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_8_interval_0_snap0.005871.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_8_interval_0_snap0.005871.stl
+  sketch_8_interval_0_snap0.005871: IoU = 0.008759
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_8_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_8_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_8_interval_1.stl
+  sketch_8_interval_1: IoU = 0.004924
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_10_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_10_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_10_interval_1.stl
+  sketch_10_interval_1: IoU = 0.058341
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_10_interval_1_snap0.005871.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_10_interval_1_snap0.005871.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_10_interval_1_snap0.005871.stl
+  sketch_10_interval_1_snap0.005871: IoU = 0.015719
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_11_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_11_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_11_interval_0.stl
+  sketch_11_interval_0: IoU = 0.031533
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_32_interval_0_snap0.5087.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_32_interval_0_snap0.5087.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_32_interval_0_snap0.5087.stl
+  sketch_32_interval_0_snap0.5087: IoU = 0.729179
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_33_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_33_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_33_interval_0.stl
+  sketch_33_interval_0: IoU = 0.890398
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_33_interval_0_snap0.1526.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_33_interval_0_snap0.1526.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_33_interval_0_snap0.1526.stl
+  sketch_33_interval_0_snap0.1526: IoU = 0.194895
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_0_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_0_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_0_interval_0.stl
+  sketch_0_interval_0: IoU = 0.032388
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_0_interval_0_snap0.00587.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_0_interval_0_snap0.00587.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_0_interval_0_snap0.00587.stl
+  sketch_0_interval_0_snap0.00587: IoU = 0.007710
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_0_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_0_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_0_interval_1.stl
+  sketch_0_interval_1: IoU = 0.021041
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_17_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_17_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_17_interval_1.stl
+  sketch_17_interval_1: IoU = 0.010433
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_18_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_18_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_18_interval_0.stl
+  sketch_18_interval_0: IoU = 0.047564
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_18_interval_0_snap0.02.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_18_interval_0_snap0.02.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_18_interval_0_snap0.02.stl
+  sketch_18_interval_0_snap0.02: IoU = 0.031440
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_32_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_32_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_32_interval_0.stl
+  sketch_32_interval_0: IoU = 0.893329
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_32_interval_0_snap0.1513.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_32_interval_0_snap0.1513.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_32_interval_0_snap0.1513.stl
+  sketch_32_interval_0_snap0.1513: IoU = 0.193894
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_32_interval_0_snap0.33.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_32_interval_0_snap0.33.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_32_interval_0_snap0.33.stl
+  sketch_32_interval_0_snap0.33: IoU = 0.461748
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_revolve_0_ortho.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_revolve_0_ortho.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_revolve_0_ortho.stl
+  sketch_9_revolve_0_ortho: IoU = 0.000000
+  Skipping operation with IoU < 0.0005 (IoU = 0.000000)
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_revolve_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_revolve_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_revolve_0.stl
+  sketch_9_revolve_0: IoU = 0.000003
+  Skipping operation with IoU < 0.0005 (IoU = 0.000003)
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_interval_1_snap0.005869.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_interval_1_snap0.005869.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_interval_1_snap0.005869.stl
+  sketch_9_interval_1_snap0.005869: IoU = 0.015723
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_10_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_10_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_10_interval_0.stl
+  sketch_10_interval_0: IoU = 0.056916
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_10_interval_0_snap0.012081.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_10_interval_0_snap0.012081.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_10_interval_0_snap0.012081.stl
+  sketch_10_interval_0_snap0.012081: IoU = 0.036785
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_14_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_14_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_14_interval_0.stl
+  sketch_14_interval_0: IoU = 0.041920
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_14_interval_0_snap0.005869.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_14_interval_0_snap0.005869.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_14_interval_0_snap0.005869.stl
+  sketch_14_interval_0_snap0.005869: IoU = 0.000382
+  Skipping operation with IoU < 0.0005 (IoU = 0.000382)
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_14_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_14_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_14_interval_1.stl
+  sketch_14_interval_1: IoU = 0.052275
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_27_interval_0_snap0.509999.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_27_interval_0_snap0.509999.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_27_interval_0_snap0.509999.stl
+  sketch_27_interval_0_snap0.509999: IoU = 0.019058
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_27_interval_0_snap1.01.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_27_interval_0_snap1.01.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_27_interval_0_snap1.01.stl
+  sketch_27_interval_0_snap1.01: IoU = 0.037898
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_28_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_28_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_28_interval_0.stl
+  sketch_28_interval_0: IoU = 0.037856
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_34_interval_0_snap0.03.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_34_interval_0_snap0.03.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_34_interval_0_snap0.03.stl
+  sketch_34_interval_0_snap0.03: IoU = 0.000799
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_34_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_34_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_34_interval_1.stl
+  sketch_34_interval_1: IoU = 0.001514
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_34_interval_1_snap0.026043.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_34_interval_1_snap0.026043.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_34_interval_1_snap0.026043.stl
+  sketch_34_interval_1_snap0.026043: IoU = 0.000713
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_5_interval_0_snap0.005869.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_5_interval_0_snap0.005869.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_5_interval_0_snap0.005869.stl
+  sketch_5_interval_0_snap0.005869: IoU = 0.000376
+  Skipping operation with IoU < 0.0005 (IoU = 0.000376)
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_5_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_5_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_5_interval_1.stl
+  sketch_5_interval_1: IoU = 0.052259
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_5_interval_1_snap0.00379.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_5_interval_1_snap0.00379.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_5_interval_1_snap0.00379.stl
+  sketch_5_interval_1_snap0.00379: IoU = 0.010631
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_16_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_16_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_16_interval_1.stl
+  sketch_16_interval_1: IoU = 0.004924
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_17_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_17_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_17_interval_0.stl
+  sketch_17_interval_0: IoU = 0.047576
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_17_interval_0_snap0.02.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_17_interval_0_snap0.02.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_17_interval_0_snap0.02.stl
+  sketch_17_interval_0_snap0.02: IoU = 0.031441
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_26_interval_1_snap0.259999.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_26_interval_1_snap0.259999.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_26_interval_1_snap0.259999.stl
+  sketch_26_interval_1_snap0.259999: IoU = 0.065617
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_27_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_27_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_27_interval_0.stl
+  sketch_27_interval_0: IoU = 0.037995
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_27_interval_0_snap0.01.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_27_interval_0_snap0.01.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_27_interval_0_snap0.01.stl
+  sketch_27_interval_0_snap0.01: IoU = 0.000110
+  Skipping operation with IoU < 0.0005 (IoU = 0.000110)
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_33_interval_0_snap0.3313.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_33_interval_0_snap0.3313.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_33_interval_0_snap0.3313.stl
+  sketch_33_interval_0_snap0.3313: IoU = 0.460001
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_33_interval_0_snap0.51.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_33_interval_0_snap0.51.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_33_interval_0_snap0.51.stl
+  sketch_33_interval_0_snap0.51: IoU = 0.726179
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_34_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_34_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_34_interval_0.stl
+  sketch_34_interval_0: IoU = 0.001515
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_0_interval_1_snap0.01379.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_0_interval_1_snap0.01379.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_0_interval_1_snap0.01379.stl
+  sketch_0_interval_1_snap0.01379: IoU = 0.014185
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_interval_0.stl
+  sketch_1_interval_0: IoU = 0.056909
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_interval_0_snap0.012078.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_interval_0_snap0.012078.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_interval_0_snap0.012078.stl
+  sketch_1_interval_0_snap0.012078: IoU = 0.036786
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_18_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_18_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_18_interval_1.stl
+  sketch_18_interval_1: IoU = 0.010429
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_19_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_19_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_19_interval_0.stl
+  sketch_19_interval_0: IoU = 0.031398
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_19_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_19_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_19_interval_1.stl
+  sketch_19_interval_1: IoU = 0.006569
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_24_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_24_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_24_interval_0.stl
+  sketch_24_interval_0: IoU = 0.031529
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_24_interval_0_snap0.005871.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_24_interval_0_snap0.005871.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_24_interval_0_snap0.005871.stl
+  sketch_24_interval_0_snap0.005871: IoU = 0.008367
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_25_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_25_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_25_interval_0.stl
+  sketch_25_interval_0: IoU = 0.086981
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_38_interval_0_snap0.033957.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_38_interval_0_snap0.033957.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_38_interval_0_snap0.033957.stl
+  sketch_38_interval_0_snap0.033957: IoU = 0.000716
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_38_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_38_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_38_interval_1.stl
+  sketch_38_interval_1: IoU = 0.001429
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_38_interval_1_snap0.03.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_38_interval_1_snap0.03.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_38_interval_1_snap0.03.stl
+  sketch_38_interval_1_snap0.03: IoU = 0.000716
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_5_interval_1_snap0.01792.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_5_interval_1_snap0.01792.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_5_interval_1_snap0.01792.stl
+  sketch_5_interval_1_snap0.01792: IoU = 0.052574
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_6_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_6_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_6_interval_0.stl
+  sketch_6_interval_0: IoU = 0.056914
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_6_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_6_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_6_interval_1.stl
+  sketch_6_interval_1: IoU = 0.058345
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_21_interval_0_snap0.02.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_21_interval_0_snap0.02.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_21_interval_0_snap0.02.stl
+  sketch_21_interval_0_snap0.02: IoU = 0.031441
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_21_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_21_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_21_interval_1.stl
+  sketch_21_interval_1: IoU = 0.010434
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_22_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_22_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_22_interval_0.stl
+  sketch_22_interval_0: IoU = 0.031320
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_29_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_29_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_29_interval_0.stl
+  sketch_29_interval_0: IoU = 0.086985
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_29_interval_0_snap0.100001.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_29_interval_0_snap0.100001.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_29_interval_0_snap0.100001.stl
+  sketch_29_interval_0_snap0.100001: IoU = 0.025214
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_29_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_29_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_29_interval_1.stl
+  sketch_29_interval_1: IoU = 0.087736
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_35_interval_1_snap0.036043.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_35_interval_1_snap0.036043.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_35_interval_1_snap0.036043.stl
+  sketch_35_interval_1_snap0.036043: IoU = 0.000712
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_36_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_36_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_36_interval_0.stl
+  sketch_36_interval_0: IoU = 0.103751
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_36_interval_0_snap0.209999.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_36_interval_0_snap0.209999.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_36_interval_0_snap0.209999.stl
+  sketch_36_interval_0_snap0.209999: IoU = 0.053499
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_6_interval_1_snap0.005869.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_6_interval_1_snap0.005869.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_6_interval_1_snap0.005869.stl
+  sketch_6_interval_1_snap0.005869: IoU = 0.015723
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_7_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_7_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_7_interval_0.stl
+  sketch_7_interval_0: IoU = 0.031397
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_7_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_7_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_7_interval_1.stl
+  sketch_7_interval_1: IoU = 0.006570
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_11_interval_0_snap0.005868.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_11_interval_0_snap0.005868.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_11_interval_0_snap0.005868.stl
+  sketch_11_interval_0_snap0.005868: IoU = 0.008370
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_12_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_12_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_12_interval_0.stl
+  sketch_12_interval_0: IoU = 0.031398
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_12_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_12_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_12_interval_1.stl
+  sketch_12_interval_1: IoU = 0.006570
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_28_interval_0_snap0.01.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_28_interval_0_snap0.01.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_28_interval_0_snap0.01.stl
+  sketch_28_interval_0_snap0.01: IoU = 0.000110
+  Skipping operation with IoU < 0.0005 (IoU = 0.000110)
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_28_interval_0_snap0.509999.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_28_interval_0_snap0.509999.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_28_interval_0_snap0.509999.stl
+  sketch_28_interval_0_snap0.509999: IoU = 0.018989
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_28_interval_0_snap1.01.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_28_interval_0_snap1.01.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_28_interval_0_snap1.01.stl
+  sketch_28_interval_0_snap1.01: IoU = 0.037760
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_39_interval_1_snap0.03.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_39_interval_1_snap0.03.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_39_interval_1_snap0.03.stl
+  sketch_39_interval_1_snap0.03: IoU = 0.000717
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_revolve_2.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_revolve_2.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_revolve_2.stl
+  sketch_1_revolve_2: IoU = 0.218579
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_revolve_0_ortho.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_revolve_0_ortho.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_revolve_0_ortho.stl
+  sketch_1_revolve_0_ortho: IoU = 0.234466
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_3_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_3_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_3_interval_1.stl
+  sketch_3_interval_1: IoU = 0.006375
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_4_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_4_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_4_interval_0.stl
+  sketch_4_interval_0: IoU = 0.056919
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_4_interval_0_snap0.01208.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_4_interval_0_snap0.01208.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_4_interval_0_snap0.01208.stl
+  sketch_4_interval_0_snap0.01208: IoU = 0.036787
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_20_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_20_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_20_interval_0.stl
+  sketch_20_interval_0: IoU = 0.031399
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_20_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_20_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_20_interval_1.stl
+  sketch_20_interval_1: IoU = 0.006567
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_21_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_21_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_21_interval_0.stl
+  sketch_21_interval_0: IoU = 0.047566
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_29_interval_1_snap0.26.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_29_interval_1_snap0.26.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_29_interval_1_snap0.26.stl
+  sketch_29_interval_1_snap0.26: IoU = 0.065384
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_30_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_30_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_30_interval_0.stl
+  sketch_30_interval_0: IoU = 0.088386
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_30_interval_0_snap0.100001.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_30_interval_0_snap0.100001.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_30_interval_0_snap0.100001.stl
+  sketch_30_interval_0_snap0.100001: IoU = 0.024932
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_39_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_39_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_39_interval_0.stl
+  sketch_39_interval_0: IoU = 0.001515
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_39_interval_0_snap0.033957.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_39_interval_0_snap0.033957.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_39_interval_0_snap0.033957.stl
+  sketch_39_interval_0_snap0.033957: IoU = 0.000801
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_39_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_39_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_39_interval_1.stl
+  sketch_39_interval_1: IoU = 0.001515
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_interval_1.stl
+  sketch_1_interval_1: IoU = 0.058337
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_interval_1_snap0.005868.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_interval_1_snap0.005868.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_interval_1_snap0.005868.stl
+  sketch_1_interval_1_snap0.005868: IoU = 0.015726
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_2_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_2_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_2_interval_0.stl
+  sketch_2_interval_0: IoU = 0.031367
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_13_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_13_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_13_interval_0.stl
+  sketch_13_interval_0: IoU = 0.056916
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_13_interval_0_snap0.01208.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_13_interval_0_snap0.01208.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_13_interval_0_snap0.01208.stl
+  sketch_13_interval_0_snap0.01208: IoU = 0.036786
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_13_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_13_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_13_interval_1.stl
+  sketch_13_interval_1: IoU = 0.058334
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_30_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_30_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_30_interval_1.stl
+  sketch_30_interval_1: IoU = 0.087708
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_30_interval_1_snap0.26.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_30_interval_1_snap0.26.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_30_interval_1_snap0.26.stl
+  sketch_30_interval_1_snap0.26: IoU = 0.065617
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_31_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_31_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_31_interval_0.stl
+  sketch_31_interval_0: IoU = 0.890627
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_revolve_1_ortho.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_revolve_1_ortho.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_revolve_1_ortho.stl
+  sketch_1_revolve_1_ortho: IoU = 0.053114
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_revolve_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_revolve_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_revolve_0.stl
+  sketch_1_revolve_0: IoU = 0.053114
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_revolve_3_ortho.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_revolve_3_ortho.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_1_revolve_3_ortho.stl
+  sketch_1_revolve_3_ortho: IoU = 0.218579
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_interval_0.stl
+  sketch_9_interval_0: IoU = 0.056914
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_interval_0_snap0.012079.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_interval_0_snap0.012079.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_interval_0_snap0.012079.stl
+  sketch_9_interval_0_snap0.012079: IoU = 0.036786
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_9_interval_1.stl
+  sketch_9_interval_1: IoU = 0.058344
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_14_interval_1_snap0.01792.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_14_interval_1_snap0.01792.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_14_interval_1_snap0.01792.stl
+  sketch_14_interval_1_snap0.01792: IoU = 0.052591
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_15_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_15_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_15_interval_0.stl
+  sketch_15_interval_0: IoU = 0.047570
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_15_interval_0_snap0.02.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_15_interval_0_snap0.02.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_15_interval_0_snap0.02.stl
+  sketch_15_interval_0_snap0.02: IoU = 0.031441
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_26_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_26_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_26_interval_0.stl
+  sketch_26_interval_0: IoU = 0.088385
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_26_interval_0_snap0.1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_26_interval_0_snap0.1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_26_interval_0_snap0.1.stl
+  sketch_26_interval_0_snap0.1: IoU = 0.024931
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_26_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_26_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_26_interval_1.stl
+  sketch_26_interval_1: IoU = 0.087706
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_35_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_35_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_35_interval_0.stl
+  sketch_35_interval_0: IoU = 0.001427
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_35_interval_0_snap0.03.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_35_interval_0_snap0.03.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_35_interval_0_snap0.03.stl
+  sketch_35_interval_0_snap0.03: IoU = 0.000714
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_35_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_35_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_35_interval_1.stl
+  sketch_35_interval_1: IoU = 0.001427
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_4_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_4_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_4_interval_1.stl
+  sketch_4_interval_1: IoU = 0.058339
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_4_interval_1_snap0.00587.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_4_interval_1_snap0.00587.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_4_interval_1_snap0.00587.stl
+  sketch_4_interval_1_snap0.00587: IoU = 0.015728
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_5_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_5_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_5_interval_0.stl
+  sketch_5_interval_0: IoU = 0.041914
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_15_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_15_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_15_interval_1.stl
+  sketch_15_interval_1: IoU = 0.010436
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_16_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_16_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_16_interval_0.stl
+  sketch_16_interval_0: IoU = 0.031321
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_16_interval_0_snap0.005868.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_16_interval_0_snap0.005868.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_16_interval_0_snap0.005868.stl
+  sketch_16_interval_0_snap0.005868: IoU = 0.008759
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_25_interval_0_snap0.1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_25_interval_0_snap0.1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_25_interval_0_snap0.1.stl
+  sketch_25_interval_0_snap0.1: IoU = 0.025214
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_25_interval_1.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_25_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_25_interval_1.stl
+  sketch_25_interval_1: IoU = 0.087732
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_25_interval_1_snap0.259999.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_25_interval_1_snap0.259999.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_25_interval_1_snap0.259999.stl
+  sketch_25_interval_1_snap0.259999: IoU = 0.065380
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_37_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_37_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_37_interval_0.stl
+  sketch_37_interval_0: IoU = 0.102522
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_37_interval_0_snap0.209999.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_37_interval_0_snap0.209999.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_37_interval_0_snap0.209999.stl
+  sketch_37_interval_0_snap0.209999: IoU = 0.052870
+Executing CadQuery script: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_38_interval_0.py
+Expected output: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_38_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025063-puzpovfa/output/00025063/refine_under_1/sketch_38_interval_0.stl
+  sketch_38_interval_0: IoU = 0.001428

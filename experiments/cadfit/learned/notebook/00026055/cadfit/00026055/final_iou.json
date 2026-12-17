@@ -1,0 +1,8 @@
+{
+  "final_iou": 0.9700708849832655,
+  "stl_id": "00026055",
+  "ground_truth": "/home/ruancz/project/segmentation_reconstruct/experiments/cadfit/learned/notebook/00026055/input/00026055.stl",
+  "reconstruction": "/home/ruancz/project/segmentation_reconstruct/experiments/cadfit/learned/notebook/00026055/cadfit/00026055/best_greedy_parallel_iterative.stl",
+  "num_iterations": 1,
+  "duration": 977.0870859622955
+}

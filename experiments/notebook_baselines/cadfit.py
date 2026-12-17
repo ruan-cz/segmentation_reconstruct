@@ -1,4 +1,4 @@
-"""Run CADFit's geometry-only pipeline on the Notebook or ABC mesh cohort."""
+"""Run CADFit on the Notebook or ABC mesh cohort."""
 
 from contextlib import contextmanager
 import json
@@ -25,12 +25,17 @@ from ..abc0000_reconstruction.benchmark import (
 from .common import MANIFEST, parser, run_cases, write_json
 
 
-def run_cadfit(project, input_dir, output_dir, env, model_id):
+def run_cadfit(project, input_dir, output_dir, env, model_id, learned=False):
     # The upstream contour extractor uses a fixed filename in its working directory.
     with TemporaryDirectory(prefix=f"cadfit-{model_id}-") as work_dir:
         scratch = Path(work_dir) / "output"
+        if learned:
+            (output_dir.parent / "scratch_path.txt").write_text(str(scratch))
         command = [sys.executable, "-Bu", str(project / "run_pipeline.py"),
                    str(input_dir), "--output-folder", str(scratch), "--max-iterations", "1"]
+        if learned:
+            command.append("--filter-sketches")
+            env = dict(env, CADFIT_FILTER_LOG=str(output_dir.parent / "filter.log"))
         with subprocess.Popen(command, cwd=work_dir, env=env, stdout=sys.stdout,
                               stderr=sys.stderr, start_new_session=True) as pipeline:
             try:
@@ -42,6 +47,9 @@ def run_cadfit(project, input_dir, output_dir, env, model_id):
                 except ProcessLookupError:
                     pass
                 raise
+        if learned and not (Path(env["CADFIT_FILTER_LOG"]).is_file() and
+                            "FILTER_COMPLETED" in Path(env["CADFIT_FILTER_LOG"]).read_text()):
+            raise RuntimeError("No confirmed CADFit classifier pass. See filter.log and run.log")
         case = scratch / model_id
         report = case / "final_iou.json"
         if status or not report.is_file():
@@ -112,6 +120,8 @@ def score_abc(mesh, reference):
 def main():
     command = parser()
     command.add_argument("--project", type=Path, required=True)
+    command.add_argument("--learned", action="store_true",
+                         help="Use the strict classifier wrapper prepared by cadfit/learned.py")
     command.add_argument("--inner-workers", type=int, default=4)
     command.add_argument("--manifest", type=Path, default=MANIFEST)
     command.add_argument("--dataset", choices=("notebook", "abc"), default="notebook")
@@ -137,7 +147,15 @@ def main():
         input_dir = output / "input"
         input_dir.mkdir(exist_ok=True)
         input_stl = input_dir / f"{model_id}.stl"
-        reference.export(input_stl)
+        cached = output / "cadfit" / model_id / "final_iou.json"
+        resume = args.learned and cached.is_file()
+        if resume:
+            if input_stl.read_bytes() != reference.export(file_type="stl"):
+                raise ValueError("Cached CADFit input differs from source")
+            if "FILTER_COMPLETED" not in (output / "filter.log").read_text():
+                raise ValueError("Missing learned filter confirmation")
+        else:
+            reference.export(input_stl)
         # CADFit centers and scales the STL reference. Derive the inverse from
         # the STL itself to account for its float32 vertex coordinates.
         stl = trimesh.load(input_stl, force="mesh")
@@ -148,10 +166,18 @@ def main():
 
         native_dir = output / "cadfit"
         started = perf_counter()
-        try:
-            native = run_cadfit(project, input_dir, native_dir, env, model_id)
-        finally:
-            timing["cadfit_wall_seconds"] = perf_counter() - started
+        if resume:
+            native = json.loads(cached.read_text())
+            timing["recovered_native"] = True
+        else:
+            try:
+                native = run_cadfit(project, input_dir, native_dir, env, model_id, args.learned)
+            finally:
+                timing["cadfit_wall_seconds"] = perf_counter() - started
+                if args.learned:
+                    (output / "scratch_path.txt").unlink(missing_ok=True)
+        if "duration" not in native:
+            raise ValueError(native.get("note", "Incomplete CADFit output"))
         timing["cadfit_seconds"] = native["duration"]
         native_case = native_dir / model_id
         result_path = native_case / "best_greedy_parallel_iterative"
@@ -194,7 +220,8 @@ def main():
             with reconstruction_budget(args.reconstruction_timeout):
                 mesh, reference, details = reconstruct(source, output, timing)
         finally:
-            timing["reconstruction_seconds"] = perf_counter() - started
+            key = "recovery_seconds" if timing.get("recovered_native") else "reconstruction_seconds"
+            timing[key] = perf_counter() - started
             write_json(output / "timing.json", timing)
         started = perf_counter()
         score = score_abc if args.dataset == "abc" else score_notebook

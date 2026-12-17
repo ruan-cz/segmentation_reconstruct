@@ -1,0 +1,1281 @@
+🔍 Found 1 STL files in /home/ruancz/project/segmentation_reconstruct/experiments/cadfit/learned/notebook/00025728/input/
+📁 Output → /tmp/cadfit-00025728-gyr_7gi6/output/
+
+================================================================================
+[1/1] Processing: 00025728.stl
+================================================================================
+
+################################################################################
+PROCESSING: 00025728.stl
+STL ID: 00025728
+Full path: /home/ruancz/project/segmentation_reconstruct/experiments/cadfit/learned/notebook/00025728/input/00025728.stl
+################################################################################
+📉 Decimated input 38,450 → 30,000 faces (fast_simplification) → /tmp/cadfit-00025728-gyr_7gi6/output/00025728/decimated_input.stl
+
+🚀 INITIAL RECONSTRUCTION
+================================================================================
+
+🔧 Checking mesh integrity...
+✓ Mesh is watertight
+
+📐 Step 1/7: Extracting planar contours...
+
+============================================================
+Running: Extract planar contours
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_planar_contours.py /tmp/cadfit-00025728-gyr_7gi6/output/00025728/decimated_input.stl --out /tmp/cadfit-00025728-gyr_7gi6/output/00025728/planar_contours.json --delta 0.01 --normalize
+============================================================
+Loaded mesh: 15002 vertices, 30000 faces
+Remeshed mesh: 15002 vertices, 30000 faces
+Normalized mesh: center=[0.0, 0.0, 0.0], max_dim=0.624771, scale=3.20118
+Sampling 10000 points on surface...
+Sampled 10000 surface points
+Detecting planar regions...
+Analyzing 10000 surface points...
+Found 15 normal clusters
+  Found plane: 1263 faces, 1457 points, residual: 0.0000
+  Found plane: 38 faces, 44 points, residual: 0.0000
+  Found plane: 781 faces, 969 points, residual: 0.0000
+  Found plane: 31 faces, 37 points, residual: 0.0000
+  Found plane: 207 faces, 262 points, residual: 0.0000
+  Found plane: 746 faces, 906 points, residual: 0.0036
+  Found plane: 46 faces, 52 points, residual: 0.0001
+  Found plane: 727 faces, 893 points, residual: 0.0036
+  Found plane: 725 faces, 899 points, residual: 0.0036
+  Found plane: 150 faces, 190 points, residual: 0.0083
+  Found plane: 41 faces, 48 points, residual: 0.0101
+  Found plane: 150 faces, 193 points, residual: 0.0072
+  Plane cluster 1: high residual 0.0961, skipping
+  Found plane: 136 faces, 164 points, residual: 0.0000
+  Found plane: 486 faces, 595 points, residual: 0.0035
+  Found plane: 41 faces, 45 points, residual: 0.0000
+  Found plane: 120 faces, 148 points, residual: 0.0000
+  Found plane: 135 faces, 170 points, residual: 0.0086
+  Found plane: 38 faces, 42 points, residual: 0.0099
+  Found plane: 470 faces, 533 points, residual: 0.0000
+  Found plane: 286 faces, 358 points, residual: 0.0000
+  Found plane: 76 faces, 93 points, residual: 0.0000
+  Found plane: 263 faces, 321 points, residual: 0.0036
+  Plane cluster 0: high residual 0.0724, skipping
+  Found plane: 147 faces, 178 points, residual: 0.0083
+Found 23 planar regions
+Removing duplicate planes...
+  Removing duplicate plane 12: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 14: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 15: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 18: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 19: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 20: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 21: normal similarity = 1.000000, distances = 0.000104, 0.000122
+After deduplication: 16 unique planar regions
+Processing 16 planes using 30 workers...
+Worker processing plane 15
+  Worker 15: Extracted 1 contour loops
+Worker processing plane 11
+  Worker 11: Extracted 1 contour loops
+Worker processing plane 5
+  Worker 5: Extracted 1 contour loops
+Worker processing plane 12
+  Worker 12: Extracted 2 contour loops
+Worker processing plane 14
+  Worker 14: Extracted 2 contour loops
+Worker processing plane 6
+  Worker 6: Extracted 1 contour loops
+Worker processing plane 13
+  Worker 13: Extracted 1 contour loops
+Worker processing plane 16
+  Worker 16: Extracted 2 contour loops
+Worker processing plane 1
+  Worker 1: Extracted 1 contour loops
+Worker processing plane 10
+  Worker 10: Extracted 2 contour loops
+Worker processing plane 9
+  Worker 9: Extracted 1 contour loops
+Worker processing plane 8
+  Worker 8: Extracted 1 contour loops
+Worker processing plane 4
+  Worker 4: Extracted 1 contour loops
+Worker processing plane 2
+  Worker 2: Extracted 1 contour loops
+Worker processing plane 3
+  Worker 3: Extracted 5 contour loops
+    Worker 3: Added grouped entry: 1 outer + 4 inner loops
+Parallel processing completed in 0.85 seconds
+
+Collected 25 total entries before parallel duplicate removal
+  - 24 individual loop entries
+  - 1 grouped loop entries
+
+Saved 25 entries to /tmp/cadfit-00025728-gyr_7gi6/output/00025728/planar_contours.json
+  - 24 individual loop entries
+  - 1 grouped loop entries
+  - 0 failed planes
+
+Summary by plane:
+  Plane 1: 1 individual + 0 grouped entries
+  Plane 2: 1 individual + 0 grouped entries
+  Plane 3: 5 individual + 1 grouped entries
+  Plane 4: 1 individual + 0 grouped entries
+  Plane 5: 1 individual + 0 grouped entries
+  Plane 6: 1 individual + 0 grouped entries
+  Plane 7: 1 individual + 0 grouped entries
+  Plane 8: 1 individual + 0 grouped entries
+  Plane 9: 1 individual + 0 grouped entries
+  Plane 10: 2 individual + 0 grouped entries
+  Plane 11: 1 individual + 0 grouped entries
+  Plane 12: 2 individual + 0 grouped entries
+  Plane 13: 1 individual + 0 grouped entries
+  Plane 14: 2 individual + 0 grouped entries
+  Plane 15: 1 individual + 0 grouped entries
+  Plane 16: 2 individual + 0 grouped entries
+
+Performance summary:
+  Total processing time: 0.85 seconds
+  Average time per plane: 0.05 seconds
+  Workers used: 30
+✓ SUCCESS (27.3s)
+
+🔄 Step 2/7: Splitting planar contours loops...
+
+============================================================
+Running: Split planar loops
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/split_loops.py /tmp/cadfit-00025728-gyr_7gi6/output/00025728/planar_contours.json --group-contained --out /tmp/cadfit-00025728-gyr_7gi6/output/00025728/planar_loops_split.json
+============================================================
+Read 25 sketch entries from /tmp/cadfit-00025728-gyr_7gi6/output/00025728/planar_contours.json
+Discovered 29 total loops
+Wrote 25 entries to /tmp/cadfit-00025728-gyr_7gi6/output/00025728/planar_loops_split.json (mode: group-contained)
+  - 24 entries with single loops
+  - 1 entries with grouped loops
+✓ SUCCESS (1.4s)
+
+📏 Step 3/7: Extracting axis-aligned sketches...
+
+============================================================
+Running: Extract axis-aligned sketches
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py /tmp/cadfit-00025728-gyr_7gi6/output/00025728/decimated_input.stl --out /tmp/cadfit-00025728-gyr_7gi6/output/00025728/axis_sketches.json --axis-slices 5 --normalize
+============================================================
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+  Filtered out rectangular loop 0 at [-0.8837083127025513, 0.0, 0.0]
+  Filtered out rectangular loop 1 at [-0.8837083127025513, 0.0, 0.0]
+  Filtered out rectangular loop 0 at [0.8837073127025513, 0.0, 0.0]
+  Filtered out rectangular loop 1 at [0.8837073127025513, 0.0, 0.0]
+  Filtered out rectangular loop 0 at [0.0, -0.8837083127025513, 0.0]
+  Filtered out rectangular loop 1 at [0.0, -0.8837083127025513, 0.0]
+  Filtered out rectangular loop 0 at [0.0, 0.8837073127025513, 0.0]
+  Filtered out rectangular loop 1 at [0.0, 0.8837073127025513, 0.0]
+wrote 11 sections to /tmp/cadfit-00025728-gyr_7gi6/output/00025728/axis_sketches.json
+✓ SUCCESS (3.7s)
+
+🔄 Step 4/7: Splitting axis-aligned sketches loops...
+
+============================================================
+Running: Split axis loops
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/split_loops.py /tmp/cadfit-00025728-gyr_7gi6/output/00025728/axis_sketches.json --group-contained --out /tmp/cadfit-00025728-gyr_7gi6/output/00025728/axis_loops_split.json
+============================================================
+Read 11 sketch entries from /tmp/cadfit-00025728-gyr_7gi6/output/00025728/axis_sketches.json
+Discovered 15 total loops
+Wrote 11 entries to /tmp/cadfit-00025728-gyr_7gi6/output/00025728/axis_loops_split.json (mode: group-contained)
+  - 10 entries with single loops
+  - 1 entries with grouped loops
+✓ SUCCESS (6.5s)
+
+🔗 Step 4b/7: Combining split loops from both sources...
+✓ Combined 25 planar + 11 axis → 30 (6 dropped as nested)
+
+🔗 Step 4c/7: Preparing axis sketches for revolve detection (unsplit)...
+✓ Saved 11 sketches for revolve analysis
+
+🤖 Filtering loops with DINOv2+MLP classifier...
+
+📊 Step 5/7: Running translation analysis...
+
+============================================================
+Running: Translation analysis
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/analyze_loop_translation.py /tmp/cadfit-00025728-gyr_7gi6/output/00025728/loops_split.json /tmp/cadfit-00025728-gyr_7gi6/output/00025728/decimated_input.stl --output-folder /tmp/cadfit-00025728-gyr_7gi6/output/00025728/translation_analysis --num-workers 12 --no-plots --normalize
+============================================================
+Loading STL file: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/decimated_input.stl
+Normalizing mesh...
+Sampling 100000 points on surface...
+  Sampled 100000 surface points
+Loading loops from: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/loops_split.json
+Found 1 sketches
+
+Processing sketches in parallel with 12 workers...
+
+Processing Sketch 0 (1 loops)...
+  Loop 0: 580 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/translation_analysis/sketch_0_intervals.json
+Completed 1/1 sketches
+
+Saved combined intervals to: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/translation_analysis/all_intervals.json
+
+Saved summary results to: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/translation_analysis/translation_analysis_summary.json
+
+================================================================================
+SUMMARY STATISTICS
+================================================================================
+Total loops analyzed: 1
+
+Minimum CD statistics:
+  Mean: 0.005440
+  Median: 0.005440
+  Min: 0.005440
+  Max: 0.005440
+
+Optimal translation factor statistics:
+  Mean: 0.000
+  Median: 0.000
+  Min: 0.000
+  Max: 0.000
+
+CD at zero translation:
+  Mean: 1.552111
+  Median: 1.552111
+
+Saved overall distribution plot: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/translation_analysis/overall_distributions.png
+✓ SUCCESS (4.8s)
+
+🔄 Step 6/7: Running revolve analysis...
+
+============================================================
+Running: Revolve analysis
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/analyze_revolve_axis.py /tmp/cadfit-00025728-gyr_7gi6/output/00025728/loops_split_revolve.json /tmp/cadfit-00025728-gyr_7gi6/output/00025728/decimated_input.stl --output-folder /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis --num-workers 12 --angle-min 0 --angle-max 90 --step 90 --cd-threshold 0.01 --no-plots --normalize
+============================================================
+Loading STL file: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/decimated_input.stl
+Normalizing mesh...
+Sampling 100000 points on surface...
+  Sampled 100000 surface points
+Loading loops from: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/loops_split_revolve.json
+Found 11 sketches
+
+Processing sketches in parallel with 12 workers...
+
+Processing Sketch 10 (1 loops)...
+  No symmetry axes found for sketch 10
+
+Processing Sketch 1 (1 loops)...
+  Found 1 symmetry axes
+  Axis 0: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_1_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal - All orthogonal CD < 0.01, saved simplified: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_1_axis_0_ortho_simplified.json
+
+Processing Sketch 4 (1 loops)...
+  Found 2 symmetry axes
+  Axis 0: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_4_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal - All orthogonal CD < 0.01, saved simplified: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_4_axis_0_ortho_simplified.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_4_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal - All orthogonal CD < 0.01, saved simplified: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_4_axis_1_ortho_simplified.json
+
+Processing Sketch 9 (1 loops)...
+  Found 2 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_9_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_9_axis_0_ortho_intervals.json
+  Axis 1: angle=0.5°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_9_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_9_axis_1_ortho_intervals.json
+
+Processing Sketch 7 (1 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_7_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_7_axis_0_ortho_intervals.json
+  Axis 1: angle=45.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_7_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_7_axis_1_ortho_intervals.json
+  Axis 2: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_7_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_7_axis_2_ortho_intervals.json
+  Axis 3: angle=135.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_7_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_7_axis_3_ortho_intervals.json
+
+Processing Sketch 3 (1 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_3_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_3_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_3_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_3_axis_1_ortho_intervals.json
+  Axis 2: angle=180.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_3_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_3_axis_2_ortho_intervals.json
+  Axis 3: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_3_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_3_axis_3_ortho_intervals.json
+
+Processing Sketch 2 (1 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_2_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_2_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_2_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_2_axis_1_ortho_intervals.json
+  Axis 2: angle=0.1°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_2_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_2_axis_2_ortho_intervals.json
+  Axis 3: angle=90.1°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_2_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_2_axis_3_ortho_intervals.json
+
+Processing Sketch 5 (1 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_5_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_5_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_5_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_5_axis_1_ortho_intervals.json
+  Axis 2: angle=0.1°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_5_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_5_axis_2_ortho_intervals.json
+  Axis 3: angle=90.1°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_5_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_5_axis_3_ortho_intervals.json
+
+Processing Sketch 0 (1 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_0_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_0_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_0_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_0_axis_1_ortho_intervals.json
+  Axis 2: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_0_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_0_axis_2_ortho_intervals.json
+  Axis 3: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_0_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_0_axis_3_ortho_intervals.json
+
+Processing Sketch 6 (1 loops)...
+  Found 6 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_6_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_6_axis_0_ortho_intervals.json
+  Axis 1: angle=45.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_6_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_6_axis_1_ortho_intervals.json
+  Axis 2: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_6_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_6_axis_2_ortho_intervals.json
+  Axis 3: angle=135.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_6_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_6_axis_3_ortho_intervals.json
+  Axis 4: angle=87.5°, ratio=0.992 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_6_axis_4_intervals.json
+
+  Axis 4 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_6_axis_4_ortho_intervals.json
+  Axis 5: angle=177.5°, ratio=0.967 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_6_axis_5_intervals.json
+
+  Axis 5 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/sketch_6_axis_5_ortho_intervals.json
+Completed 1/11 sketches
+Completed 2/11 sketches
+Completed 3/11 sketches
+Completed 4/11 sketches
+Completed 5/11 sketches
+Completed 6/11 sketches
+Completed 7/11 sketches
+Completed 8/11 sketches
+Completed 9/11 sketches
+Completed 10/11 sketches
+Completed 11/11 sketches
+
+Saved combined intervals to: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/all_intervals.json
+
+Saved summary results to: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/revolve_analysis_summary.json
+
+================================================================================
+SUMMARY STATISTICS
+================================================================================
+Total axes analyzed: 74
+
+Minimum CD statistics:
+  Mean: 0.005834
+  Median: 0.005844
+  Min: 0.005494
+  Max: 0.006119
+
+Optimal rotation angle statistics:
+  Mean: 0.0°
+  Median: 0.0°
+  Min: 0.0°
+  Max: 0.0°
+
+CD at zero rotation:
+  Mean: 0.005834
+  Median: 0.005844
+
+Saved overall distribution plot: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis/overall_distributions.png
+✓ SUCCESS (19.9s)
+
+🏗️  Step 7/7: Running greedy CAD reconstruction with precomputed operations...
+
+============================================================
+Running: Greedy CAD reconstruction
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/greedy_search.py /tmp/cadfit-00025728-gyr_7gi6/output/00025728/loops_split.json /tmp/cadfit-00025728-gyr_7gi6/output/00025728/loops_split_revolve.json /tmp/cadfit-00025728-gyr_7gi6/output/00025728/decimated_input.stl /tmp/cadfit-00025728-gyr_7gi6/output/00025728/translation_analysis /tmp/cadfit-00025728-gyr_7gi6/output/00025728/revolve_analysis --output-folder /tmp/cadfit-00025728-gyr_7gi6/output/00025728 --num-workers 12 --normalize
+============================================================
+================================================================================
+STEP 1: Loading pre-computed operations
+================================================================================
+Loading loops from /tmp/cadfit-00025728-gyr_7gi6/output/00025728/loops_split.json
+Loading revolve loops from /tmp/cadfit-00025728-gyr_7gi6/output/00025728/loops_split_revolve.json
+
+Processing extrusions from translation analysis (using 12 workers)...
+[ 0.  1. -0.] [-1.  0.  0.] [0. 0. 1.]
+  Sketch 0: 2 extrusion(s)
+Total extrusions: 2
+
+Processing revolves from revolve analysis (using 12 workers)...
+[1. 0. 0.] [ 0.  0. -1.] [0. 1. 0.]
+[1. 0. 0.] [ 0.  0. -1.] [0. 1. 0.]
+[1. 0. 0.] [ 0.  0. -1.] [0. 1. 0.]
+[1. 0. 0.] [ 0.  0. -1.] [0. 1. 0.]
+  Sketch 1: 1 revolve(s)
+  Sketch 4: 2 revolve(s)
+Total revolves: 3
+Total operations: 5
+
+Saved precomputed operations to /tmp/cadfit-00025728-gyr_7gi6/output/00025728/precomputed_operations.json
+
+================================================================================
+STEP 2: Evaluating all operations
+================================================================================
+Loading ground truth: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/decimated_input.stl
+
+Evaluating operations in parallel (using 12 workers)...
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/sketch_0_interval_0.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/sketch_0_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/sketch_0_interval_0.stl
+  sketch_0_interval_0: IoU = 0.959157
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/sketch_0_interval_0_snap0.447917.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/sketch_0_interval_0_snap0.447917.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/sketch_0_interval_0_snap0.447917.stl
+  sketch_0_interval_0_snap0.447917: IoU = 0.440837
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/sketch_1_revolve_0_ortho.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/sketch_1_revolve_0_ortho.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/sketch_1_revolve_0_ortho.stl
+  sketch_1_revolve_0_ortho: IoU = 0.805104
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/sketch_4_revolve_0_ortho.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/sketch_4_revolve_0_ortho.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/sketch_4_revolve_0_ortho.stl
+  sketch_4_revolve_0_ortho: IoU = 0.811791
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/sketch_4_revolve_1_ortho.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/sketch_4_revolve_1_ortho.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/sketch_4_revolve_1_ortho.stl
+  sketch_4_revolve_1_ortho: IoU = 0.811814
+
+Successfully evaluated 5/5 operations (filtered IoU >= 0.0005)
+Saved evaluated operations to /tmp/cadfit-00025728-gyr_7gi6/output/00025728/evaluated_operations.json
+
+================================================================================
+STEP 3: Running greedy IoU-based pruning
+================================================================================
+  Candidate pool: 5 operations (all intervals) vs 3 best-per-sketch
+  - 2 extrusion candidates
+  - 3 revolve candidates
+Found 5 extrusion candidates, calculating volumes...
+Executing CadQuery script: /tmp/tmpjlawi2w4.py
+Expected output: /tmp/tmpjlawi2w4.stl
+✓ Successfully generated STL: /tmp/tmpjlawi2w4.stl
+  Candidate 0: Sketch 0 (pos): IoU=0.959157, h=0.998, vol=3.028120
+Executing CadQuery script: /tmp/tmpkozt05cq.py
+Expected output: /tmp/tmpkozt05cq.stl
+✓ Successfully generated STL: /tmp/tmpkozt05cq.stl
+  Candidate 1: Sketch 1 (pos): IoU=0.440837, h=0.448, vol=1.359316
+Executing CadQuery script: /tmp/tmpx2sgcss6.py
+Expected output: /tmp/tmpx2sgcss6.stl
+✓ Successfully generated STL: /tmp/tmpx2sgcss6.stl
+  Candidate 2: Sketch 2 (revolve): IoU=0.805104, h=0.000, vol=2.506373
+Executing CadQuery script: /tmp/tmpxkia4oce.py
+Expected output: /tmp/tmpxkia4oce.stl
+✓ Successfully generated STL: /tmp/tmpxkia4oce.stl
+  Candidate 3: Sketch 3 (revolve): IoU=0.811814, h=0.000, vol=2.513627
+Executing CadQuery script: /tmp/tmp2g7pfvja.py
+Expected output: /tmp/tmp2g7pfvja.stl
+✓ Successfully generated STL: /tmp/tmp2g7pfvja.stl
+  Candidate 4: Sketch 4 (revolve): IoU=0.811791, h=0.000, vol=2.513564
+
+Sorted 5 extrusion candidates by IoU
+  - 2 extrusion candidates
+  - 3 revolve candidates
+
+Top 5 candidates:
+  1. Sketch 1 (pos): Volume=1.359316, IoU=0.440837, h=0.448
+  2. Sketch 3 (revolve): Volume=2.513627, IoU=0.811814, angle=360.0°
+  3. Sketch 4 (revolve): Volume=2.513564, IoU=0.811791, angle=360.0°
+  4. Sketch 2 (revolve): Volume=2.506373, IoU=0.805104, angle=360.0°
+  5. Sketch 0 (pos): Volume=3.028120, IoU=0.959157, h=0.998
+
+Starting greedy selection process (testing from largest IoU to smallest)...
+  Adding extrude sketch 0 with height 0.448
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_step_extrude.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_step_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_step_extrude.stl
+Step 1: Started with largest IoU extrusion (Volume=1.359316, IoU=0.440837)
+        Combined IoU: 0.440837
+
+Step 2: Testing addition of sketch 3 (revolve) with volume 2.513627 (IoU 0.811814)
+  Adding extrude sketch 0 with height 0.448
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_extrude.stl
+  Adding revolve sketch 0 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_0.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_0.stl
+        Combined IoU with this extrusion: 0.896361
+        ✓ Kept extrusion (improvement: 0.455524)
+
+Step 3: Testing addition of sketch 4 (revolve) with volume 2.513564 (IoU 0.811791)
+  Adding extrude sketch 0 with height 0.448
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_extrude.stl
+  Adding revolve sketch 0 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_0.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_0.stl
+  Adding revolve sketch 1 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_1.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_1.stl
+        Combined IoU with this extrusion: 0.896366
+        ✓ Kept extrusion (improvement: 0.000005)
+
+Step 4: Testing addition of sketch 2 (revolve) with volume 2.506373 (IoU 0.805104)
+  Adding extrude sketch 0 with height 0.448
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_extrude.stl
+  Adding revolve sketch 0 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_0.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_0.stl
+  Adding revolve sketch 1 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_1.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_1.stl
+  Adding revolve sketch 2 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_2.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_2.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_2.stl
+        Combined IoU with this extrusion: 0.900641
+        ✓ Kept extrusion (improvement: 0.004274)
+
+Step 5: Testing addition of sketch 0 (pos) with volume 3.028120 (IoU 0.959157)
+  Adding extrude sketch 0 with height 0.448
+  Adding extrude sketch 1 with height 0.998
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_extrude.stl
+  Adding revolve sketch 0 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_0.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_0.stl
+  Adding revolve sketch 1 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_1.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_1.stl
+  Adding revolve sketch 2 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_2.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_2.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_greedy_test_revolve_2.stl
+        Combined IoU with this extrusion: 0.816472
+        ✗ Rejected extrusion (no improvement)
+
+Greedy selection completed:
+  Selected 4 out of 5 extrusions
+  Final IoU: 0.900641
+
+Starting post-processing: iteratively removing extrusions that increase IoU...
+
+  Iteration 1: Testing removal of each of 4 extrusions in parallel...
+  Adding extrude sketch 0 with height 0.448
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test2_extrude.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test2_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test2_extrude.stl
+  Adding revolve sketch 0 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test2_revolve_0.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test2_revolve_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test2_revolve_0.stl
+  Adding revolve sketch 1 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test2_revolve_1.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test2_revolve_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test2_revolve_1.stl
+  Adding revolve sketch 0 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test0_revolve_0.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test0_revolve_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test0_revolve_0.stl
+  Adding revolve sketch 1 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test0_revolve_1.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test0_revolve_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test0_revolve_1.stl
+  Adding revolve sketch 2 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test0_revolve_2.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test0_revolve_2.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test0_revolve_2.stl
+  Adding extrude sketch 0 with height 0.448
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test1_extrude.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test1_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test1_extrude.stl
+  Adding revolve sketch 0 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test1_revolve_0.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test1_revolve_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test1_revolve_0.stl
+  Adding revolve sketch 1 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test1_revolve_1.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test1_revolve_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test1_revolve_1.stl
+  Adding extrude sketch 0 with height 0.448
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test3_extrude.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test3_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test3_extrude.stl
+  Adding revolve sketch 0 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test3_revolve_0.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test3_revolve_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test3_revolve_0.stl
+  Adding revolve sketch 1 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test3_revolve_1.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test3_revolve_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter1_test3_revolve_1.stl
+    Testing removal of extrusion 0 (sketch 1, type pos): IoU 0.900641 -> 0.816472 (gain: -0.084168)
+    Testing removal of extrusion 1 (sketch 3, type revolve): IoU 0.900641 -> 0.900639 (gain: -0.000002)
+    Testing removal of extrusion 2 (sketch 4, type revolve): IoU 0.900641 -> 0.900641 (gain: 0.000001)
+    Testing removal of extrusion 3 (sketch 2, type revolve): IoU 0.900641 -> 0.896366 (gain: -0.004274)
+  ✓ Removed extrusion 2 (sketch 4, type revolve): IoU improved by 0.000001
+
+  Iteration 2: Testing removal of each of 3 extrusions in parallel...
+  Adding extrude sketch 0 with height 0.448
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test1_extrude.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test1_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test1_extrude.stl
+  Adding revolve sketch 0 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test1_revolve_0.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test1_revolve_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test1_revolve_0.stl
+  Adding extrude sketch 0 with height 0.448
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test2_extrude.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test2_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test2_extrude.stl
+  Adding revolve sketch 0 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test2_revolve_0.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test2_revolve_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test2_revolve_0.stl
+  Adding revolve sketch 0 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test0_revolve_0.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test0_revolve_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test0_revolve_0.stl
+  Adding revolve sketch 1 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test0_revolve_1.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test0_revolve_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter2_test0_revolve_1.stl
+    Testing removal of extrusion 0 (sketch 1, type pos): IoU 0.900641 -> 0.816473 (gain: -0.084168)
+    Testing removal of extrusion 1 (sketch 3, type revolve): IoU 0.900641 -> 0.894131 (gain: -0.006510)
+    Testing removal of extrusion 2 (sketch 2, type revolve): IoU 0.900641 -> 0.896361 (gain: -0.004280)
+  ✓ Removed extrusion 2 (sketch 2, type revolve): IoU improved by -0.004280
+
+  Iteration 3: Testing removal of each of 2 extrusions in parallel...
+  Adding revolve sketch 0 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter3_test0_revolve_0.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter3_test0_revolve_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter3_test0_revolve_0.stl
+  Adding extrude sketch 0 with height 0.448
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter3_test1_extrude.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter3_test1_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_removal_iter3_test1_extrude.stl
+    Testing removal of extrusion 0 (sketch 1, type pos): IoU 0.896361 -> 0.811814 (gain: -0.084548)
+    Testing removal of extrusion 1 (sketch 3, type revolve): IoU 0.896361 -> 0.440837 (gain: -0.455524)
+  ✗ No removal improves IoU, stopping post-processing
+
+  Post-processing completed: removed 2 out of 4 extrusions
+  Final IoU after post-processing: 0.896361 (improvement: -0.004279)
+  Adding extrude sketch 0 with height 0.448
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_tmp_extrude.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_tmp_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_tmp_extrude.stl
+  Adding revolve sketch 0 with angle 360.0°
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_tmp_revolve_0.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_tmp_revolve_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_tmp_revolve_0.stl
+Saved final IoU (0.896361) to /tmp/cadfit-00025728-gyr_7gi6/output/00025728/greedy_final_iou.json
+Saved final CadQuery script to /tmp/cadfit-00025728-gyr_7gi6/output/00025728/best_greedy_parallel.py
+
+  Beam refine over 2 candidates (width=12, depth=8); greedy was 0.896361
+    depth 1: IoU 0.959157 (1 ops)
+    depth 2: IoU 0.959157 (2 ops)
+  ✓ Beam refine improved IoU: 0.896361 -> 0.959157
+Executing CadQuery script: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/beam_refined.py
+Expected output: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/beam_refined.stl
+✓ Successfully generated STL: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/beam_refined.stl
+  ✓ Wrote beam-refined reconstruction (2 ops)
+✓ Re-exported best_greedy_parallel.stl as a single watertight solid (volume 3.028120)
+
+Rebuilt best_greedy_parallel.stl IoU vs GT: 0.959157  (vs greedy_tmp 0.959157)
+
+⚠️  Greedy IoU (0.959157) < best individual IoU (0.959157), using individual instead
+
+================================================================================
+DONE!
+Final IoU: 0.959157
+================================================================================
+✓ SUCCESS (101.4s)
+  [track] initial reconstruction IoU: 0.959145
+
+🔧 REFINEMENT PHASE: Removing over-reconstruction and adding under-reconstruction
+================================================================================
+
+============================================================
+ITERATION 1
+============================================================
+
+Computing over-reconstruction...
+✓ Mesh is watertight
+✓ Mesh is watertight
+/home/ruancz/project/csg/CADFit/.venv/lib/python3.10/site-packages/trimesh/triangles.py:302: RuntimeWarning: divide by zero encountered in divide
+  center_mass = integrated[1:4] / volume
+/home/ruancz/project/csg/CADFit/.venv/lib/python3.10/site-packages/trimesh/triangles.py:302: RuntimeWarning: invalid value encountered in divide
+  center_mass = integrated[1:4] / volume
+Over-reconstruction volume: 0.007067
+
+Computing under-reconstruction...
+✓ Mesh is watertight
+✓ Mesh is watertight
+Under-reconstruction volume: 0.029539
+
+➕ Processing under-reconstruction (ratio = 0.029539 > 0.02)
+
+🔧 Checking mesh integrity...
+✓ Mesh is watertight
+
+📐 Step 1/7: Extracting planar contours...
+
+============================================================
+Running: Extract planar contours
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_planar_contours.py /tmp/cadfit-00025728-gyr_7gi6/output/00025728/under_reconstruction_1.stl --out /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/planar_contours.json --delta 0.01
+============================================================
+Loaded mesh: 6216 vertices, 12712 faces
+Remeshed mesh: 6216 vertices, 12712 faces
+Sampling 10000 points on surface...
+Sampled 10000 surface points
+Detecting planar regions...
+Analyzing 10000 surface points...
+Found 14 normal clusters
+  Found plane: 51 faces, 97 points, residual: 0.0069
+  Found plane: 78 faces, 104 points, residual: 0.0075
+  Found plane: 21 faces, 34 points, residual: 0.0012
+  Found plane: 879 faces, 1201 points, residual: 0.0000
+  Found plane: 228 faces, 308 points, residual: 0.0000
+  Found plane: 93 faces, 2543 points, residual: 0.0000
+  Found plane: 59 faces, 108 points, residual: 0.0067
+  Found plane: 87 faces, 112 points, residual: 0.0084
+  Found plane: 338 faces, 455 points, residual: 0.0000
+  Found plane: 18 faces, 431 points, residual: 0.0005
+  Found plane: 323 faces, 415 points, residual: 0.0000
+  Found plane: 110 faces, 147 points, residual: 0.0000
+  Found plane: 52 faces, 95 points, residual: 0.0066
+  Found plane: 89 faces, 111 points, residual: 0.0072
+  Found plane: 299 faces, 409 points, residual: 0.0000
+  Found plane: 6 faces, 442 points, residual: 0.0000
+  Found plane: 311 faces, 422 points, residual: 0.0000
+  Found plane: 86 faces, 130 points, residual: 0.0000
+  Found plane: 257 faces, 365 points, residual: 0.0000
+  Found plane: 10 faces, 88 points, residual: 0.0000
+  Found plane: 27 faces, 310 points, residual: 0.0000
+  Found plane: 51 faces, 95 points, residual: 0.0071
+  Found plane: 86 faces, 104 points, residual: 0.0062
+  Found plane: 60 faces, 71 points, residual: 0.0003
+  Found plane: 19 faces, 351 points, residual: 0.0000
+Found 25 planar regions
+Removing duplicate planes...
+  Removing duplicate plane 5: normal similarity = 1.000000, distances = 0.002000, 0.002000
+  Removing duplicate plane 10: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 11: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 12: normal similarity = 0.999989, distances = 0.000506, 0.000531
+  Removing duplicate plane 13: normal similarity = 0.999988, distances = 0.000139, 0.000032
+    Replaced with plane 13 (more faces: 89 vs 51)
+  Removing duplicate plane 14: normal similarity = 1.000000, distances = 0.000274, 0.000270
+    Replaced with plane 14 (more faces: 299 vs 18)
+  Removing duplicate plane 15: normal similarity = 1.000000, distances = 0.000019, 0.000020
+  Removing duplicate plane 16: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 17: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 19: normal similarity = 1.000000, distances = 0.002000, 0.002000
+  Removing duplicate plane 20: normal similarity = 1.000000, distances = 0.002000, 0.002000
+  Removing duplicate plane 21: normal similarity = 0.999989, distances = 0.001021, 0.001007
+  Removing duplicate plane 22: normal similarity = 0.999987, distances = 0.000118, 0.000125
+    Replaced with plane 22 (more faces: 86 vs 59)
+  Removing duplicate plane 24: normal similarity = 1.000000, distances = 0.000004, 0.000004
+After deduplication: 11 unique planar regions
+Processing 11 planes using 30 workers...
+Worker processing plane 7
+  Worker 7: Extracted 1 contour loops
+Worker processing plane 1
+  Worker 1: Extracted 1 contour loops
+Worker processing plane 6
+  Worker 6: Extracted 1 contour loops
+Worker processing plane 2
+  Worker 2: Extracted 1 contour loops
+Worker processing plane 8
+  Worker 8: Extracted 1 contour loops
+Worker processing plane 5
+  Worker 5: Extracted 1 contour loops
+Worker processing plane 11
+  Worker 11: Extracted 1 contour loops
+Worker processing plane 3
+  Worker 3: Extracted 6 contour loops
+Worker processing plane 9
+  Worker 9: Extracted 5 contour loops
+Worker processing plane 4
+  Worker 4: Extracted 18 contour loops
+Worker processing plane 10
+  Worker 10: Extracted 8 contour loops
+Parallel processing completed in 1.18 seconds
+
+Collected 44 total entries before parallel duplicate removal
+  - 44 individual loop entries
+  - 0 grouped loop entries
+
+Removing parallel duplicate loops across all entries...
+Removed 0 parallel duplicate loops
+Remaining entries: 44
+
+Saved 44 entries to /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/planar_contours.json
+  - 44 individual loop entries
+  - 0 grouped loop entries
+  - 0 failed planes
+
+Summary by plane:
+  Plane 1: 1 individual + 0 grouped entries
+  Plane 2: 1 individual + 0 grouped entries
+  Plane 3: 6 individual + 0 grouped entries
+  Plane 4: 18 individual + 0 grouped entries
+  Plane 5: 1 individual + 0 grouped entries
+  Plane 6: 1 individual + 0 grouped entries
+  Plane 7: 1 individual + 0 grouped entries
+  Plane 8: 1 individual + 0 grouped entries
+  Plane 9: 5 individual + 0 grouped entries
+  Plane 10: 8 individual + 0 grouped entries
+  Plane 11: 1 individual + 0 grouped entries
+
+Performance summary:
+  Total processing time: 1.18 seconds
+  Average time per plane: 0.11 seconds
+  Workers used: 30
+✓ SUCCESS (33.0s)
+
+🔄 Step 2/7: Splitting planar contours loops...
+
+============================================================
+Running: Split planar loops
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/split_loops.py /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/planar_contours.json --group-contained --out /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/planar_loops_split.json
+============================================================
+Read 44 sketch entries from /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/planar_contours.json
+Discovered 44 total loops
+Wrote 6 entries to /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/planar_loops_split.json (mode: group-contained)
+  - 6 entries with single loops
+  - 0 entries with grouped loops
+✓ SUCCESS (1.2s)
+
+📏 Step 3/7: Extracting axis-aligned sketches...
+
+============================================================
+Running: Extract axis-aligned sketches
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py /tmp/cadfit-00025728-gyr_7gi6/output/00025728/under_reconstruction_1.stl --out /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/axis_sketches.json --axis-slices 5
+============================================================
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+Error processing slice at [0.0, 0.0, -0.36458343267440796]: Line.discrete() missing 1 required positional argument: 'vertices'
+wrote 14 sections to /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/axis_sketches.json
+✓ SUCCESS (2.4s)
+
+🔄 Step 4/7: Splitting axis-aligned sketches loops...
+
+============================================================
+Running: Split axis loops
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/split_loops.py /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/axis_sketches.json --group-contained --out /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/axis_loops_split.json
+============================================================
+Read 14 sketch entries from /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/axis_sketches.json
+Discovered 22 total loops
+Wrote 13 entries to /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/axis_loops_split.json (mode: group-contained)
+  - 13 entries with single loops
+  - 0 entries with grouped loops
+✓ SUCCESS (1.9s)
+
+🔗 Step 4b/7: Combining split loops from both sources...
+✓ Combined 6 planar + 13 axis → 17 (2 dropped as nested)
+
+🔗 Step 4c/7: Preparing axis sketches for revolve detection (unsplit)...
+✓ Saved 14 sketches for revolve analysis
+
+📊 Step 5/7: Running translation analysis...
+
+============================================================
+Running: Translation analysis
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/analyze_loop_translation.py /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/loops_split.json /tmp/cadfit-00025728-gyr_7gi6/output/00025728/under_reconstruction_1.stl --output-folder /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis --num-workers 12 --no-plots
+============================================================
+Loading STL file: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/under_reconstruction_1.stl
+Sampling 100000 points on surface...
+  Sampled 100000 surface points
+Loading loops from: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/loops_split.json
+Found 17 sketches
+
+Processing sketches in parallel with 12 workers...
+
+Processing Sketch 10 (1 loops)...
+  Loop 0: 3019 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_10_intervals.json
+
+Processing Sketch 1 (1 loops)...
+  Loop 0: 342 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_1_intervals.json
+
+Processing Sketch 2 (1 loops)...
+  Loop 0: 286 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_2_intervals.json
+
+Processing Sketch 12 (1 loops)...
+  Loop 0: 3024 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_12_intervals.json
+
+Processing Sketch 0 (1 loops)...
+  Loop 0: 420 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_0_intervals.json
+
+Processing Sketch 13 (1 loops)...
+  Loop 0: 3013 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_13_intervals.json
+
+Processing Sketch 6 (1 loops)...
+  Loop 0: 3051 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_6_intervals.json
+
+Processing Sketch 11 (1 loops)...
+  Loop 0: 3040 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_11_intervals.json
+
+Processing Sketch 8 (1 loops)...
+  Loop 0: 3007 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_8_intervals.json
+
+Processing Sketch 9 (1 loops)...
+  Loop 0: 3001 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_9_intervals.json
+
+Processing Sketch 4 (1 loops)...
+  Loop 0: 3001 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_4_intervals.json
+
+Processing Sketch 7 (1 loops)...
+  Loop 0: 3033 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_7_intervals.json
+
+Processing Sketch 16 (1 loops)...
+  Loop 0: 3004 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_16_intervals.json
+
+Processing Sketch 3 (1 loops)...
+  Loop 0: 486 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_3_intervals.json
+
+Processing Sketch 14 (1 loops)...
+  Loop 0: 3002 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_14_intervals.json
+
+Processing Sketch 5 (1 loops)...
+  Loop 0: 3045 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_5_intervals.json
+
+Processing Sketch 15 (1 loops)...
+  Loop 0: 3005 points -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/sketch_15_intervals.json
+Completed 1/17 sketches
+Completed 2/17 sketches
+Completed 3/17 sketches
+Completed 4/17 sketches
+Completed 5/17 sketches
+Completed 6/17 sketches
+Completed 7/17 sketches
+Completed 8/17 sketches
+Completed 9/17 sketches
+Completed 10/17 sketches
+Completed 11/17 sketches
+Completed 12/17 sketches
+Completed 13/17 sketches
+Completed 14/17 sketches
+Completed 15/17 sketches
+Completed 16/17 sketches
+Completed 17/17 sketches
+
+Saved combined intervals to: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/all_intervals.json
+
+Saved summary results to: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/translation_analysis_summary.json
+
+================================================================================
+SUMMARY STATISTICS
+================================================================================
+Total loops analyzed: 17
+
+Minimum CD statistics:
+  Mean: 0.004379
+  Median: 0.004474
+  Min: 0.003697
+  Max: 0.005177
+
+Optimal translation factor statistics:
+  Mean: 0.066
+  Median: 0.000
+  Min: -0.080
+  Max: 0.890
+
+CD at zero translation:
+  Mean: 1.119033
+  Median: 1.172322
+
+Saved overall distribution plot: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis/overall_distributions.png
+✓ SUCCESS (85.9s)
+
+🔄 Step 6/7: Running revolve analysis...
+
+============================================================
+Running: Revolve analysis
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/analyze_revolve_axis.py /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/loops_split_revolve.json /tmp/cadfit-00025728-gyr_7gi6/output/00025728/under_reconstruction_1.stl --output-folder /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis --num-workers 12 --angle-min 0 --angle-max 90 --step 90 --cd-threshold 0.01 --no-plots
+============================================================
+Loading STL file: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/under_reconstruction_1.stl
+Sampling 100000 points on surface...
+  Sampled 100000 surface points
+Loading loops from: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/loops_split_revolve.json
+Found 14 sketches
+
+Processing sketches in parallel with 12 workers...
+
+Processing Sketch 3 (1 loops)...
+  No symmetry axes found for sketch 3
+
+Processing Sketch 6 (1 loops)...
+  No symmetry axes found for sketch 6
+
+Processing Sketch 9 (1 loops)...
+  No symmetry axes found for sketch 9
+
+Processing Sketch 5 (1 loops)...
+  No symmetry axes found for sketch 5
+
+Processing Sketch 13 (1 loops)...
+  No symmetry axes found for sketch 13
+
+Processing Sketch 4 (1 loops)...
+  Found 1 symmetry axes
+  Axis 0: angle=0.0°, ratio=0.952 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_4_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_4_axis_0_ortho_intervals.json
+
+Processing Sketch 1 (1 loops)...
+  Found 2 symmetry axes
+  Axis 0: angle=90.0°, ratio=1.000 - All CD < 0.01, saved simplified: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_1_axis_0_simplified.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_1_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 - All CD < 0.01, saved simplified: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_1_axis_1_simplified.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_1_axis_1_ortho_intervals.json
+
+Processing Sketch 0 (1 loops)...
+  Found 2 symmetry axes
+  Axis 0: angle=0.0°, ratio=0.989 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_0_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_0_axis_0_ortho_intervals.json
+  Axis 1: angle=178.7°, ratio=0.982 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_0_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_0_axis_1_ortho_intervals.json
+
+Processing Sketch 7 (1 loops)...
+  Found 2 symmetry axes
+  Axis 0: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_7_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_7_axis_0_ortho_intervals.json
+  Axis 1: angle=90.4°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_7_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_7_axis_1_ortho_intervals.json
+
+Processing Sketch 8 (1 loops)...
+  Found 2 symmetry axes
+  Axis 0: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_8_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_8_axis_0_ortho_intervals.json
+  Axis 1: angle=90.1°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_8_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_8_axis_1_ortho_intervals.json
+
+Processing Sketch 10 (9 loops)...
+  No symmetry axes found for sketch 10
+
+Processing Sketch 2 (1 loops)...
+  No symmetry axes found for sketch 2
+
+Processing Sketch 12 (1 loops)...
+  Found 2 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_12_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_12_axis_0_ortho_intervals.json
+  Axis 1: angle=179.6°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_12_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_12_axis_1_ortho_intervals.json
+
+Processing Sketch 11 (1 loops)...
+  Found 6 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_11_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_11_axis_0_ortho_intervals.json
+  Axis 1: angle=45.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_11_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_11_axis_1_ortho_intervals.json
+  Axis 2: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_11_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_11_axis_2_ortho_intervals.json
+  Axis 3: angle=135.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_11_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_11_axis_3_ortho_intervals.json
+  Axis 4: angle=11.7°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_11_axis_4_intervals.json
+
+  Axis 4 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_11_axis_4_ortho_intervals.json
+  Axis 5: angle=101.7°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_11_axis_5_intervals.json
+
+  Axis 5 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/sketch_11_axis_5_ortho_intervals.json
+Completed 1/14 sketches
+Completed 2/14 sketches
+Completed 3/14 sketches
+Completed 4/14 sketches
+Completed 5/14 sketches
+Completed 6/14 sketches
+Completed 7/14 sketches
+Completed 8/14 sketches
+Completed 9/14 sketches
+Completed 10/14 sketches
+Completed 11/14 sketches
+Completed 12/14 sketches
+Completed 13/14 sketches
+Completed 14/14 sketches
+
+Saved combined intervals to: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/all_intervals.json
+
+Saved summary results to: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/revolve_analysis_summary.json
+
+================================================================================
+SUMMARY STATISTICS
+================================================================================
+Total axes analyzed: 34
+
+Minimum CD statistics:
+  Mean: 0.004685
+  Median: 0.004662
+  Min: 0.003994
+  Max: 0.005146
+
+Optimal rotation angle statistics:
+  Mean: 0.0°
+  Median: 0.0°
+  Min: 0.0°
+  Max: 0.0°
+
+CD at zero rotation:
+  Mean: 0.004685
+  Median: 0.004662
+
+Saved overall distribution plot: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis/overall_distributions.png
+✓ SUCCESS (986.1s)
+
+🏗️  Step 7/7: Running greedy CAD reconstruction with precomputed operations...
+
+============================================================
+Running: Greedy CAD reconstruction
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/greedy_search.py /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/loops_split.json /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/loops_split_revolve.json /tmp/cadfit-00025728-gyr_7gi6/output/00025728/under_reconstruction_1.stl /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/translation_analysis /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/revolve_analysis --output-folder /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1 --num-workers 12
+============================================================
+================================================================================
+STEP 1: Loading pre-computed operations
+================================================================================
+Loading loops from /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/loops_split.json
+Loading revolve loops from /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/loops_split_revolve.json
+
+Processing extrusions from translation analysis (using 12 workers)...
+[ 9.99999893e-01  4.62699997e-04 -2.82191597e-24] [-5.85315487e-08  1.26499985e-04 -9.99999992e-01] [-4.62699993e-04  9.99999885e-01  1.26499998e-04]
+[0. 1. 0.] [-1.  0.  0.] [0. 0. 1.]
+[-6.73187819e-01 -7.39471541e-01 -6.98851804e-11] [-5.92612449e-04  5.39492773e-04 -9.99999679e-01] [ 0.7394713 -0.6731876 -0.0008014]
+[0. 1. 0.] [-1.  0.  0.] [0. 0. 1.]
+[ 0. -1.  0.] [ 0.  0. -1.] [1. 0. 0.]
+[0. 1. 0.] [ 0.  0. -1.] [-1.  0. -0.]
+[0. 1. 0.] [ 0.  0. -1.] [-1.  0. -0.]
+[0. 1. 0.] [-1.  0.  0.] [0. 0. 1.]
+[ 0. -1.  0.] [ 0.  0. -1.] [1. 0. 0.]
+[1. 0. 0.] [ 0.  0. -1.] [0. 1. 0.]
+[ 0. -1.  0.] [ 0.  0. -1.] [1. 0. 0.]
+[ 0. -1.  0.] [ 0.  0. -1.] [1. 0. 0.]
+[1. 0. 0.] [ 0.  0. -1.] [0. 1. 0.]
+  Sketch 0: 1 extrusion(s)
+  Sketch 1: 1 extrusion(s)
+  Sketch 2: 2 extrusion(s)
+  Sketch 3: 3 extrusion(s)
+  Sketch 4: 1 extrusion(s)
+  Sketch 5: 4 extrusion(s)
+  Sketch 6: 2 extrusion(s)
+  Sketch 7: 4 extrusion(s)
+  Sketch 8: 1 extrusion(s)
+  Sketch 10: 5 extrusion(s)
+  Sketch 11: 3 extrusion(s)
+  Sketch 12: 5 extrusion(s)
+  Sketch 13: 5 extrusion(s)
+  Sketch 14: 4 extrusion(s)
+  Sketch 15: 4 extrusion(s)
+  Sketch 16: 4 extrusion(s)
+Total extrusions: 49
+
+Processing revolves from revolve analysis (using 12 workers)...
+  Sketch 1: 2 revolve(s)
+Total revolves: 2
+Total operations: 51
+
+Saved precomputed operations to /tmp/cadfit-00025728-gyr_7gi6/output/00025728/refine_under_1/precomputed_operations.json
+
+================================================================================
+STEP 2: Evaluating all operations
+================================================================================
+Loading ground truth: /tmp/cadfit-00025728-gyr_7gi6/output/00025728/under_reconstruction_1.stl
+
+Evaluating operations in parallel (using 12 workers)...

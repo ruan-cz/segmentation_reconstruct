@@ -1,5 +1,9 @@
 # D²CSG Notebook 32 件
 
+## 2026-12-17 归档可用性
+
+[迁移清单](../test_result_locations.json) 记录已实体化 117 个文件。fresh_train 与 fresh_train_field 仍有 24 件共 72 个链接失效，本轮静态复核仍为 72。历史得分与计时可查，不能据此断言原件可复现。待找回同批原件；不要用历史权重结果替代。保留 00023435 先导及其余 31 件报告，[首轮中断摘要](fresh_train/first_attempt_summary.json) 已迁入正式批次目录。本轮未训练或重导出。
+
 [输入清单与源码摘要](manifest.json) · [本轮逐件结果](fresh_train/results.csv) · [本轮计时汇总](fresh_train/summary.json) · [历史权重重导出](test/results.csv) · [历史权重占据场复核](field_recheck/results.csv) · [单件新训练先导](fresh_pilot/00023435/)
 
 本批用 cadrille 的源 OBJ 清单恢复 Notebook 32 件，并与 CADFit 和 Ours 的 ID 集合交叉核对。逐件比较了旧 D²CSG 输入和当前源 OBJ 的顶点、面索引。旧处理缓存来自 `abc_selected` 的 11 件和 `abc_selected_1` 的 21 件。新批把旧缓存的 256 格量化坐标转为体素中心坐标，将其与占据标签拼成训练读取器所需的四通道，并逐件记录原缓存行号及源 OBJ 摘要。
@@ -16,7 +20,7 @@
 
 保留 `00023435` 的先导结果，其他 31 件使用已归档的预处理数据从随机初始化训练。以 [现用结果](fresh_train/results.csv) 和 [批次汇总](fresh_train/summary.json) 查看每件和整批时间。训练、phase-3 测试、原生导出、评分及占据场复核分别计时。单件总墙钟包含准备和回读，整批墙钟包含并行任务重叠。先导的历史测试与导出时间合计单列。[本轮占据场结果](fresh_train_field/results.csv)
 
-该批首段因家目录配额而中断。已完成的 7 件保留，检查点已迁至 `/pub/data/ruancz/D2CSG/notebook_20261213/fresh_train_31`。剩余 24 件在同一数据盘的 `fresh_train_resume` 重跑。汇总的 `batch.wall_seconds` 从首次启动开始计算，`batch.active_wall_seconds` 为各次任务实际运行时间之和。[第一次运行记录](fresh_train_first_attempt/summary.json)
+该批首段因家目录配额而中断。已完成的 7 件保留，检查点已迁至 `/pub/data/ruancz/D2CSG/notebook_20261213/fresh_train_31`。剩余 24 件在同一数据盘的 `fresh_train_resume` 重跑。汇总的 `batch.wall_seconds` 从首次启动开始计算，`batch.active_wall_seconds` 为各次任务实际运行时间之和。[第一次运行记录](fresh_train/first_attempt_summary.json)
 
 实验阶段已回读全部 32 个原生网格及 31 个新训练程序的占据场网格。新训练 31 件中 7 件原生 OBJ 可做体积评分，占据场复核中 30 件可做体积评分。`00140710` 的占据场网格开放，报告保存表面指标。[回读与计时审计](fresh_train/audit.json)
 

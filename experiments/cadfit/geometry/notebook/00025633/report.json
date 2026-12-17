@@ -1,0 +1,10 @@
+{
+  "id": "00025633",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025633_2aaf78a0f41a47b1bae8c447_trimesh_003.obj",
+  "notebook_group": "extrusion_or_csg",
+  "active_input": false,
+  "seconds": 3600.118797753006,
+  "status": "timeout",
+  "error": "TimeoutError: Per-case time limit reached",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/ruancz/project/segmentation_reconstruct/experiments/notebook_baselines/common.py\", line 60, in run_cases\n    details = predict(Path(case[\"source\"]), output)\n  File \"/home/ruancz/project/segmentation_reconstruct/experiments/notebook_baselines/cadfit.py\", line 195, in predict\n    mesh, reference, details = reconstruct(source, output, timing)\n  File \"/home/ruancz/project/segmentation_reconstruct/experiments/notebook_baselines/cadfit.py\", line 152, in reconstruct\n    native = run_cadfit(project, input_dir, native_dir, env, model_id)\n  File \"/home/ruancz/project/segmentation_reconstruct/experiments/notebook_baselines/cadfit.py\", line 37, in run_cadfit\n    status = pipeline.wait()\n  File \"/usr/lib/python3.10/subprocess.py\", line 1209, in wait\n    return self._wait(timeout=timeout)\n  File \"/usr/lib/python3.10/subprocess.py\", line 1959, in _wait\n    (pid, sts) = self._try_wait(0)\n  File \"/usr/lib/python3.10/subprocess.py\", line 1917, in _try_wait\n    (pid, sts) = os.waitpid(self.pid, wait_flags)\n  File \"/home/ruancz/project/segmentation_reconstruct/experiments/notebook_baselines/common.py\", line 46, in timeout\n    raise TimeoutError(\"Per-case time limit reached\")\nTimeoutError: Per-case time limit reached\n"
+}

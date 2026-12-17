@@ -1,0 +1,28 @@
+/pub/data/ruancz/CADFit/learned_runtime/render/pyvista/plotting/utilities/xvfb.py:48: PyVistaDeprecationWarning: This function is deprecated and will be removed in future version of PyVista. Use vtk-osmesa instead.
+  warnings.warn(
+WARN: pv.start_xvfb() failed (Please install Xvfb with:
+
+Debian
+$ sudo apt install libgl1-mesa-glx xvfb
+
+CentOS / RHL
+$ sudo yum install libgl1-mesa-glx xvfb
+
+); relying on existing DISPLAY
+loaded checkpoint  arch={'kind': 'mlp_med', 'D_in': 4113, 'D_dino_view': 1024, 'n_views': 4, 'D_geom': 17, 'hidden': [512, 128], 'dropout': 0.4}  dino=dinov2_vitl14  threshold=0.425
+/pub/data/ruancz/CADFit/learned_runtime/dinov2-main/dinov2/layers/swiglu_ffn.py:51: UserWarning: xFormers is not available (SwiGLU)
+  warnings.warn("xFormers is not available (SwiGLU)")
+/pub/data/ruancz/CADFit/learned_runtime/dinov2-main/dinov2/layers/attention.py:33: UserWarning: xFormers is not available (Attention)
+  warnings.warn("xFormers is not available (Attention)")
+/pub/data/ruancz/CADFit/learned_runtime/dinov2-main/dinov2/layers/block.py:40: UserWarning: xFormers is not available (Block)
+  warnings.warn("xFormers is not available (Block)")
+  /tmp/cadfit-00140919-dz6bk0uo/output/00140919/loops_split.json: rendering 21 loops...
+[0m[33m2026-12-16 13:26:27.249 (   9.384s) [    7F48E8630740]vtkXOpenGLRenderWindow.:1458  WARN| bad X server connection. DISPLAY=[0m
+  embedding 84 images via DINO...
+  scored 21 loops -> kept 5 (23.8%) dropped 16  (threshold=0.425)
+  wrote filtered /tmp/cadfit-00140919-dz6bk0uo/output/00140919/loops_split.json  (21 -> 5 sketch entries)
+  /tmp/cadfit-00140919-dz6bk0uo/output/00140919/loops_split_revolve.json: rendering 22 loops...
+  embedding 88 images via DINO...
+  scored 22 loops -> kept 22 (100.0%) dropped 0  (threshold=0.425)
+  wrote filtered /tmp/cadfit-00140919-dz6bk0uo/output/00140919/loops_split_revolve.json  (13 -> 13 sketch entries)
+FILTER_COMPLETED

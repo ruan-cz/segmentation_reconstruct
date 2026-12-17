@@ -1,0 +1,219 @@
+{
+  "notebook": "/home/ruancz/project/segmentation_reconstruct/mesh_segmentation.ipynb",
+  "notebook_source": "git",
+  "notebook_commit": "64cc88c191a96c9acd8e3c425f1049cd94a73691",
+  "working_notebook_bytes": 0,
+  "prior_manifest": "/home/ruancz/project/segmentation_reconstruct/example_results/seg_csg_success_2026-11-29.RYNpm8/manifest.json",
+  "prior_manifest_count": 27,
+  "notebook_groups": {
+    "success": 20,
+    "extrusion_or_csg": 7,
+    "fail": 1,
+    "difficult_for_csg": 4
+  },
+  "sample_count": 32,
+  "samples": [
+    {
+      "id": "00023435",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023435_385b221a0d58490b84f3edee_trimesh_000.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00023471",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023471_7f45ff9e8c754def8bb4b1cb_trimesh_000.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00023582",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023582_9c917172a61b472fb0e6ae3c_trimesh_002.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00023792",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023792_30c31f050d2c40139e9b36ca_trimesh_001.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00024036",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024036_de448e53313b4faa9dff2245_trimesh_003.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00024448",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024448_274a7c9d6def4a699961a747_trimesh_002.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00024792",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024792_34a17822747a4b20a8c2954b_trimesh_009.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00025063",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025063_9347be1a9dad4e70852dcce2_trimesh_000.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00025183",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025183_021c990acfc648618a49bd47_trimesh_000.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00025611",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025611_37f3a717a9b842cfbe5f6005_trimesh_002.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00025710",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025710_6fe81cf35e2740b3bbde9aa6_trimesh_020.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00025728",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025728_6fe81cf35e2740b3bbde9aa6_trimesh_038.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00140400",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140400_e4a5e7862a9beda824b2e00c_trimesh_003.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00140553",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140553_e2c0841b6c86e3bfdcc8c477_trimesh_000.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00140710",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140710_33073a6cb55fadd20ec0e3fb_trimesh_001.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00140750",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140750_0da4d13f288d4cd70deecf20_trimesh_001.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00140919",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140919_3023c3cfd7d6b1a80700e17e_trimesh_000.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00140936",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140936_9a2b76f7e489ea90f5e41ef8_trimesh_007.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00140982",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140982_f2e481e34cff3a450799acac_trimesh_000.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00141097",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00141097_57222034e4b08229a097b208_trimesh_010.obj",
+      "notebook_group": "success",
+      "active_input": false
+    },
+    {
+      "id": "00023576",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023576_35c7024f831f44048104c331_trimesh_000.obj",
+      "notebook_group": "extrusion_or_csg",
+      "active_input": false
+    },
+    {
+      "id": "00024040",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024040_de448e53313b4faa9dff2245_trimesh_007.obj",
+      "notebook_group": "extrusion_or_csg",
+      "active_input": false
+    },
+    {
+      "id": "00024082",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024082_de448e53313b4faa9dff2245_trimesh_049.obj",
+      "notebook_group": "extrusion_or_csg",
+      "active_input": true
+    },
+    {
+      "id": "00024132",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024132_a087bf84d26046349bbbd6f6_trimesh_000.obj",
+      "notebook_group": "extrusion_or_csg",
+      "active_input": false
+    },
+    {
+      "id": "00024961",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024961_e26f4b039c6c48c9878b21fe_trimesh_000.obj",
+      "notebook_group": "extrusion_or_csg",
+      "active_input": false
+    },
+    {
+      "id": "00025633",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025633_2aaf78a0f41a47b1bae8c447_trimesh_003.obj",
+      "notebook_group": "extrusion_or_csg",
+      "active_input": false
+    },
+    {
+      "id": "00025749",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00025749_c01a880ceccb4e05908f8255_trimesh_000.obj",
+      "notebook_group": "extrusion_or_csg",
+      "active_input": false
+    },
+    {
+      "id": "00140756",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140756_eaf6606df2a105f356a99677_trimesh_000.obj",
+      "notebook_group": "fail",
+      "active_input": false
+    },
+    {
+      "id": "00026133",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00026133_8010d7708c06499e9e99ce1c_trimesh_008.obj",
+      "notebook_group": "difficult_for_csg",
+      "active_input": false
+    },
+    {
+      "id": "00026055",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00026055_11394f3abb83419b88f6eed9_trimesh_000.obj",
+      "notebook_group": "difficult_for_csg",
+      "active_input": false
+    },
+    {
+      "id": "00140923",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140923_0e818d7ff8780682567c824e_trimesh_000.obj",
+      "notebook_group": "difficult_for_csg",
+      "active_input": false
+    },
+    {
+      "id": "00140967",
+      "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140967_631426bb5199fa39fc8eeb1c_trimesh_008.obj",
+      "notebook_group": "difficult_for_csg",
+      "active_input": false
+    }
+  ],
+  "point2cyl_commit": "6a6b67e940cbad83dc0d3ab4ad8a10c7e3669fca",
+  "method": "Point2Cyl + IGR, union-only",
+  "point_count": 8192,
+  "seed": 0,
+  "grid_resolution": 128,
+  "profile_resolution": 192,
+  "checkpoint_paths": [
+    "results/Point2Cyl/model.pth",
+    "results/IGR_dense/latest.pth"
+  ]
+}

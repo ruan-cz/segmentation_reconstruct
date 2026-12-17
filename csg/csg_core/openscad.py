@@ -48,8 +48,9 @@ def _extrusion_frame(parameters):
 
 
 def _analytic_profile(segments, padding):
-    from .edge_features import profile_arc_parameters
+    from .edge_features import closed_profile_segments, profile_arc_parameters
 
+    segments = closed_profile_segments(segments)
     terms = []
     for segment in segments:
         first = _format_vector(segment[0])
@@ -346,14 +347,19 @@ def _serialize(node, indent=0, preview_render=True):
     raise ValueError(f"unsupported CSG operation: {operation}")
 
 
-def csg_to_openscad(node, indent=0, *, facets=64, preview_render=True):
+def csg_to_openscad(node, indent=0, *, facets=64, preview_render=True, seam_overlap=0):
     """Serialize IR with bounded preview expansion and explicit tessellation.
 
     ``facets=0`` uses OpenSCAD's own $fa/$fs; ``preview_render=False`` emits
     the raw Boolean tree for consumers that do not use OpenCSG preview.
+    Positive seam_overlap is a fraction of the model diagonal used to
+    bridge touching planar caps. Zero preserves the original dimensions.
     """
     if not isinstance(facets, (int, np.integer)) or facets < 0 or (0 < facets < 3):
         raise ValueError("facets must be 0 or an integer >= 3")
+    if seam_overlap:
+        from .seams import overlap_planar_contacts
+        node = overlap_planar_contacts(node, seam_overlap)
     source = _serialize(node, indent, preview_render)
     if "sketch_spline_point(" in source:
         source = _SPLINE_FUNCTIONS + "\n" + source

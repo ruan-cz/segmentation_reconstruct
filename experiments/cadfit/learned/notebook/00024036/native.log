@@ -1,0 +1,491 @@
+🔍 Found 1 STL files in /home/ruancz/project/segmentation_reconstruct/experiments/cadfit/learned/notebook/00024036/input/
+📁 Output → /tmp/cadfit-00024036-2q_v3h74/output/
+
+================================================================================
+[1/1] Processing: 00024036.stl
+================================================================================
+
+################################################################################
+PROCESSING: 00024036.stl
+STL ID: 00024036
+Full path: /home/ruancz/project/segmentation_reconstruct/experiments/cadfit/learned/notebook/00024036/input/00024036.stl
+################################################################################
+📉 Decimated input 47,106 → 30,000 faces (fast_simplification) → /tmp/cadfit-00024036-2q_v3h74/output/00024036/decimated_input.stl
+
+🚀 INITIAL RECONSTRUCTION
+================================================================================
+
+🔧 Checking mesh integrity...
+✓ Mesh is watertight
+
+📐 Step 1/7: Extracting planar contours...
+
+============================================================
+Running: Extract planar contours
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_planar_contours.py /tmp/cadfit-00024036-2q_v3h74/output/00024036/decimated_input.stl --out /tmp/cadfit-00024036-2q_v3h74/output/00024036/planar_contours.json --delta 0.01 --normalize
+============================================================
+Loaded mesh: 15000 vertices, 30000 faces
+Remeshed mesh: 60000 vertices, 120000 faces
+Normalized mesh: center=[0.0, 0.0, -7.450580596923828e-09], max_dim=0.789474, scale=2.53333
+Sampling 10000 points on surface...
+Sampled 10000 surface points
+Detecting planar regions...
+Analyzing 10000 surface points...
+Found 11 normal clusters
+  Found plane: 777 faces, 804 points, residual: 0.0000
+  Found plane: 1327 faces, 1387 points, residual: 0.0000
+  Found plane: 222 faces, 229 points, residual: 0.0000
+  Found plane: 1335 faces, 1404 points, residual: 0.0000
+  Found plane: 151 faces, 161 points, residual: 0.0000
+  Found plane: 286 faces, 295 points, residual: 0.0000
+  Found plane: 954 faces, 1003 points, residual: 0.0000
+  Found plane: 475 faces, 498 points, residual: 0.0000
+  Found plane: 87 faces, 91 points, residual: 0.0000
+  Found plane: 44 faces, 47 points, residual: 0.0000
+  Found plane: 206 faces, 217 points, residual: 0.0000
+  Found plane: 200 faces, 210 points, residual: 0.0000
+  Found plane: 786 faces, 839 points, residual: 0.0000
+  Found plane: 27 faces, 32 points, residual: 0.0012
+  Found plane: 514 faces, 544 points, residual: 0.0000
+  Found plane: 463 faces, 485 points, residual: 0.0000
+  Found plane: 467 faces, 486 points, residual: 0.0000
+Found 17 planar regions
+Removing duplicate planes...
+  Removing duplicate plane 2: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 6: normal similarity = 1.000000, distances = 0.000000, 0.000000
+    Replaced with plane 6 (more faces: 954 vs 286)
+  Removing duplicate plane 7: normal similarity = 1.000000, distances = 0.000000, 0.000000
+    Replaced with plane 7 (more faces: 475 vs 151)
+  Removing duplicate plane 8: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 9: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 14: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 15: normal similarity = 1.000000, distances = 0.000000, 0.000000
+    Replaced with plane 15 (more faces: 463 vs 206)
+  Removing duplicate plane 16: normal similarity = 1.000000, distances = 0.000000, 0.000000
+    Replaced with plane 16 (more faces: 467 vs 200)
+After deduplication: 9 unique planar regions
+Processing 9 planes using 30 workers...
+Worker processing plane 8
+  Worker 8: Extracted 1 contour loops
+Worker processing plane 9
+  Worker 9: Extracted 1 contour loops
+Worker processing plane 1
+  Worker 1: Extracted 1 contour loops
+Worker processing plane 7
+  Worker 7: Extracted 1 contour loops
+Worker processing plane 6
+  Worker 6: Extracted 1 contour loops
+Worker processing plane 3
+  Worker 3: Extracted 1 contour loops
+Worker processing plane 4
+  Worker 4: Extracted 2 contour loops
+    Worker 4: Added grouped entry: 1 outer + 1 inner loops
+Worker processing plane 5
+  Worker 5: Extracted 2 contour loops
+    Worker 5: Added grouped entry: 1 outer + 1 inner loops
+Worker processing plane 2
+  Worker 2: Extracted 2 contour loops
+    Worker 2: Added grouped entry: 1 outer + 1 inner loops
+Parallel processing completed in 1.57 seconds
+
+Collected 15 total entries before parallel duplicate removal
+  - 12 individual loop entries
+  - 3 grouped loop entries
+
+Saved 15 entries to /tmp/cadfit-00024036-2q_v3h74/output/00024036/planar_contours.json
+  - 12 individual loop entries
+  - 3 grouped loop entries
+  - 0 failed planes
+
+Summary by plane:
+  Plane 1: 1 individual + 0 grouped entries
+  Plane 2: 2 individual + 1 grouped entries
+  Plane 3: 1 individual + 0 grouped entries
+  Plane 4: 2 individual + 1 grouped entries
+  Plane 5: 2 individual + 1 grouped entries
+  Plane 6: 1 individual + 0 grouped entries
+  Plane 7: 1 individual + 0 grouped entries
+  Plane 8: 1 individual + 0 grouped entries
+  Plane 9: 1 individual + 0 grouped entries
+
+Performance summary:
+  Total processing time: 1.57 seconds
+  Average time per plane: 0.17 seconds
+  Workers used: 30
+✓ SUCCESS (4.5s)
+
+🔄 Step 2/7: Splitting planar contours loops...
+
+============================================================
+Running: Split planar loops
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/split_loops.py /tmp/cadfit-00024036-2q_v3h74/output/00024036/planar_contours.json --group-contained --out /tmp/cadfit-00024036-2q_v3h74/output/00024036/planar_loops_split.json
+============================================================
+Read 15 sketch entries from /tmp/cadfit-00024036-2q_v3h74/output/00024036/planar_contours.json
+Discovered 18 total loops
+Wrote 15 entries to /tmp/cadfit-00024036-2q_v3h74/output/00024036/planar_loops_split.json (mode: group-contained)
+  - 12 entries with single loops
+  - 3 entries with grouped loops
+✓ SUCCESS (0.4s)
+
+📏 Step 3/7: Extracting axis-aligned sketches...
+
+============================================================
+Running: Extract axis-aligned sketches
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py /tmp/cadfit-00024036-2q_v3h74/output/00024036/decimated_input.stl --out /tmp/cadfit-00024036-2q_v3h74/output/00024036/axis_sketches.json --axis-slices 5 --normalize
+============================================================
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+  Filtered out rectangular loop 0 at [-0.6666666666666666, 0.0, 0.0]
+  Filtered out rectangular loop 0 at [-0.3333335833333333, 0.0, 0.0]
+  Filtered out rectangular loop 0 at [0.3333325833333334, 0.0, 0.0]
+  Filtered out rectangular loop 0 at [0.6666656666666666, 0.0, 0.0]
+  Filtered out rectangular loop 1 at [0.0, -5.00000000069889e-07, 0.0]
+  Filtered out rectangular loop 0 at [0.0, 0.0, -0.20000028208716597]
+  Filtered out rectangular loop 0 at [0.0, 0.0, -5.188748035123147e-07]
+  Filtered out rectangular loop 0 at [0.0, 0.0, 0.19999924433755895]
+  Filtered out rectangular loop 0 at [0.0, 0.0, 0.3999990075499214]
+wrote 11 sections to /tmp/cadfit-00024036-2q_v3h74/output/00024036/axis_sketches.json
+✓ SUCCESS (1.6s)
+
+🔄 Step 4/7: Splitting axis-aligned sketches loops...
+
+============================================================
+Running: Split axis loops
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/split_loops.py /tmp/cadfit-00024036-2q_v3h74/output/00024036/axis_sketches.json --group-contained --out /tmp/cadfit-00024036-2q_v3h74/output/00024036/axis_loops_split.json
+============================================================
+Read 11 sketch entries from /tmp/cadfit-00024036-2q_v3h74/output/00024036/axis_sketches.json
+Discovered 12 total loops
+Wrote 12 entries to /tmp/cadfit-00024036-2q_v3h74/output/00024036/axis_loops_split.json (mode: group-contained)
+  - 12 entries with single loops
+  - 0 entries with grouped loops
+✓ SUCCESS (0.6s)
+
+🔗 Step 4b/7: Combining split loops from both sources...
+✓ Combined 15 planar + 12 axis → 20 (7 dropped as nested)
+
+🔗 Step 4c/7: Preparing axis sketches for revolve detection (unsplit)...
+✓ Saved 11 sketches for revolve analysis
+
+🤖 Filtering loops with DINOv2+MLP classifier...
+
+📊 Step 5/7: Running translation analysis...
+
+============================================================
+Running: Translation analysis
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/analyze_loop_translation.py /tmp/cadfit-00024036-2q_v3h74/output/00024036/loops_split.json /tmp/cadfit-00024036-2q_v3h74/output/00024036/decimated_input.stl --output-folder /tmp/cadfit-00024036-2q_v3h74/output/00024036/translation_analysis --num-workers 12 --no-plots --normalize
+============================================================
+Loading STL file: /tmp/cadfit-00024036-2q_v3h74/output/00024036/decimated_input.stl
+Normalizing mesh...
+Sampling 100000 points on surface...
+  Sampled 100000 surface points
+Loading loops from: /tmp/cadfit-00024036-2q_v3h74/output/00024036/loops_split.json
+Found 3 sketches
+
+Processing sketches in parallel with 12 workers...
+
+Processing Sketch 0 (1 loops)...
+  Loop 0: 234 points -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/translation_analysis/sketch_0_intervals.json
+
+Processing Sketch 1 (1 loops)...
+  Loop 0: 318 points -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/translation_analysis/sketch_1_intervals.json
+
+Processing Sketch 2 (1 loops)...
+  Loop 0: 271 points -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/translation_analysis/sketch_2_intervals.json
+Completed 1/3 sketches
+Completed 2/3 sketches
+Completed 3/3 sketches
+
+Saved combined intervals to: /tmp/cadfit-00024036-2q_v3h74/output/00024036/translation_analysis/all_intervals.json
+
+Saved summary results to: /tmp/cadfit-00024036-2q_v3h74/output/00024036/translation_analysis/translation_analysis_summary.json
+
+================================================================================
+SUMMARY STATISTICS
+================================================================================
+Total loops analyzed: 3
+
+Minimum CD statistics:
+  Mean: 0.004821
+  Median: 0.004812
+  Min: 0.004773
+  Max: 0.004880
+
+Optimal translation factor statistics:
+  Mean: -0.127
+  Median: -0.350
+  Min: -0.390
+  Max: 0.360
+
+CD at zero translation:
+  Mean: 1.333365
+  Median: 1.200036
+
+Saved overall distribution plot: /tmp/cadfit-00024036-2q_v3h74/output/00024036/translation_analysis/overall_distributions.png
+✓ SUCCESS (1.8s)
+
+🔄 Step 6/7: Running revolve analysis...
+
+============================================================
+Running: Revolve analysis
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/analyze_revolve_axis.py /tmp/cadfit-00024036-2q_v3h74/output/00024036/loops_split_revolve.json /tmp/cadfit-00024036-2q_v3h74/output/00024036/decimated_input.stl --output-folder /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis --num-workers 12 --angle-min 0 --angle-max 90 --step 90 --cd-threshold 0.01 --no-plots --normalize
+============================================================
+Loading STL file: /tmp/cadfit-00024036-2q_v3h74/output/00024036/decimated_input.stl
+Normalizing mesh...
+Sampling 100000 points on surface...
+  Sampled 100000 surface points
+Loading loops from: /tmp/cadfit-00024036-2q_v3h74/output/00024036/loops_split_revolve.json
+Found 11 sketches
+
+Processing sketches in parallel with 12 workers...
+
+Processing Sketch 2 (1 loops)...
+  No symmetry axes found for sketch 2
+
+Processing Sketch 4 (1 loops)...
+  No symmetry axes found for sketch 4
+
+Processing Sketch 3 (1 loops)...
+  No symmetry axes found for sketch 3
+
+Processing Sketch 5 (1 loops)...
+  No symmetry axes found for sketch 5
+
+Processing Sketch 6 (1 loops)...
+  No symmetry axes found for sketch 6
+
+Processing Sketch 1 (1 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_1_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_1_axis_0_ortho_intervals.json
+  Axis 1: angle=45.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_1_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_1_axis_1_ortho_intervals.json
+  Axis 2: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_1_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_1_axis_2_ortho_intervals.json
+  Axis 3: angle=135.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_1_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_1_axis_3_ortho_intervals.json
+
+Processing Sketch 10 (1 loops)...
+  No symmetry axes found for sketch 10
+
+Processing Sketch 7 (1 loops)...
+  Found 6 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_7_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_7_axis_0_ortho_intervals.json
+  Axis 1: angle=45.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_7_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_7_axis_1_ortho_intervals.json
+  Axis 2: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_7_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_7_axis_2_ortho_intervals.json
+  Axis 3: angle=135.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_7_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_7_axis_3_ortho_intervals.json
+  Axis 4: angle=23.9°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_7_axis_4_intervals.json
+
+  Axis 4 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_7_axis_4_ortho_intervals.json
+  Axis 5: angle=113.9°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_7_axis_5_intervals.json
+
+  Axis 5 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_7_axis_5_ortho_intervals.json
+
+Processing Sketch 9 (1 loops)...
+  Found 6 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_9_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_9_axis_0_ortho_intervals.json
+  Axis 1: angle=45.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_9_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_9_axis_1_ortho_intervals.json
+  Axis 2: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_9_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_9_axis_2_ortho_intervals.json
+  Axis 3: angle=135.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_9_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_9_axis_3_ortho_intervals.json
+  Axis 4: angle=93.4°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_9_axis_4_intervals.json
+
+  Axis 4 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_9_axis_4_ortho_intervals.json
+  Axis 5: angle=3.4°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_9_axis_5_intervals.json
+
+  Axis 5 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_9_axis_5_ortho_intervals.json
+
+Processing Sketch 8 (1 loops)...
+  Found 6 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_8_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_8_axis_0_ortho_intervals.json
+  Axis 1: angle=45.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_8_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_8_axis_1_ortho_intervals.json
+  Axis 2: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_8_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_8_axis_2_ortho_intervals.json
+  Axis 3: angle=135.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_8_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_8_axis_3_ortho_intervals.json
+  Axis 4: angle=48.9°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_8_axis_4_intervals.json
+
+  Axis 4 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_8_axis_4_ortho_intervals.json
+  Axis 5: angle=138.9°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_8_axis_5_intervals.json
+
+  Axis 5 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_8_axis_5_ortho_intervals.json
+
+Processing Sketch 0 (2 loops)...
+  Found 4 symmetry axes
+  Axis 0: angle=0.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_0_axis_0_intervals.json
+
+  Axis 0 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_0_axis_0_ortho_intervals.json
+  Axis 1: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_0_axis_1_intervals.json
+
+  Axis 1 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_0_axis_1_ortho_intervals.json
+  Axis 2: angle=180.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_0_axis_2_intervals.json
+
+  Axis 2 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_0_axis_2_ortho_intervals.json
+  Axis 3: angle=90.0°, ratio=1.000 -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_0_axis_3_intervals.json
+
+  Axis 3 (orthogonal): testing rotation around sketch normal -   Saved intervals: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/sketch_0_axis_3_ortho_intervals.json
+Completed 1/11 sketches
+Completed 2/11 sketches
+Completed 3/11 sketches
+Completed 4/11 sketches
+Completed 5/11 sketches
+Completed 6/11 sketches
+Completed 7/11 sketches
+Completed 8/11 sketches
+Completed 9/11 sketches
+Completed 10/11 sketches
+Completed 11/11 sketches
+
+Saved combined intervals to: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/all_intervals.json
+
+Saved summary results to: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/revolve_analysis_summary.json
+
+================================================================================
+SUMMARY STATISTICS
+================================================================================
+Total axes analyzed: 52
+
+Minimum CD statistics:
+  Mean: 0.005308
+  Median: 0.005242
+  Min: 0.004994
+  Max: 0.005789
+
+Optimal rotation angle statistics:
+  Mean: 0.0°
+  Median: 0.0°
+  Min: 0.0°
+  Max: 0.0°
+
+CD at zero rotation:
+  Mean: 0.005308
+  Median: 0.005242
+
+Saved overall distribution plot: /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis/overall_distributions.png
+✓ SUCCESS (5.2s)
+
+🏗️  Step 7/7: Running greedy CAD reconstruction with precomputed operations...
+
+============================================================
+Running: Greedy CAD reconstruction
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/greedy_search.py /tmp/cadfit-00024036-2q_v3h74/output/00024036/loops_split.json /tmp/cadfit-00024036-2q_v3h74/output/00024036/loops_split_revolve.json /tmp/cadfit-00024036-2q_v3h74/output/00024036/decimated_input.stl /tmp/cadfit-00024036-2q_v3h74/output/00024036/translation_analysis /tmp/cadfit-00024036-2q_v3h74/output/00024036/revolve_analysis --output-folder /tmp/cadfit-00024036-2q_v3h74/output/00024036 --num-workers 12 --normalize
+============================================================
+================================================================================
+STEP 1: Loading pre-computed operations
+================================================================================
+Loading loops from /tmp/cadfit-00024036-2q_v3h74/output/00024036/loops_split.json
+Loading revolve loops from /tmp/cadfit-00024036-2q_v3h74/output/00024036/loops_split_revolve.json
+
+Processing extrusions from translation analysis (using 12 workers)...
+[ 0.  1. -0.] [-1.  0. -0.] [-0.  0.  1.]
+[ 0. -1.  0.] [-1. -0.  0.] [ 0. -0. -1.]
+[0. 1. 0.] [-1.  0.  0.] [0. 0. 1.]
+  Sketch 0: 2 extrusion(s)
+  Sketch 1: 2 extrusion(s)
+  Sketch 2: 2 extrusion(s)
+Total extrusions: 6
+
+Processing revolves from revolve analysis (using 12 workers)...
+Total revolves: 0
+Total operations: 6
+
+Saved precomputed operations to /tmp/cadfit-00024036-2q_v3h74/output/00024036/precomputed_operations.json
+
+================================================================================
+STEP 2: Evaluating all operations
+================================================================================
+Loading ground truth: /tmp/cadfit-00024036-2q_v3h74/output/00024036/decimated_input.stl
+
+Evaluating operations in parallel (using 12 workers)...
+Executing CadQuery script: /tmp/cadfit-00024036-2q_v3h74/output/00024036/sketch_2_interval_0_snap0.4.py
+Expected output: /tmp/cadfit-00024036-2q_v3h74/output/00024036/sketch_2_interval_0_snap0.4.stl
+✓ Successfully generated STL: /tmp/cadfit-00024036-2q_v3h74/output/00024036/sketch_2_interval_0_snap0.4.stl
+  sketch_2_interval_0_snap0.4: IoU = 0.000026
+  Skipping operation with IoU < 0.0005 (IoU = 0.000026)
+Executing CadQuery script: /tmp/cadfit-00024036-2q_v3h74/output/00024036/sketch_1_interval_0_snap0.4.py
+Expected output: /tmp/cadfit-00024036-2q_v3h74/output/00024036/sketch_1_interval_0_snap0.4.stl
+✓ Successfully generated STL: /tmp/cadfit-00024036-2q_v3h74/output/00024036/sketch_1_interval_0_snap0.4.stl
+  sketch_1_interval_0_snap0.4: IoU = 0.000041
+  Skipping operation with IoU < 0.0005 (IoU = 0.000041)
+Executing CadQuery script: /tmp/cadfit-00024036-2q_v3h74/output/00024036/sketch_0_interval_0_snap0.4.py
+Expected output: /tmp/cadfit-00024036-2q_v3h74/output/00024036/sketch_0_interval_0_snap0.4.stl
+✓ Successfully generated STL: /tmp/cadfit-00024036-2q_v3h74/output/00024036/sketch_0_interval_0_snap0.4.stl
+  sketch_0_interval_0_snap0.4: IoU = 0.000063
+  Skipping operation with IoU < 0.0005 (IoU = 0.000063)
+Executing CadQuery script: /tmp/cadfit-00024036-2q_v3h74/output/00024036/sketch_0_interval_0.py
+Expected output: /tmp/cadfit-00024036-2q_v3h74/output/00024036/sketch_0_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00024036-2q_v3h74/output/00024036/sketch_0_interval_0.stl
+  sketch_0_interval_0: IoU = 0.000098
+  Skipping operation with IoU < 0.0005 (IoU = 0.000098)
+Executing CadQuery script: /tmp/cadfit-00024036-2q_v3h74/output/00024036/sketch_2_interval_0.py
+Expected output: /tmp/cadfit-00024036-2q_v3h74/output/00024036/sketch_2_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00024036-2q_v3h74/output/00024036/sketch_2_interval_0.stl
+  sketch_2_interval_0: IoU = 0.000070
+  Skipping operation with IoU < 0.0005 (IoU = 0.000070)
+
+Successfully evaluated 0/6 operations (filtered IoU >= 0.0005)
+Saved evaluated operations to /tmp/cadfit-00024036-2q_v3h74/output/00024036/evaluated_operations.json
+
+No valid operations after evaluation! Writing IoU=0 result.
+✓ SUCCESS (4.1s)
+✗ Reconstructed mesh not found: /tmp/cadfit-00024036-2q_v3h74/output/00024036/best_greedy_parallel.stl
+
+================================================================================
+🏁 FINAL SUMMARY
+================================================================================
+Total files: 1
+Successful: 1
+Failed: 0
+Total time: 0.7 minutes
+
+🎯 SUCCESS RATE: 1/1 (100.0%)

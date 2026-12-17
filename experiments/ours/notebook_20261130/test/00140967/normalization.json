@@ -1,0 +1,11 @@
+{
+  "csg_frame": "bbox_diagonal_normalized",
+  "mesh_frame": "source",
+  "center": [
+    -43.700539000000006,
+    -14.610306000000001,
+    9.95
+  ],
+  "scale": 125.02803685573888,
+  "to_source": "source_point = csg_point * scale + center"
+}

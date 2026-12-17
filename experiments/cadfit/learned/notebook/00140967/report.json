@@ -1,0 +1,44 @@
+{
+  "id": "00140967",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00140967_631426bb5199fa39fc8eeb1c_trimesh_008.obj",
+  "notebook_group": "difficult_for_csg",
+  "active_input": false,
+  "seconds": 2031.1752678826451,
+  "status": "ok",
+  "vertices": 784,
+  "faces": 1564,
+  "watertight": true,
+  "cadfit_iou": 0.9168459163311669,
+  "iterations": 1,
+  "solids": 7,
+  "reference_watertight": true,
+  "score_status": "ok",
+  "surface_metrics": {
+    "surface_distance_mean": 0.6243733104167092,
+    "surface_distance_p95": 1.3166829201154808,
+    "normal_consistency": 0.8986609679905153,
+    "sample_count_per_mesh": 8192,
+    "seed": 0
+  },
+  "voxel_metrics": {
+    "48": {
+      "voxel_iou": 0.9390096618357487,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.06495176848874598,
+      "volume_consistency": 0.9390096618357487,
+      "voxel_pitch": 2.2916666742655436
+    },
+    "96": {
+      "voxel_iou": 0.9344849050731404,
+      "missing_volume_ratio": 0.0,
+      "extra_volume_ratio": 0.07010824313072439,
+      "volume_consistency": 0.9344849050731404,
+      "voxel_pitch": 1.1458333371327718
+    }
+  },
+  "voxel_errors": {},
+  "cadfit_wall_seconds": 2029.4499269900844,
+  "cadfit_seconds": 2025.3368599414825,
+  "reconstruction_seconds": 2030.7693566209637,
+  "scoring_seconds": 0.3455261616036296
+}

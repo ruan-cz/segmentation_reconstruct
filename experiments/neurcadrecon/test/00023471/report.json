@@ -1,0 +1,16 @@
+{
+  "id": "00023471",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00023471_7f45ff9e8c754def8bb4b1cb_trimesh_000.obj",
+  "notebook_group": "success",
+  "active_input": false,
+  "seconds": 36.39498342294246,
+  "status": "ok",
+  "vertices": 97924,
+  "faces": 195916,
+  "watertight": true,
+  "iterations": 600,
+  "batch_points": 2048,
+  "surface_samples": 20000,
+  "grid_resolution": 128,
+  "seed": 3627473
+}

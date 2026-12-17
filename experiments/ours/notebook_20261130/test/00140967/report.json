@@ -1,0 +1,14 @@
+{
+  "id": "00140967",
+  "seconds": 105.44239329593256,
+  "status": "ok",
+  "parts": 9,
+  "patches": 38,
+  "primitives": 19,
+  "segmentation_seconds": 88.01116402400658,
+  "csg_seconds": 12.159808414056897,
+  "recovery_profile": {
+    "surface_cut_backend": "parametric",
+    "parametric_fallback": false
+  }
+}

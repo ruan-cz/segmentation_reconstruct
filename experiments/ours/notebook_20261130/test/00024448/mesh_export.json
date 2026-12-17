@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "backend": "validated_brep_tessellation",
+  "faces": 31846,
+  "watertight": false,
+  "solids": 2,
+  "id": "00024448",
+  "source": "/home/ruancz/project/segmentation_reconstruct/example_data/selected/00024448_274a7c9d6def4a699961a747_trimesh_002.obj",
+  "csg": "/home/ruancz/project/segmentation_reconstruct/experiments/ours/test/00024448/csg.json",
+  "seconds": 1.4504734121728688
+}

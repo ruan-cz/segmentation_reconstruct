@@ -150,6 +150,7 @@ def fit_closed_bspline_with_line(curve_points, normal, offset, sample_count=160)
 
 def extrusion_parameters(spline, origin, axis, basis, extent):
     """Represent C(u) + t*axis with named curve and surface parameters."""
+    axis = np.asarray(axis, dtype=float)
     profile_world = origin + spline['spline_control_points'] @ basis.T
     periodic = bool(spline['spline_periodic'])
     return FittingParameters(

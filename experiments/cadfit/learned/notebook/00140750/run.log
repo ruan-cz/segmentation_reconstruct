@@ -1,0 +1,1376 @@
+🔍 Found 1 STL files in /home/ruancz/project/segmentation_reconstruct/experiments/cadfit/learned/notebook/00140750/input/
+📁 Output → /tmp/cadfit-00140750-_v0s7zwb/output/
+
+================================================================================
+[1/1] Processing: 00140750.stl
+================================================================================
+
+################################################################################
+PROCESSING: 00140750.stl
+STL ID: 00140750
+Full path: /home/ruancz/project/segmentation_reconstruct/experiments/cadfit/learned/notebook/00140750/input/00140750.stl
+################################################################################
+📉 Decimated input 33,804 → 30,000 faces (fast_simplification) → /tmp/cadfit-00140750-_v0s7zwb/output/00140750/decimated_input.stl
+
+🚀 INITIAL RECONSTRUCTION
+================================================================================
+
+🔧 Checking mesh integrity...
+✓ Mesh is watertight
+
+📐 Step 1/7: Extracting planar contours...
+
+============================================================
+Running: Extract planar contours
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_planar_contours.py /tmp/cadfit-00140750-_v0s7zwb/output/00140750/decimated_input.stl --out /tmp/cadfit-00140750-_v0s7zwb/output/00140750/planar_contours.json --delta 0.01 --normalize
+============================================================
+Loaded mesh: 15002 vertices, 30000 faces
+Remeshed mesh: 15002 vertices, 30000 faces
+Normalized mesh: center=[20.10787868499756, 19.15801239013672, 12.5], max_dim=72.5957, scale=0.0275498
+Sampling 10000 points on surface...
+Sampled 10000 surface points
+Detecting planar regions...
+Analyzing 10000 surface points...
+Found 11 normal clusters
+  Found plane: 450 faces, 528 points, residual: 0.0000
+  Found plane: 1073 faces, 1232 points, residual: 0.0000
+  Found plane: 1486 faces, 1718 points, residual: 0.0000
+  Found plane: 212 faces, 260 points, residual: 0.0000
+  Found plane: 474 faces, 618 points, residual: 0.0000
+  Found plane: 129 faces, 157 points, residual: 0.0000
+  Found plane: 221 faces, 262 points, residual: 0.0000
+  Found plane: 798 faces, 1046 points, residual: 0.0000
+  Found plane: 168 faces, 202 points, residual: 0.0000
+  Found plane: 390 faces, 456 points, residual: 0.0000
+  Found plane: 271 faces, 306 points, residual: 0.0000
+  Found plane: 165 faces, 197 points, residual: 0.0000
+  Found plane: 692 faces, 798 points, residual: 0.0000
+  Found plane: 446 faces, 551 points, residual: 0.0000
+  Found plane: 290 faces, 377 points, residual: 0.0000
+  Found plane: 573 faces, 665 points, residual: 0.0000
+  Found plane: 194 faces, 254 points, residual: 0.0000
+  Found plane: 150 faces, 196 points, residual: 0.0000
+  Found plane: 107 faces, 128 points, residual: 0.0000
+  Found plane: 43 faces, 49 points, residual: 0.0000
+Found 20 planar regions
+Removing duplicate planes...
+  Removing duplicate plane 6: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 8: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 9: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 15: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 16: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 17: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 18: normal similarity = 1.000000, distances = 0.000000, 0.000000
+  Removing duplicate plane 19: normal similarity = 1.000000, distances = 0.000000, 0.000000
+After deduplication: 12 unique planar regions
+Processing 12 planes using 30 workers...
+Worker processing plane 9
+  Worker 9: Extracted 1 contour loops
+Worker processing plane 8
+  Worker 8: Extracted 1 contour loops
+Worker processing plane 12
+  Worker 12: Extracted 1 contour loops
+Worker processing plane 11
+  Worker 11: Extracted 1 contour loops
+Worker processing plane 5
+  Worker 5: Extracted 1 contour loops
+Worker processing plane 10
+  Worker 10: Extracted 1 contour loops
+Worker processing plane 1
+  Worker 1: Extracted 1 contour loops
+Worker processing plane 7
+  Worker 7: Extracted 1 contour loops
+Worker processing plane 6
+  Worker 6: Extracted 2 contour loops
+Worker processing plane 4
+  Worker 4: Extracted 1 contour loops
+Worker processing plane 3
+  Worker 3: Extracted 1 contour loops
+Parallel processing completed in 0.82 seconds
+
+Collected 13 total entries before parallel duplicate removal
+  - 13 individual loop entries
+  - 0 grouped loop entries
+
+Saved 13 entries to /tmp/cadfit-00140750-_v0s7zwb/output/00140750/planar_contours.json
+  - 13 individual loop entries
+  - 0 grouped loop entries
+  - 0 failed planes
+
+Summary by plane:
+  Plane 1: 1 individual + 0 grouped entries
+  Plane 2: 1 individual + 0 grouped entries
+  Plane 3: 1 individual + 0 grouped entries
+  Plane 4: 1 individual + 0 grouped entries
+  Plane 5: 1 individual + 0 grouped entries
+  Plane 6: 2 individual + 0 grouped entries
+  Plane 7: 1 individual + 0 grouped entries
+  Plane 8: 1 individual + 0 grouped entries
+  Plane 9: 1 individual + 0 grouped entries
+  Plane 10: 1 individual + 0 grouped entries
+  Plane 11: 1 individual + 0 grouped entries
+  Plane 12: 1 individual + 0 grouped entries
+
+Performance summary:
+  Total processing time: 0.82 seconds
+  Average time per plane: 0.07 seconds
+  Workers used: 30
+✓ SUCCESS (24.5s)
+
+🔄 Step 2/7: Splitting planar contours loops...
+
+============================================================
+Running: Split planar loops
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/split_loops.py /tmp/cadfit-00140750-_v0s7zwb/output/00140750/planar_contours.json --group-contained --out /tmp/cadfit-00140750-_v0s7zwb/output/00140750/planar_loops_split.json
+============================================================
+Read 13 sketch entries from /tmp/cadfit-00140750-_v0s7zwb/output/00140750/planar_contours.json
+Discovered 13 total loops
+Wrote 13 entries to /tmp/cadfit-00140750-_v0s7zwb/output/00140750/planar_loops_split.json (mode: group-contained)
+  - 13 entries with single loops
+  - 0 entries with grouped loops
+✓ SUCCESS (1.2s)
+
+📏 Step 3/7: Extracting axis-aligned sketches...
+
+============================================================
+Running: Extract axis-aligned sketches
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py /tmp/cadfit-00140750-_v0s7zwb/output/00140750/decimated_input.stl --out /tmp/cadfit-00140750-_v0s7zwb/output/00140750/axis_sketches.json --axis-slices 5 --normalize
+============================================================
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+  Filtered out rectangular loop 0 at [-1.0, 0.0, 0.0]
+  Filtered out rectangular loop 0 at [-0.50000025, 0.0, 0.0]
+  Filtered out rectangular loop 0 at [-5.00000000069889e-07, 0.0, 0.0]
+  Filtered out rectangular loop 0 at [0.4999992499999999, 0.0, 0.0]
+  Filtered out rectangular loop 0 at [0.999999, 0.0, 0.0]
+  Filtered out rectangular loop 0 at [0.0, -0.26390035807110357, 0.0]
+  Filtered out rectangular loop 0 at [0.0, -5.00000000069889e-07, 0.0]
+wrote 10 sections to /tmp/cadfit-00140750-_v0s7zwb/output/00140750/axis_sketches.json
+✓ SUCCESS (3.3s)
+
+🔄 Step 4/7: Splitting axis-aligned sketches loops...
+
+============================================================
+Running: Split axis loops
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/split_loops.py /tmp/cadfit-00140750-_v0s7zwb/output/00140750/axis_sketches.json --group-contained --out /tmp/cadfit-00140750-_v0s7zwb/output/00140750/axis_loops_split.json
+============================================================
+Read 10 sketch entries from /tmp/cadfit-00140750-_v0s7zwb/output/00140750/axis_sketches.json
+Discovered 10 total loops
+Wrote 10 entries to /tmp/cadfit-00140750-_v0s7zwb/output/00140750/axis_loops_split.json (mode: group-contained)
+  - 10 entries with single loops
+  - 0 entries with grouped loops
+✓ SUCCESS (0.8s)
+
+🔗 Step 4b/7: Combining split loops from both sources...
+✓ Combined 13 planar + 10 axis → 19 (4 dropped as nested)
+
+🔗 Step 4c/7: Preparing axis sketches for revolve detection (unsplit)...
+✓ Saved 10 sketches for revolve analysis
+
+🤖 Filtering loops with DINOv2+MLP classifier...
+
+📊 Step 5/7: Running translation analysis...
+
+============================================================
+Running: Translation analysis
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/analyze_loop_translation.py /tmp/cadfit-00140750-_v0s7zwb/output/00140750/loops_split.json /tmp/cadfit-00140750-_v0s7zwb/output/00140750/decimated_input.stl --output-folder /tmp/cadfit-00140750-_v0s7zwb/output/00140750/translation_analysis --num-workers 12 --no-plots --normalize
+============================================================
+Loading STL file: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/decimated_input.stl
+Normalizing mesh...
+Sampling 100000 points on surface...
+  Sampled 100000 surface points
+Loading loops from: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/loops_split.json
+Found 10 sketches
+
+Processing sketches in parallel with 12 workers...
+
+Processing Sketch 0 (1 loops)...
+  Loop 0: 457 points -   Saved intervals: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/translation_analysis/sketch_0_intervals.json
+
+Processing Sketch 3 (1 loops)...
+  Loop 0: 230 points -   Saved intervals: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/translation_analysis/sketch_3_intervals.json
+
+Processing Sketch 2 (1 loops)...
+  Loop 0: 553 points -   Saved intervals: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/translation_analysis/sketch_2_intervals.json
+
+Processing Sketch 1 (1 loops)...
+  Loop 0: 206 points -   Saved intervals: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/translation_analysis/sketch_1_intervals.json
+
+Processing Sketch 4 (1 loops)...
+  Loop 0: 3016 points -   Saved intervals: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/translation_analysis/sketch_4_intervals.json
+
+Processing Sketch 5 (1 loops)...
+  Loop 0: 3040 points -   Saved intervals: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/translation_analysis/sketch_5_intervals.json
+
+Processing Sketch 6 (1 loops)...
+  Loop 0: 3028 points -   Saved intervals: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/translation_analysis/sketch_6_intervals.json
+
+Processing Sketch 8 (1 loops)...
+  Loop 0: 3026 points -   Saved intervals: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/translation_analysis/sketch_8_intervals.json
+
+Processing Sketch 9 (1 loops)...
+  Loop 0: 3020 points -   Saved intervals: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/translation_analysis/sketch_9_intervals.json
+
+Processing Sketch 7 (1 loops)...
+  Loop 0: 2934 points -   Saved intervals: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/translation_analysis/sketch_7_intervals.json
+Completed 1/10 sketches
+Completed 2/10 sketches
+Completed 3/10 sketches
+Completed 4/10 sketches
+Completed 5/10 sketches
+Completed 6/10 sketches
+Completed 7/10 sketches
+Completed 8/10 sketches
+Completed 9/10 sketches
+Completed 10/10 sketches
+
+Saved combined intervals to: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/translation_analysis/all_intervals.json
+
+Saved summary results to: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/translation_analysis/translation_analysis_summary.json
+
+================================================================================
+SUMMARY STATISTICS
+================================================================================
+Total loops analyzed: 10
+
+Minimum CD statistics:
+  Mean: 0.003908
+  Median: 0.003904
+  Min: 0.003741
+  Max: 0.004024
+
+Optimal translation factor statistics:
+  Mean: -0.132
+  Median: -0.055
+  Min: -1.120
+  Max: 0.470
+
+CD at zero translation:
+  Mean: 1.404330
+  Median: 1.454298
+
+Saved overall distribution plot: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/translation_analysis/overall_distributions.png
+✓ SUCCESS (43.1s)
+
+🔄 Step 6/7: Running revolve analysis...
+
+============================================================
+Running: Revolve analysis
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/analyze_revolve_axis.py /tmp/cadfit-00140750-_v0s7zwb/output/00140750/loops_split_revolve.json /tmp/cadfit-00140750-_v0s7zwb/output/00140750/decimated_input.stl --output-folder /tmp/cadfit-00140750-_v0s7zwb/output/00140750/revolve_analysis --num-workers 12 --angle-min 0 --angle-max 90 --step 90 --cd-threshold 0.01 --no-plots --normalize
+============================================================
+Loading STL file: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/decimated_input.stl
+Normalizing mesh...
+Sampling 100000 points on surface...
+  Sampled 100000 surface points
+Loading loops from: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/loops_split_revolve.json
+Found 10 sketches
+
+Processing sketches in parallel with 12 workers...
+
+Processing Sketch 0 (1 loops)...
+  No symmetry axes found for sketch 0
+
+Processing Sketch 1 (1 loops)...
+  No symmetry axes found for sketch 1
+
+Processing Sketch 2 (1 loops)...
+  No symmetry axes found for sketch 2
+
+Processing Sketch 3 (1 loops)...
+  No symmetry axes found for sketch 3
+
+Processing Sketch 4 (1 loops)...
+  No symmetry axes found for sketch 4
+
+Processing Sketch 5 (1 loops)...
+  No symmetry axes found for sketch 5
+
+Processing Sketch 6 (1 loops)...
+  No symmetry axes found for sketch 6
+
+Processing Sketch 7 (1 loops)...
+  No symmetry axes found for sketch 7
+Completed 1/10 sketches
+Completed 2/10 sketches
+Completed 3/10 sketches
+Completed 4/10 sketches
+Completed 5/10 sketches
+Completed 6/10 sketches
+Completed 7/10 sketches
+Completed 8/10 sketches
+Completed 9/10 sketches
+Completed 10/10 sketches
+
+Saved combined intervals to: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/revolve_analysis/all_intervals.json
+
+Saved summary results to: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/revolve_analysis/revolve_analysis_summary.json
+
+================================================================================
+SUMMARY STATISTICS
+================================================================================
+✓ SUCCESS (3.8s)
+
+🏗️  Step 7/7: Running greedy CAD reconstruction with precomputed operations...
+
+============================================================
+Running: Greedy CAD reconstruction
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/greedy_search.py /tmp/cadfit-00140750-_v0s7zwb/output/00140750/loops_split.json /tmp/cadfit-00140750-_v0s7zwb/output/00140750/loops_split_revolve.json /tmp/cadfit-00140750-_v0s7zwb/output/00140750/decimated_input.stl /tmp/cadfit-00140750-_v0s7zwb/output/00140750/translation_analysis /tmp/cadfit-00140750-_v0s7zwb/output/00140750/revolve_analysis --output-folder /tmp/cadfit-00140750-_v0s7zwb/output/00140750 --num-workers 12 --normalize
+============================================================
+================================================================================
+STEP 1: Loading pre-computed operations
+================================================================================
+Loading loops from /tmp/cadfit-00140750-_v0s7zwb/output/00140750/loops_split.json
+Loading revolve loops from /tmp/cadfit-00140750-_v0s7zwb/output/00140750/loops_split_revolve.json
+
+Processing extrusions from translation analysis (using 12 workers)...
+[ 1. -0.  0.] [ 0. -0. -1.] [ 0.  1. -0.]
+[-0. -1.  0.] [ 0. -0. -1.] [ 1. -0.  0.]
+[-0. -1.  0.] [ 0. -0. -1.] [ 1. -0.  0.]
+[ 0.  1. -0.] [-1.  0. -0.] [-0.  0.  1.]
+[ 1. -0.  0.] [ 0. -0. -1.] [ 0.  1. -0.]
+[0. 1. 0.] [-1.  0.  0.] [0. 0. 1.]
+[1. 0. 0.] [ 0.  0. -1.] [0. 1. 0.]
+  Sketch 0: 3 extrusion(s)
+  Sketch 1: 3 extrusion(s)
+  Sketch 2: 5 extrusion(s)
+  Sketch 3: 2 extrusion(s)
+  Sketch 4: 5 extrusion(s)
+  Sketch 5: 5 extrusion(s)
+  Sketch 6: 5 extrusion(s)
+  Sketch 7: 1 extrusion(s)
+  Sketch 8: 3 extrusion(s)
+  Sketch 9: 3 extrusion(s)
+Total extrusions: 35
+
+Processing revolves from revolve analysis (using 12 workers)...
+Total revolves: 0
+Total operations: 35
+
+Saved precomputed operations to /tmp/cadfit-00140750-_v0s7zwb/output/00140750/precomputed_operations.json
+
+================================================================================
+STEP 2: Evaluating all operations
+================================================================================
+Loading ground truth: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/decimated_input.stl
+
+Evaluating operations in parallel (using 12 workers)...
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_2_interval_0_snap0.527799.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_2_interval_0_snap0.527799.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_2_interval_0_snap0.527799.stl
+  sketch_2_interval_0_snap0.527799: IoU = 0.394550
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_6_interval_0.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_6_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_6_interval_0.stl
+  sketch_6_interval_0: IoU = 0.778737
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_2_interval_0_snap0.791699.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_2_interval_0_snap0.791699.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_2_interval_0_snap0.791699.stl
+  sketch_2_interval_0_snap0.791699: IoU = 0.591822
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_4_interval_0_snap0.527799.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_4_interval_0_snap0.527799.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_4_interval_0_snap0.527799.stl
+  sketch_4_interval_0_snap0.527799: IoU = 0.391359
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_6_interval_0_snap0.262201.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_6_interval_0_snap0.262201.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_6_interval_0_snap0.262201.stl
+  sketch_6_interval_0_snap0.262201: IoU = 0.194078
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_2_interval_0_snap0.563631.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_2_interval_0_snap0.563631.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_2_interval_0_snap0.563631.stl
+  sketch_2_interval_0_snap0.563631: IoU = 0.421451
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_4_interval_0.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_4_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_4_interval_0.stl
+  sketch_4_interval_0: IoU = 0.780655
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_6_interval_0_snap0.5261.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_6_interval_0_snap0.5261.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_6_interval_0_snap0.5261.stl
+  sketch_6_interval_0_snap0.5261: IoU = 0.389323
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_0_interval_0.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_0_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_0_interval_0.stl
+  sketch_0_interval_0: IoU = 0.672810
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_3_interval_1.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_3_interval_1.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_3_interval_1.stl
+  sketch_3_interval_1: IoU = 0.364317
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_6_interval_0_snap0.561932.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_6_interval_0_snap0.561932.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_6_interval_0_snap0.561932.stl
+  sketch_6_interval_0_snap0.561932: IoU = 0.415923
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_0_interval_0_snap0.516559.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_0_interval_0_snap0.516559.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_0_interval_0_snap0.516559.stl
+  sketch_0_interval_0_snap0.516559: IoU = 0.505168
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_5_interval_0_snap0.2639.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_5_interval_0_snap0.2639.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_5_interval_0_snap0.2639.stl
+  sketch_5_interval_0_snap0.2639: IoU = 0.195627
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_8_interval_0.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_8_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_8_interval_0.stl
+  sketch_8_interval_0: IoU = 0.668554
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_2_interval_0_snap0.2639.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_2_interval_0_snap0.2639.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_2_interval_0_snap0.2639.stl
+  sketch_2_interval_0_snap0.2639: IoU = 0.197276
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_4_interval_0_snap0.563631.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_4_interval_0_snap0.563631.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_4_interval_0_snap0.563631.stl
+  sketch_4_interval_0_snap0.563631: IoU = 0.418021
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_8_interval_0_snap0.172186.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_8_interval_0_snap0.172186.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_8_interval_0_snap0.172186.stl
+  sketch_8_interval_0_snap0.172186: IoU = 0.167125
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_1_interval_0_snap0.2639.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_1_interval_0_snap0.2639.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_1_interval_0_snap0.2639.stl
+  sketch_1_interval_0_snap0.2639: IoU = 0.059650
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_4_interval_0_snap0.2639.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_4_interval_0_snap0.2639.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_4_interval_0_snap0.2639.stl
+  sketch_4_interval_0_snap0.2639: IoU = 0.195753
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_6_interval_0_snap0.79.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_6_interval_0_snap0.79.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_6_interval_0_snap0.79.stl
+  sketch_6_interval_0_snap0.79: IoU = 0.584253
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_0_interval_0_snap0.172186.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_0_interval_0_snap0.172186.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_0_interval_0_snap0.172186.stl
+  sketch_0_interval_0_snap0.172186: IoU = 0.168064
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_5_interval_0.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_5_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_5_interval_0.stl
+  sketch_5_interval_0: IoU = 0.781043
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_9_interval_0.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_9_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_9_interval_0.stl
+  sketch_9_interval_0: IoU = 0.667204
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_1_interval_0.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_1_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_1_interval_0.stl
+  sketch_1_interval_0: IoU = 0.127341
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_5_interval_0_snap0.563631.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_5_interval_0_snap0.563631.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_5_interval_0_snap0.563631.stl
+  sketch_5_interval_0_snap0.563631: IoU = 0.417740
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_9_interval_0_snap0.516559.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_9_interval_0_snap0.516559.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_9_interval_0_snap0.516559.stl
+  sketch_9_interval_0_snap0.516559: IoU = 0.502224
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_1_interval_0_snap0.527799.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_1_interval_0_snap0.527799.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_1_interval_0_snap0.527799.stl
+  sketch_1_interval_0_snap0.527799: IoU = 0.119301
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_4_interval_0_snap0.791699.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_4_interval_0_snap0.791699.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_4_interval_0_snap0.791699.stl
+  sketch_4_interval_0_snap0.791699: IoU = 0.586819
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_7_interval_0.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_7_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_7_interval_0.stl
+  sketch_7_interval_0: IoU = 0.458681
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_2_interval_0.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_2_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_2_interval_0.stl
+  sketch_2_interval_0: IoU = 0.787598
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_5_interval_0_snap0.791699.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_5_interval_0_snap0.791699.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_5_interval_0_snap0.791699.stl
+  sketch_5_interval_0_snap0.791699: IoU = 0.586412
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_9_interval_0_snap0.172186.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_9_interval_0_snap0.172186.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_9_interval_0_snap0.172186.stl
+  sketch_9_interval_0_snap0.172186: IoU = 0.167166
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_3_interval_0.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_3_interval_0.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_3_interval_0.stl
+  sketch_3_interval_0: IoU = 0.039180
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_5_interval_0_snap0.527799.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_5_interval_0_snap0.527799.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_5_interval_0_snap0.527799.stl
+  sketch_5_interval_0_snap0.527799: IoU = 0.391097
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_8_interval_0_snap0.516559.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_8_interval_0_snap0.516559.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/sketch_8_interval_0_snap0.516559.stl
+  sketch_8_interval_0_snap0.516559: IoU = 0.502095
+
+Successfully evaluated 35/35 operations (filtered IoU >= 0.0005)
+Saved evaluated operations to /tmp/cadfit-00140750-_v0s7zwb/output/00140750/evaluated_operations.json
+
+================================================================================
+STEP 3: Running greedy IoU-based pruning
+================================================================================
+  Candidate pool: 35 operations (all intervals) vs 10 best-per-sketch
+  - 35 extrusion candidates
+  - 0 revolve candidates
+Found 35 extrusion candidates, calculating volumes...
+Executing CadQuery script: /tmp/tmpt8ogq__v.py
+Expected output: /tmp/tmpt8ogq__v.stl
+✓ Successfully generated STL: /tmp/tmpt8ogq__v.stl
+  Candidate 0: Sketch 0 (pos): IoU=0.672810, h=0.689, vol=0.362742
+Executing CadQuery script: /tmp/tmpr8d3x5wn.py
+Expected output: /tmp/tmpr8d3x5wn.stl
+✓ Successfully generated STL: /tmp/tmpr8d3x5wn.stl
+  Candidate 1: Sketch 1 (pos): IoU=0.168064, h=0.172, vol=0.090554
+Executing CadQuery script: /tmp/tmpykionimk.py
+Expected output: /tmp/tmpykionimk.stl
+✓ Successfully generated STL: /tmp/tmpykionimk.stl
+  Candidate 2: Sketch 2 (pos): IoU=0.505168, h=0.517, vol=0.272188
+Executing CadQuery script: /tmp/tmpxydj2s6l.py
+Expected output: /tmp/tmpxydj2s6l.stl
+✓ Successfully generated STL: /tmp/tmpxydj2s6l.stl
+  Candidate 3: Sketch 3 (pos): IoU=0.127341, h=0.564, vol=0.068663
+Executing CadQuery script: /tmp/tmp69cf816k.py
+Expected output: /tmp/tmp69cf816k.stl
+✓ Successfully generated STL: /tmp/tmp69cf816k.stl
+  Candidate 4: Sketch 4 (pos): IoU=0.059650, h=0.264, vol=0.032140
+Executing CadQuery script: /tmp/tmpiwe4q4_z.py
+Expected output: /tmp/tmpiwe4q4_z.stl
+✓ Successfully generated STL: /tmp/tmpiwe4q4_z.stl
+  Candidate 5: Sketch 5 (pos): IoU=0.119301, h=0.528, vol=0.064281
+Executing CadQuery script: /tmp/tmpkkpogunf.py
+Expected output: /tmp/tmpkkpogunf.stl
+✓ Successfully generated STL: /tmp/tmpkkpogunf.stl
+  Candidate 6: Sketch 6 (pos): IoU=0.787598, h=1.054, vol=0.424376
+Executing CadQuery script: /tmp/tmpzboxqgsu.py
+Expected output: /tmp/tmpzboxqgsu.stl
+✓ Successfully generated STL: /tmp/tmpzboxqgsu.stl
+  Candidate 7: Sketch 7 (pos): IoU=0.197276, h=0.264, vol=0.106295
+Executing CadQuery script: /tmp/tmpstnft9xa.py
+Expected output: /tmp/tmpstnft9xa.stl
+✓ Successfully generated STL: /tmp/tmpstnft9xa.stl
+  Candidate 8: Sketch 8 (pos): IoU=0.394550, h=0.528, vol=0.212591
+Executing CadQuery script: /tmp/tmpkkj07ypf.py
+Expected output: /tmp/tmpkkj07ypf.stl
+✓ Successfully generated STL: /tmp/tmpkkj07ypf.stl
+  Candidate 9: Sketch 9 (pos): IoU=0.421451, h=0.564, vol=0.227085
+Executing CadQuery script: /tmp/tmpj6884lk6.py
+Expected output: /tmp/tmpj6884lk6.stl
+✓ Successfully generated STL: /tmp/tmpj6884lk6.stl
+  Candidate 10: Sketch 10 (pos): IoU=0.591822, h=0.792, vol=0.318886
+Executing CadQuery script: /tmp/tmpfbj8f4fz.py
+Expected output: /tmp/tmpfbj8f4fz.stl
+✓ Successfully generated STL: /tmp/tmpfbj8f4fz.stl
+  Candidate 11: Sketch 11 (pos): IoU=0.039180, h=0.150, vol=0.021811
+Executing CadQuery script: /tmp/tmpszbs9n58.py
+Expected output: /tmp/tmpszbs9n58.stl
+✓ Successfully generated STL: /tmp/tmpszbs9n58.stl
+  Candidate 12: Sketch 12 (pos): IoU=0.364317, h=1.350, vol=0.196302
+Executing CadQuery script: /tmp/tmpp9wp_mwl.py
+Expected output: /tmp/tmpp9wp_mwl.stl
+✓ Successfully generated STL: /tmp/tmpp9wp_mwl.stl
+  Candidate 13: Sketch 13 (pos): IoU=0.780655, h=1.054, vol=0.422052
+Executing CadQuery script: /tmp/tmpvp8xqcgt.py
+Expected output: /tmp/tmpvp8xqcgt.stl
+✓ Successfully generated STL: /tmp/tmpvp8xqcgt.stl
+  Candidate 14: Sketch 14 (pos): IoU=0.195753, h=0.264, vol=0.105713
+Executing CadQuery script: /tmp/tmp3e64tz7_.py
+Expected output: /tmp/tmp3e64tz7_.stl
+✓ Successfully generated STL: /tmp/tmp3e64tz7_.stl
+  Candidate 15: Sketch 15 (pos): IoU=0.391359, h=0.528, vol=0.211426
+Executing CadQuery script: /tmp/tmpao7br7xv.py
+Expected output: /tmp/tmpao7br7xv.stl
+✓ Successfully generated STL: /tmp/tmpao7br7xv.stl
+  Candidate 16: Sketch 16 (pos): IoU=0.418021, h=0.564, vol=0.225842
+Executing CadQuery script: /tmp/tmp3ki8oh36.py
+Expected output: /tmp/tmp3ki8oh36.stl
+✓ Successfully generated STL: /tmp/tmp3ki8oh36.stl
+  Candidate 17: Sketch 17 (pos): IoU=0.586819, h=0.792, vol=0.317139
+Executing CadQuery script: /tmp/tmput072udg.py
+Expected output: /tmp/tmput072udg.stl
+✓ Successfully generated STL: /tmp/tmput072udg.stl
+  Candidate 18: Sketch 18 (pos): IoU=0.781043, h=1.056, vol=0.422647
+Executing CadQuery script: /tmp/tmp3tah1xux.py
+Expected output: /tmp/tmp3tah1xux.stl
+✓ Successfully generated STL: /tmp/tmp3tah1xux.stl
+  Candidate 19: Sketch 19 (pos): IoU=0.195627, h=0.264, vol=0.105662
+Executing CadQuery script: /tmp/tmpruoebggw.py
+Expected output: /tmp/tmpruoebggw.stl
+✓ Successfully generated STL: /tmp/tmpruoebggw.stl
+  Candidate 20: Sketch 20 (pos): IoU=0.391097, h=0.528, vol=0.211324
+Executing CadQuery script: /tmp/tmprmp9cr4l.py
+Expected output: /tmp/tmprmp9cr4l.stl
+✓ Successfully generated STL: /tmp/tmprmp9cr4l.stl
+  Candidate 21: Sketch 21 (pos): IoU=0.417740, h=0.564, vol=0.225732
+Executing CadQuery script: /tmp/tmp1aiwyq93.py
+Expected output: /tmp/tmp1aiwyq93.stl
+✓ Successfully generated STL: /tmp/tmp1aiwyq93.stl
+  Candidate 22: Sketch 22 (pos): IoU=0.586412, h=0.792, vol=0.316985
+Executing CadQuery script: /tmp/tmpa2yfxlzj.py
+Expected output: /tmp/tmpa2yfxlzj.stl
+✓ Successfully generated STL: /tmp/tmpa2yfxlzj.stl
+  Candidate 23: Sketch 23 (pos): IoU=0.778737, h=1.054, vol=0.422753
+Executing CadQuery script: /tmp/tmpg7mdadic.py
+Expected output: /tmp/tmpg7mdadic.stl
+✓ Successfully generated STL: /tmp/tmpg7mdadic.stl
+  Candidate 24: Sketch 24 (pos): IoU=0.194078, h=0.262, vol=0.105087
+Executing CadQuery script: /tmp/tmp3brj3h34.py
+Expected output: /tmp/tmp3brj3h34.stl
+✓ Successfully generated STL: /tmp/tmp3brj3h34.stl
+  Candidate 25: Sketch 25 (pos): IoU=0.389323, h=0.526, vol=0.210975
+Executing CadQuery script: /tmp/tmpbz9muv9f.py
+Expected output: /tmp/tmpbz9muv9f.stl
+✓ Successfully generated STL: /tmp/tmpbz9muv9f.stl
+  Candidate 26: Sketch 26 (pos): IoU=0.415923, h=0.562, vol=0.225415
+Executing CadQuery script: /tmp/tmpvecdjdti.py
+Expected output: /tmp/tmpvecdjdti.stl
+✓ Successfully generated STL: /tmp/tmpvecdjdti.stl
+  Candidate 27: Sketch 27 (pos): IoU=0.584253, h=0.790, vol=0.316864
+Executing CadQuery script: /tmp/tmpeib3vyuy.py
+Expected output: /tmp/tmpeib3vyuy.stl
+✓ Successfully generated STL: /tmp/tmpeib3vyuy.stl
+  Candidate 28: Sketch 28 (pos): IoU=0.458681, h=0.140, vol=0.251567
+Executing CadQuery script: /tmp/tmpiynp0dsi.py
+Expected output: /tmp/tmpiynp0dsi.stl
+✓ Successfully generated STL: /tmp/tmpiynp0dsi.stl
+  Candidate 29: Sketch 29 (pos): IoU=0.668554, h=0.689, vol=0.361339
+Executing CadQuery script: /tmp/tmpgco2t3uh.py
+Expected output: /tmp/tmpgco2t3uh.stl
+✓ Successfully generated STL: /tmp/tmpgco2t3uh.stl
+  Candidate 30: Sketch 30 (pos): IoU=0.167125, h=0.172, vol=0.090204
+Executing CadQuery script: /tmp/tmpxieb79va.py
+Expected output: /tmp/tmpxieb79va.stl
+✓ Successfully generated STL: /tmp/tmpxieb79va.stl
+  Candidate 31: Sketch 31 (pos): IoU=0.502095, h=0.517, vol=0.271135
+Executing CadQuery script: /tmp/tmp4urmi2a0.py
+Expected output: /tmp/tmp4urmi2a0.stl
+✓ Successfully generated STL: /tmp/tmp4urmi2a0.stl
+  Candidate 32: Sketch 32 (pos): IoU=0.667204, h=0.687, vol=0.360369
+Executing CadQuery script: /tmp/tmp15rxi4mx.py
+Expected output: /tmp/tmp15rxi4mx.stl
+✓ Successfully generated STL: /tmp/tmp15rxi4mx.stl
+  Candidate 33: Sketch 33 (pos): IoU=0.167166, h=0.172, vol=0.090223
+Executing CadQuery script: /tmp/tmpuzeww_vy.py
+Expected output: /tmp/tmpuzeww_vy.stl
+✓ Successfully generated STL: /tmp/tmpuzeww_vy.stl
+  Candidate 34: Sketch 34 (pos): IoU=0.502224, h=0.517, vol=0.271195
+
+Sorted 35 extrusion candidates by IoU
+  - 35 extrusion candidates
+  - 0 revolve candidates
+
+Top 5 candidates:
+  1. Sketch 1 (pos): Volume=0.090554, IoU=0.168064, h=0.172
+  2. Sketch 2 (pos): Volume=0.272188, IoU=0.505168, h=0.517
+  3. Sketch 4 (pos): Volume=0.032140, IoU=0.059650, h=0.264
+  4. Sketch 5 (pos): Volume=0.064281, IoU=0.119301, h=0.528
+  5. Sketch 7 (pos): Volume=0.106295, IoU=0.197276, h=0.264
+
+Starting greedy selection process (testing from largest IoU to smallest)...
+  Adding extrude sketch 0 with height 0.172
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_step_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_step_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_step_extrude.stl
+Step 1: Started with largest IoU extrusion (Volume=0.090554, IoU=0.168064)
+        Combined IoU: 0.168064
+
+Step 2: Testing addition of sketch 2 (pos) with volume 0.272188 (IoU 0.505168)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.673239
+        ✓ Kept extrusion (improvement: 0.505175)
+
+Step 3: Testing addition of sketch 4 (pos) with volume 0.032140 (IoU 0.059650)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.732890
+        ✓ Kept extrusion (improvement: 0.059651)
+
+Step 4: Testing addition of sketch 5 (pos) with volume 0.064281 (IoU 0.119301)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.851986
+        ✓ Kept extrusion (improvement: 0.119097)
+
+Step 5: Testing addition of sketch 7 (pos) with volume 0.106295 (IoU 0.197276)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.264
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.350599
+        ✗ Rejected extrusion (no improvement)
+
+Step 6: Testing addition of sketch 8 (pos) with volume 0.212591 (IoU 0.394550)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.528
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.513142
+        ✗ Rejected extrusion (no improvement)
+
+Step 7: Testing addition of sketch 9 (pos) with volume 0.227085 (IoU 0.421451)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.535321
+        ✗ Rejected extrusion (no improvement)
+
+Step 8: Testing addition of sketch 10 (pos) with volume 0.318886 (IoU 0.591822)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.792
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.674477
+        ✗ Rejected extrusion (no improvement)
+
+Step 9: Testing addition of sketch 6 (pos) with volume 0.424376 (IoU 0.787598)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 1.054
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.831637
+        ✗ Rejected extrusion (no improvement)
+
+Step 10: Testing addition of sketch 12 (pos) with volume 0.196302 (IoU 0.364317)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 1.350
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.501052
+        ✗ Rejected extrusion (no improvement)
+
+Step 11: Testing addition of sketch 0 (pos) with volume 0.362742 (IoU 0.672810)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.689
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.178818
+        ✗ Rejected extrusion (no improvement)
+
+Step 12: Testing addition of sketch 3 (pos) with volume 0.068663 (IoU 0.127341)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.978913
+        ✓ Kept extrusion (improvement: 0.126927)
+
+Step 13: Testing addition of sketch 33 (pos) with volume 0.090223 (IoU 0.167166)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.172
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.182309
+        ✗ Rejected extrusion (no improvement)
+
+Step 14: Testing addition of sketch 30 (pos) with volume 0.090204 (IoU 0.167125)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.172
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.182303
+        ✗ Rejected extrusion (no improvement)
+
+Step 15: Testing addition of sketch 34 (pos) with volume 0.271195 (IoU 0.502224)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.517
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.189777
+        ✗ Rejected extrusion (no improvement)
+
+Step 16: Testing addition of sketch 31 (pos) with volume 0.271135 (IoU 0.502095)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.517
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.189749
+        ✗ Rejected extrusion (no improvement)
+
+Step 17: Testing addition of sketch 14 (pos) with volume 0.105713 (IoU 0.195753)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.264
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.355358
+        ✗ Rejected extrusion (no improvement)
+
+Step 18: Testing addition of sketch 32 (pos) with volume 0.360369 (IoU 0.667204)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.687
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.334572
+        ✗ Rejected extrusion (no improvement)
+
+Step 19: Testing addition of sketch 19 (pos) with volume 0.105662 (IoU 0.195627)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.264
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.355260
+        ✗ Rejected extrusion (no improvement)
+
+Step 20: Testing addition of sketch 15 (pos) with volume 0.211426 (IoU 0.391359)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.528
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.518541
+        ✗ Rejected extrusion (no improvement)
+
+Step 21: Testing addition of sketch 16 (pos) with volume 0.225842 (IoU 0.418021)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.564
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.540681
+        ✗ Rejected extrusion (no improvement)
+
+Step 22: Testing addition of sketch 20 (pos) with volume 0.211324 (IoU 0.391097)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.528
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.518427
+        ✗ Rejected extrusion (no improvement)
+
+Step 23: Testing addition of sketch 21 (pos) with volume 0.225732 (IoU 0.417740)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.564
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✓ Successfully generated STL: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+        Combined IoU with this extrusion: 0.540479
+        ✗ Rejected extrusion (no improvement)
+
+Step 24: Testing addition of sketch 17 (pos) with volume 0.317139 (IoU 0.586819)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.792
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+        Combined IoU with this extrusion: 0.000000
+        ✗ Rejected extrusion (no improvement)
+
+Step 25: Testing addition of sketch 29 (pos) with volume 0.361339 (IoU 0.668554)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.689
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+        Combined IoU with this extrusion: 0.000000
+        ✗ Rejected extrusion (no improvement)
+
+Step 26: Testing addition of sketch 22 (pos) with volume 0.316985 (IoU 0.586412)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.792
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+        Combined IoU with this extrusion: 0.000000
+        ✗ Rejected extrusion (no improvement)
+
+Step 27: Testing addition of sketch 13 (pos) with volume 0.422052 (IoU 0.780655)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 1.054
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+        Combined IoU with this extrusion: 0.000000
+        ✗ Rejected extrusion (no improvement)
+
+Step 28: Testing addition of sketch 18 (pos) with volume 0.422647 (IoU 0.781043)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 1.056
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+        Combined IoU with this extrusion: 0.000000
+        ✗ Rejected extrusion (no improvement)
+
+Step 29: Testing addition of sketch 24 (pos) with volume 0.105087 (IoU 0.194078)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.262
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+        Combined IoU with this extrusion: 0.000000
+        ✗ Rejected extrusion (no improvement)
+
+Step 30: Testing addition of sketch 25 (pos) with volume 0.210975 (IoU 0.389323)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.526
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+        Combined IoU with this extrusion: 0.000000
+        ✗ Rejected extrusion (no improvement)
+
+Step 31: Testing addition of sketch 26 (pos) with volume 0.225415 (IoU 0.415923)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.562
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+        Combined IoU with this extrusion: 0.000000
+        ✗ Rejected extrusion (no improvement)
+
+Step 32: Testing addition of sketch 27 (pos) with volume 0.316864 (IoU 0.584253)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.790
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+        Combined IoU with this extrusion: 0.000000
+        ✗ Rejected extrusion (no improvement)
+
+Step 33: Testing addition of sketch 23 (pos) with volume 0.422753 (IoU 0.778737)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 1.054
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+        Combined IoU with this extrusion: 0.000000
+        ✗ Rejected extrusion (no improvement)
+
+Step 34: Testing addition of sketch 28 (pos) with volume 0.251567 (IoU 0.458681)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.140
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+        Combined IoU with this extrusion: 0.000000
+        ✗ Rejected extrusion (no improvement)
+
+Step 35: Testing addition of sketch 11 (pos) with volume 0.021811 (IoU 0.039180)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+  Adding extrude sketch 5 with height 0.150
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_greedy_test_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+        Combined IoU with this extrusion: 0.000000
+        ✗ Rejected extrusion (no improvement)
+
+Greedy selection completed:
+  Selected 5 out of 35 extrusions
+  Final IoU: 0.978913
+
+Starting post-processing: iteratively removing extrusions that increase IoU...
+
+  Iteration 1: Testing removal of each of 5 extrusions in parallel...
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.528
+  Adding extrude sketch 3 with height 0.564
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_removal_iter1_test2_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_removal_iter1_test2_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+  Adding extrude sketch 0 with height 0.517
+  Adding extrude sketch 1 with height 0.264
+  Adding extrude sketch 2 with height 0.528
+  Adding extrude sketch 3 with height 0.564
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_removal_iter1_test0_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_removal_iter1_test0_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.264
+  Adding extrude sketch 2 with height 0.528
+  Adding extrude sketch 3 with height 0.564
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_removal_iter1_test1_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_removal_iter1_test1_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.564
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_removal_iter1_test3_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_removal_iter1_test3_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+    Testing removal of extrusion 0 (sketch 1, type pos): IoU 0.978913 -> 0.000000 (gain: -0.978913)
+    Testing removal of extrusion 1 (sketch 2, type pos): IoU 0.978913 -> 0.000000 (gain: -0.978913)
+    Testing removal of extrusion 2 (sketch 4, type pos): IoU 0.978913 -> 0.000000 (gain: -0.978913)
+    Testing removal of extrusion 3 (sketch 5, type pos): IoU 0.978913 -> 0.000000 (gain: -0.978913)
+    Testing removal of extrusion 4 (sketch 3, type pos): IoU 0.978913 -> 0.000000 (gain: -0.978913)
+  ✗ No removal improves IoU, stopping post-processing
+
+  Post-processing completed: removed 0 out of 5 extrusions
+  Final IoU after post-processing: 0.978913 (improvement: 0.000000)
+  Adding extrude sketch 0 with height 0.172
+  Adding extrude sketch 1 with height 0.517
+  Adding extrude sketch 2 with height 0.264
+  Adding extrude sketch 3 with height 0.528
+  Adding extrude sketch 4 with height 0.564
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_tmp_extrude.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_tmp_extrude.stl
+✗ CadQuery script execution timed out after 60 seconds
+Error building final mesh: string is not a file: `/tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_tmp.stl`
+Saved final IoU (0.978913) to /tmp/cadfit-00140750-_v0s7zwb/output/00140750/greedy_final_iou.json
+Saved final CadQuery script to /tmp/cadfit-00140750-_v0s7zwb/output/00140750/best_greedy_parallel.py
+
+  Beam refine over 35 candidates (width=12, depth=8); greedy was 0.978913
+    depth 1: IoU 0.787598 (1 ops)
+    depth 2: IoU 0.999723 (2 ops)
+  ✓ Beam refine improved IoU: 0.978913 -> 0.999723
+Executing CadQuery script: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/beam_refined.py
+Expected output: /tmp/cadfit-00140750-_v0s7zwb/output/00140750/beam_refined.stl
+✗ CadQuery script execution timed out after 60 seconds
+✓ Re-exported best_greedy_parallel.stl as a single watertight solid (volume 0.289344)
+
+Rebuilt best_greedy_parallel.stl IoU vs GT: 0.536878  (vs greedy_tmp 0.978913)
+
+⚠️  Greedy IoU (0.536878) < best individual IoU (0.787598), using individual instead
+
+================================================================================
+DONE!
+Final IoU: 0.787598
+================================================================================
+✓ SUCCESS (1281.8s)
+  [track] initial reconstruction IoU: 0.787598
+
+🔧 REFINEMENT PHASE: Removing over-reconstruction and adding under-reconstruction
+================================================================================
+
+============================================================
+ITERATION 1
+============================================================
+
+Computing over-reconstruction...
+✓ Mesh is watertight
+✓ Mesh is watertight
+Over-reconstruction volume: 0.000015
+
+Computing under-reconstruction...
+✓ Mesh is watertight
+✓ Mesh is watertight
+Under-reconstruction volume: 0.212390
+
+➕ Processing under-reconstruction (ratio = 0.212390 > 0.02)
+
+🔧 Checking mesh integrity...
+✓ Mesh is watertight
+
+📐 Step 1/7: Extracting planar contours...
+
+============================================================
+Running: Extract planar contours
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_planar_contours.py /tmp/cadfit-00140750-_v0s7zwb/output/00140750/under_reconstruction_1.stl --out /tmp/cadfit-00140750-_v0s7zwb/output/00140750/refine_under_1/planar_contours.json --delta 0.01
+============================================================
+Loaded mesh: 9939 vertices, 19878 faces
+Remeshed mesh: 9939 vertices, 19878 faces
+Sampling 10000 points on surface...
+Sampled 10000 surface points
+Detecting planar regions...
+Analyzing 10000 surface points...
+Found 8 normal clusters
+  Found plane: 419 faces, 521 points, residual: 0.0000
+  Found plane: 2027 faces, 2332 points, residual: 0.0000
+  Found plane: 238 faces, 273 points, residual: 0.0000
+  Found plane: 643 faces, 739 points, residual: 0.0000
+  Found plane: 10 faces, 226 points, residual: 0.0000
+  Found plane: 721 faces, 925 points, residual: 0.0000
+  Found plane: 115 faces, 136 points, residual: 0.0000
+  Found plane: 26 faces, 30 points, residual: 0.0000
+  Found plane: 406 faces, 503 points, residual: 0.0000
+  Found plane: 180 faces, 226 points, residual: 0.0000
+  Found plane: 141 faces, 156 points, residual: 0.0000
+Found 11 planar regions
+Removing duplicate planes...
+  Removing duplicate plane 7: normal similarity = 1.000000, distances = 0.000000, 0.000000
+After deduplication: 10 unique planar regions
+Processing 10 planes using 30 workers...
+Worker processing plane 1
+  Worker 1: Extracted 1 contour loops
+Worker processing plane 5
+  Worker 5: Extracted 1 contour loops
+Worker processing plane 3
+  Worker 3: Extracted 1 contour loops
+Worker processing plane 7
+  Worker 7: Extracted 2 contour loops
+Worker processing plane 8
+  Worker 8: Extracted 2 contour loops
+Worker processing plane 4
+  Worker 4: Extracted 2 contour loops
+Worker processing plane 10
+  Worker 10: Extracted 3 contour loops
+Worker processing plane 6
+  Worker 6: Extracted 2 contour loops
+Worker processing plane 2
+  Worker 2: Extracted 2 contour loops
+Worker processing plane 9
+  Worker 9: Extracted 2 contour loops
+Parallel processing completed in 0.80 seconds
+
+Collected 18 total entries before parallel duplicate removal
+  - 18 individual loop entries
+  - 0 grouped loop entries
+
+Saved 18 entries to /tmp/cadfit-00140750-_v0s7zwb/output/00140750/refine_under_1/planar_contours.json
+  - 18 individual loop entries
+  - 0 grouped loop entries
+  - 0 failed planes
+
+Summary by plane:
+  Plane 1: 1 individual + 0 grouped entries
+  Plane 2: 2 individual + 0 grouped entries
+  Plane 3: 1 individual + 0 grouped entries
+  Plane 4: 2 individual + 0 grouped entries
+  Plane 5: 1 individual + 0 grouped entries
+  Plane 6: 2 individual + 0 grouped entries
+  Plane 7: 2 individual + 0 grouped entries
+  Plane 8: 2 individual + 0 grouped entries
+  Plane 9: 2 individual + 0 grouped entries
+  Plane 10: 3 individual + 0 grouped entries
+
+Performance summary:
+  Total processing time: 0.80 seconds
+  Average time per plane: 0.08 seconds
+  Workers used: 30
+✓ SUCCESS (275.0s)
+
+🔄 Step 2/7: Splitting planar contours loops...
+
+============================================================
+Running: Split planar loops
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/split_loops.py /tmp/cadfit-00140750-_v0s7zwb/output/00140750/refine_under_1/planar_contours.json --group-contained --out /tmp/cadfit-00140750-_v0s7zwb/output/00140750/refine_under_1/planar_loops_split.json
+============================================================
+Read 18 sketch entries from /tmp/cadfit-00140750-_v0s7zwb/output/00140750/refine_under_1/planar_contours.json
+Discovered 18 total loops
+Wrote 10 entries to /tmp/cadfit-00140750-_v0s7zwb/output/00140750/refine_under_1/planar_loops_split.json (mode: group-contained)
+  - 10 entries with single loops
+  - 0 entries with grouped loops
+✓ SUCCESS (1.0s)
+
+📏 Step 3/7: Extracting axis-aligned sketches...
+
+============================================================
+Running: Extract axis-aligned sketches
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py /tmp/cadfit-00140750-_v0s7zwb/output/00140750/under_reconstruction_1.stl --out /tmp/cadfit-00140750-_v0s7zwb/output/00140750/refine_under_1/axis_sketches.json --axis-slices 5
+============================================================
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+/home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/extract_sketches.py:244: DeprecationWarning: DEPRECATED: replace `path.to_planar`->`path.to_2D), removal 1/1/2026
+  res = section.to_planar()
+  Filtered out rectangular loop 0 at [-1.0, 0.0, 0.0]
+  Filtered out rectangular loop 0 at [0.0, -0.263900351184845, 0.0]
+  Filtered out rectangular loop 0 at [0.0, -5.00000000069889e-07, 0.0]
+wrote 14 sections to /tmp/cadfit-00140750-_v0s7zwb/output/00140750/refine_under_1/axis_sketches.json
+✓ SUCCESS (3.3s)
+
+🔄 Step 4/7: Splitting axis-aligned sketches loops...
+
+============================================================
+Running: Split axis loops
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/split_loops.py /tmp/cadfit-00140750-_v0s7zwb/output/00140750/refine_under_1/axis_sketches.json --group-contained --out /tmp/cadfit-00140750-_v0s7zwb/output/00140750/refine_under_1/axis_loops_split.json
+============================================================
+Read 14 sketch entries from /tmp/cadfit-00140750-_v0s7zwb/output/00140750/refine_under_1/axis_sketches.json
+Discovered 25 total loops
+Wrote 12 entries to /tmp/cadfit-00140750-_v0s7zwb/output/00140750/refine_under_1/axis_loops_split.json (mode: group-contained)
+  - 12 entries with single loops
+  - 0 entries with grouped loops
+✓ SUCCESS (18.9s)
+
+🔗 Step 4b/7: Combining split loops from both sources...
+✓ Combined 10 planar + 12 axis → 18 (4 dropped as nested)
+
+🔗 Step 4c/7: Preparing axis sketches for revolve detection (unsplit)...
+✓ Saved 14 sketches for revolve analysis
+
+📊 Step 5/7: Running translation analysis...
+
+============================================================
+Running: Translation analysis
+Command: /home/ruancz/project/csg/CADFit/.venv/bin/python /home/ruancz/project/segmentation_reconstruct/.pytest_cache/cadfit_learned/pipeline/analyze_loop_translation.py /tmp/cadfit-00140750-_v0s7zwb/output/00140750/refine_under_1/loops_split.json /tmp/cadfit-00140750-_v0s7zwb/output/00140750/under_reconstruction_1.stl --output-folder /tmp/cadfit-00140750-_v0s7zwb/output/00140750/refine_under_1/translation_analysis --num-workers 12 --no-plots
+============================================================
